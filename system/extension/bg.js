@@ -47,8 +47,51 @@ async function reloadBare() {
 chrome.runtime.onStartup.addListener(() => setTimeout(reloadBare, 1500));
 chrome.runtime.onInstalled.addListener(() => setTimeout(reloadBare, 1500));
 
+// orOS's window on another site: Dropbox's sign-in page (sync.js sends
+// the whole window there and back) has no content script, so no watchdog
+// ping, and oros-session restarted orOS after 40 s, in the middle of the
+// sign-in, again and again (Chris 2026-11-28). When the orOS page goes
+// ("watchdog.away", on pagehide) the pings come from here, every 10 s,
+// until an orOS page pings again or for 15 minutes at most. An alarm
+// wakes this worker again if the browser stopped it meanwhile.
+const AWAY_MAX = 15 * 60 * 1000;
+let awayUntil = 0, awayTimer = null;
+function awayStop() {
+  awayUntil = 0;
+  if (awayTimer) clearInterval(awayTimer);
+  awayTimer = null;
+  chrome.alarms.clear("oros-away");
+  chrome.storage.session.remove("awayUntil");
+}
+function awayPing() {
+  if (!awayUntil || Date.now() > awayUntil) return awayStop();
+  native({ cmd: "ping", awake: false });
+}
+function awayRun() {
+  if (!awayTimer) awayTimer = setInterval(awayPing, 10000);
+}
+function awayStart() {
+  awayUntil = Date.now() + AWAY_MAX;
+  chrome.storage.session.set({ awayUntil });
+  chrome.alarms.create("oros-away", { periodInMinutes: 0.5 });
+  awayRun();
+}
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name !== "oros-away") return;
+  const s = await chrome.storage.session.get("awayUntil");
+  awayUntil = s.awayUntil || 0;
+  awayPing();
+  if (awayUntil) awayRun();
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, send) => {
   if (!sender.url || !sender.url.startsWith("http://localhost:47800/")) return false;
+  if (msg && msg.cmd === "watchdog.away") {
+    awayStart();
+    send({ ok: true });
+    return false;
+  }
+  if (msg && msg.cmd === "ping" && awayUntil) awayStop();
   let job;
   if (msg && msg.cmd === "window.mode") job = windowMode(msg, sender);
   else if (msg && msg.cmd === "session.exit") job = exitAll();

@@ -2292,6 +2292,11 @@
   // change is sent at once.
   const awake = () => document.documentElement.getAttribute("data-oros-awake") === "1";
   const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
+  // Leaving for another site (Dropbox's sign-in): the extension's worker
+  // pings meanwhile (bg.js "watchdog.away").
+  window.addEventListener("pagehide", () => {
+    try { chrome.runtime.sendMessage({ cmd: "watchdog.away" }, () => void chrome.runtime.lastError); } catch (e) { /* extension reloaded */ }
+  });
   requestAnimationFrame(() => requestAnimationFrame(() => {
     ping();
     setInterval(ping, 10000);
