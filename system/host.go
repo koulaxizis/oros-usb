@@ -52,6 +52,8 @@ type request struct {
 	App   string `json:"app,omitempty"`
 	Title string `json:"title,omitempty"`
 	Page  string `json:"page,omitempty"`
+	// Theme is orOS's light or dark (theme.set; theme.go).
+	Theme string `json:"theme,omitempty"`
 }
 
 type reply map[string]any
@@ -106,6 +108,8 @@ func handle(req request) reply {
 		return ping(req.Awake)
 	case "bridge.code":
 		return reply{"ok": true, "code": bridgeCode()}
+	case "theme.set":
+		return setTheme(req.Theme)
 	case "status":
 		return status()
 	case "wifi.scan":

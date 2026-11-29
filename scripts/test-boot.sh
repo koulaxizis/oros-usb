@@ -214,6 +214,9 @@ if [ -n "$SYSLOG" ]; then
 	echo "== oros-system.log"
 	tail -5 "$SYSLOG"
 	grep -q "cmd status" "$SYSLOG" || OK=0
+	# orOS (dark when new) gave the desktop its colour scheme, which the
+	# Internet window follows (oros-system theme.go).
+	grep -q "theme dark: color-scheme prefer-dark" "$SYSLOG" || { echo "FAIL: orOS's theme did not reach the desktop colour scheme" >&2; grep "theme" "$SYSLOG" >&2; OK=0; }
 else
 	echo "FAIL: the System button never reached oros-system" >&2
 	OK=0
