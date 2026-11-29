@@ -109,6 +109,17 @@ func aiCatalogModels() []catModel {
 // orOS and the browser while it answers: the 9b needs about 8 GB, the 4b
 // about 4.5 GB, the 2b about 3.5 GB. A "16 GB" computer reports a little
 // less than 16 GiB, an "8 GB" one a little less than 8.
+// aiContext: how many tokens Ollama reads at once. 16,384 holds orOS's
+// Assistant with its tools for the apps a question names and a
+// conversation (about 2.3 GB more memory with the biggest model); a
+// computer under 7 GiB gets 8,192.
+func aiContext(memGiB float64) int {
+	if memGiB > 0 && memGiB < 7 {
+		return 8192
+	}
+	return 16384
+}
+
 func aiRecommend(memGiB float64) string {
 	switch {
 	case memGiB >= 14:
@@ -225,6 +236,10 @@ func aiServe(dir string) error {
 		"OLLAMA_MAX_LOADED_MODELS=1",
 		// Only the models on this computer, never Ollama's cloud models.
 		"OLLAMA_NO_CLOUD=1",
+		// orOS's Assistant needs room for its instructions and tools:
+		// without this Ollama reads 4,096 tokens on a processor and cuts
+		// the rest without a word (orOS AS-LOCAL-CTX, 2026-11-29).
+		"OLLAMA_CONTEXT_LENGTH="+strconv.Itoa(aiContext(memGiB())),
 	)
 	if !aiGPU(dir) {
 		cmd.Env = append(cmd.Env, "OLLAMA_VULKAN=0")

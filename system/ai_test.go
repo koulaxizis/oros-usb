@@ -296,3 +296,15 @@ func TestAIFetchEngineOnly(t *testing.T) {
 		t.Error("second setup ran")
 	}
 }
+
+// AS-LOCAL-CTX: Ollama reads enough for orOS's Assistant.
+func TestAIContext(t *testing.T) {
+	for _, c := range []struct {
+		mem  float64
+		want int
+	}{{0, 16384}, {4, 8192}, {6.9, 8192}, {7, 16384}, {15.5, 16384}} {
+		if got := aiContext(c.mem); got != c.want {
+			t.Errorf("aiContext(%v) = %d, want %d", c.mem, got, c.want)
+		}
+	}
+}
