@@ -48,6 +48,10 @@ jobs:
       - name: Window test (real labwc and Chromium)
         run: |
           (cd system && go build -buildvcs=false -o /tmp/oros-system .)
+          # the image's managed policy, as on the stick (among others it hides
+          # the warning bar for --no-sandbox, which root in CI needs)
+          mkdir -p /etc/chromium/policies/managed
+          cp config/includes.chroot/etc/chromium/policies/managed/oros.json /etc/chromium/policies/managed/
           scripts/test-windows.sh /tmp/oros-system test-out/windows
       - name: Screens
         if: always()
