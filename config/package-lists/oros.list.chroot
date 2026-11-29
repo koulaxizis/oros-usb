@@ -9,7 +9,8 @@ sudo
 ca-certificates
 
 # Kiosk session: labwc (Wayland, set up as a kiosk in /etc/xdg/oros-labwc)
-# + Chromium; wlrctl gives orOS the whole screen back when Claude closes
+# + Chromium; wlrctl to move windows by hand from a terminal (oros-system
+# windows.go speaks labwc's window protocol itself)
 labwc
 wlrctl
 chromium

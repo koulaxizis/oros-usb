@@ -2,11 +2,21 @@
 <!--
   labwc as orOS USB's kiosk (oros-session: labwc -C /etc/xdg/oros-labwc
   -S oros-kiosk). It replaced cage (2026-11-16) so that Claude desktop can
-  sit beside orOS. Every normal window opens maximized without a title bar,
-  as under cage; Claude desktop takes the right half and the orOS window
-  the left (oros-system claude.go puts orOS back to the whole screen when
-  Claude closes). No desktop menu, no labwc key bindings: orOS has its own
-  (Ctrl+Alt+Shift+...), and Ctrl+Alt+F1..F12 still switch consoles.
+  sit beside orOS. Every normal window opens maximized; Claude desktop
+  takes the right half and the orOS window the left (oros-system
+  windows.go gives orOS the whole screen back when Claude closes or is
+  minimized). No desktop menu; orOS has its own keys (Ctrl+Alt+Shift+...),
+  and Ctrl+Alt+F1..F12 still switch consoles.
+
+  Windows over orOS (WIN-1, Chris 2026-11-29: Claude and the Internet
+  window could not be minimized, and a minimized one was lost): Claude
+  desktop and the Internet window get a title bar with Minimize, Maximize
+  and Close (labwc's own, so it is there whatever the program draws). The
+  orOS window and the programs keep no title bar from labwc, as before
+  (programs draw their own). orOS's top bar lists the open windows and
+  brings a minimized one back with one press (oros-system windows.go, the
+  System extension); Alt+Tab switches between all windows, minimized ones
+  too. Later window rules win over earlier ones.
 -->
 <labwc_config>
   <core>
@@ -14,15 +24,19 @@
     <gap>0</gap>
   </core>
   <theme>
-    <titlebar><layout></layout><showTitle>no</showTitle></titlebar>
+    <titlebar><layout>:iconify,max,close</layout><showTitle>yes</showTitle></titlebar>
     <cornerRadius>0</cornerRadius>
+    <font place="ActiveWindow"><name>Noto Sans</name><size>10</size><weight>Bold</weight></font>
+    <font place="InactiveWindow"><name>Noto Sans</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Noto Sans</name><size>11</size></font>
   </theme>
   <focus><followMouse>no</followMouse></focus>
   <placement><policy>center</policy></placement>
   <snapping><range>0</range><topMaximize>no</topMaximize></snapping>
+  <windowSwitcher show="yes" preview="yes" outlines="yes"/>
   <keyboard>
-    <!-- one binding that does nothing, so labwc adds none of its own -->
-    <keybind key="W-F24"><action name="None"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow"/></keybind>
   </keyboard>
   <mouse>
     <context name="Root">
@@ -33,13 +47,18 @@
   </mouse>
   <windowRules>
     <windowRule identifier="*" serverDecoration="no"/>
+    <windowRule identifier="claude*" serverDecoration="yes"/>
+    <windowRule identifier="chromium" serverDecoration="yes"/>
+    <windowRule identifier="chromium-browser" serverDecoration="yes"/>
     <windowRule identifier="*" type="normal">
       <action name="Maximize"/>
     </windowRule>
     <windowRule identifier="claude*">
       <action name="SnapToEdge" direction="right"/>
       <action name="ForEach">
+        <query identifier="chrome-localhost*"/>
         <query identifier="chrom*" title="orOS*"/>
+        <query identifier="chrom*" title="* · orOS"/>
         <then><action name="SnapToEdge" direction="left"/></then>
       </action>
     </windowRule>

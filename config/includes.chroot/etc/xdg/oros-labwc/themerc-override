@@ -1,0 +1,21 @@
+# orOS USB's labwc theme (rc.xml): the title bar of Claude desktop and the
+# Internet window, and the Alt+Tab switcher, in orOS's dark colours with
+# its gold accent (as the System panel, extension/content.js).
+window.active.title.bg.color: #1f1d1a
+window.inactive.title.bg.color: #17150f
+window.active.label.text.color: #e8e4dc
+window.inactive.label.text.color: #a69d8e
+window.label.text.justify: center
+window.active.button.unpressed.image.color: #e8e4dc
+window.inactive.button.unpressed.image.color: #a69d8e
+window.active.button.hover.image.color: #d4af37
+window.active.border.color: #3a352d
+window.inactive.border.color: #2c2924
+window.titlebar.padding.height: 6
+window.button.width: 34
+border.width: 1
+osd.bg.color: #1f1d1a
+osd.border.color: #d4af37
+osd.border.width: 1
+osd.label.text.color: #e8e4dc
+osd.window-switcher.item.active.border.width: 2
