@@ -316,8 +316,12 @@ func TestLabwcTitleBars(t *testing.T) {
 	}
 	var rc struct {
 		Rules []struct {
-			ID  string `xml:"identifier,attr"`
-			Dec string `xml:"serverDecoration,attr"`
+			ID      string `xml:"identifier,attr"`
+			Dec     string `xml:"serverDecoration,attr"`
+			Actions []struct {
+				Name string `xml:"name,attr"`
+				Deco string `xml:"decorations,attr"`
+			} `xml:"action"`
 		} `xml:"windowRules>windowRule"`
 		Layout string `xml:"theme>titlebar>layout"`
 	}
@@ -327,17 +331,27 @@ func TestLabwcTitleBars(t *testing.T) {
 	if !strings.Contains(rc.Layout, "iconify") {
 		t.Errorf("title bar without Minimize: %q", rc.Layout)
 	}
+	// "none": the server's frame, drawn as nothing (SetDecorations).
 	deco := func(app string) string {
 		got := ""
 		for _, r := range rc.Rules {
-			if ok, _ := path.Match(strings.ToLower(r.ID), strings.ToLower(app)); ok && r.Dec != "" {
+			ok, _ := path.Match(strings.ToLower(r.ID), strings.ToLower(app))
+			if !ok {
+				continue
+			}
+			if r.Dec != "" {
 				got = r.Dec
+			}
+			for _, a := range r.Actions {
+				if a.Name == "SetDecorations" && a.Deco == "none" {
+					got = "none"
+				}
 			}
 		}
 		return got
 	}
 	for app, want := range map[string]string{
-		"chrome-localhost__-Default": "no", "Claude": "yes", "claude-desktop": "yes",
+		"chrome-localhost__-Default": "none", "Claude": "yes", "claude-desktop": "yes",
 		"chromium": "yes", "org.gimp.GIMP": "no", "steam": "no",
 	} {
 		if got := deco(app); got != want {

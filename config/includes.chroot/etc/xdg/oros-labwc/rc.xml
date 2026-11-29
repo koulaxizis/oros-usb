@@ -14,8 +14,8 @@
   window could not be minimized, and a minimized one was lost): Claude
   desktop and the Internet window get a title bar with Minimize, Maximize
   and Close (labwc's own, so it is there whatever the program draws). The
-  orOS window and the programs keep no title bar from labwc, as before
-  (programs draw their own). orOS's top bar lists the open windows and
+  orOS window has no title bar at all (neither labwc's nor Chromium's),
+  and programs draw their own. orOS's top bar lists the open windows and
   brings a minimized one back with one press (oros-system windows.go, the
   System extension); Alt+Tab switches between all windows, minimized ones
   too. Later window rules win over earlier ones.
@@ -52,6 +52,13 @@
     <windowRule identifier="claude*" serverDecoration="yes"/>
     <windowRule identifier="chromium" serverDecoration="yes"/>
     <windowRule identifier="chromium-browser" serverDecoration="yes"/>
+    <!-- orOS's own window (Chromium's app id for an app window on
+         localhost:47800): labwc tells Chromium the frame is the server's
+         (so Chromium draws none) and then draws none either, as cage did.
+         With "no" Chromium drew its own white app title bar (CI 2026-11-29). -->
+    <windowRule identifier="chrome-localhost*" serverDecoration="yes">
+      <action name="SetDecorations" decorations="none"/>
+    </windowRule>
     <windowRule identifier="*" type="normal">
       <action name="Maximize"/>
     </windowRule>
