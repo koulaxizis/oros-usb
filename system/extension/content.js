@@ -61,7 +61,7 @@
       updateAvail: "New system {v} ({mb} MB). Your files and settings stay.", updateNow: "Download and install",
       updating: "Downloading the new system… {p}%", updated: "Done. Restart to start the new system.",
       updateNoPersist: "Updates need a persistence partition on the stick.",
-      error: "Error: {e}", web: "Internet", webTitle: "Open a web browser window (close it to return to orOS)",
+      error: "Error: {e}", web: "Internet", webTitle: "Open a web browser window (minimize or close it to return to orOS)",
       tor: "Tor", torTitle: "Open Tor Browser for private browsing (close it to return to orOS)",
       torAsk: "The first time, Tor Browser (about 110 MB) is downloaded from torproject.org and checked. Continue?",
       torAskNoPersist: "This stick has no persistence partition, so Tor Browser is downloaded again after every restart.",
@@ -172,7 +172,7 @@
       updateAvail: "Νέο σύστημα {v} ({mb} MB). Τα αρχεία και οι ρυθμίσεις σου μένουν.", updateNow: "Λήψη και εγκατάσταση",
       updating: "Λήψη του νέου συστήματος… {p}%", updated: "Έτοιμο. Κάνε επανεκκίνηση για να ξεκινήσει το νέο σύστημα.",
       updateNoPersist: "Οι ενημερώσεις χρειάζονται διαμέρισμα persistence στο stick.",
-      error: "Σφάλμα: {e}", web: "Internet", webTitle: "Άνοιγμα παραθύρου για το διαδίκτυο (κλείσ' το για να γυρίσεις στο orOS)",
+      error: "Σφάλμα: {e}", web: "Internet", webTitle: "Άνοιγμα παραθύρου για το διαδίκτυο (ελαχιστοποίησέ το ή κλείσ' το για να γυρίσεις στο orOS)",
       tor: "Tor", torTitle: "Άνοιγμα του Tor Browser για ιδιωτική περιήγηση (κλείσ' το για να γυρίσεις στο orOS)",
       torAsk: "Την πρώτη φορά το Tor Browser (περίπου 110 MB) κατεβαίνει από το torproject.org και ελέγχεται. Συνέχεια;",
       torAskNoPersist: "Αυτό το stick δεν έχει persistence partition, οπότε το Tor Browser κατεβαίνει ξανά μετά από κάθε επανεκκίνηση.",
@@ -282,6 +282,7 @@
     dispRes: "Resolution", dispScale: "Size", dispHint: "Ctrl+Alt+Shift+D switches between these.", dispNow: "Screens: {m}",
     dispOne: "One screen. Plug in another to duplicate or extend.",
     shotSaved: "Screenshot saved in Pictures › Screenshots", shotOpen: "Open", shotFail: "No screenshot: {e}",
+    winShow: "Show {n}", winMin: "minimized", winBar: "Open windows",
   });
   Object.assign(TEXT.el, {
     bridgeCode: "Κωδικός σύζευξης του orOS Bridge: πληκτρολόγησέ τον στο orOS Studio",
@@ -310,6 +311,7 @@
     dispRes: "Ανάλυση", dispScale: "Μέγεθος", dispHint: "Με Ctrl+Alt+Shift+D αλλάζεις ανάμεσά τους.", dispNow: "Οθόνες: {m}",
     dispOne: "Μία οθόνη. Σύνδεσε άλλη για διπλασιασμό ή επέκταση.",
     shotSaved: "Το στιγμιότυπο αποθηκεύτηκε στις Εικόνες › Στιγμιότυπα", shotOpen: "Άνοιγμα", shotFail: "Δεν έγινε στιγμιότυπο: {e}",
+    winShow: "Εμφάνιση: {n}", winMin: "ελαχιστοποιημένο", winBar: "Ανοιχτά παράθυρα",
   });
   const lang = () => ((localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2) === "el" ? "el" : "en");
   const t = (k, v) => {
@@ -386,6 +388,8 @@
     sun: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     bt: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>',
     gear: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    win: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>',
     more: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
     lock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   };
@@ -2180,6 +2184,59 @@
     }, 1500);
   }
 
+
+  // Open windows (WIN-1, Chris 2026-11-29; oros-system windows.go): Claude
+  // desktop, the Internet window, Tor Browser and the programs each get a
+  // button in orOS's top bar, before Internet. A press brings the window
+  // back in front, also from minimized; its own title bar (labwc, rc.xml)
+  // minimizes it again, and Alt+Tab switches too. The list comes every 3 s
+  // and at once when orOS gets the focus back. Window titles come from web
+  // pages, so they only ever go in as text. When Claude, beside orOS, is
+  // minimized or closed, orOS takes the whole screen again. orOS USB only:
+  // orOS Portable's windows are the computer's own (its taskbar).
+  let winBox = null, winKey = "", winOff = false;
+  const WIN_ICON = { claude: "chat", web: "globe", tor: "onion", program: "win" };
+  function winName(w) {
+    if (w.kind === "claude") return "Claude";
+    // The Internet window by its page, so it is not one more "Internet".
+    if (w.kind === "web") return String(w.title || "").replace(/ [-–—] Chromium$/, "") || t("web");
+    if (w.kind === "tor") return "Tor";
+    return (w.name && (w.name[lang()] || w.name.en)) || w.title || w.app;
+  }
+  async function winRefresh() {
+    if (!winBox || winOff || !state.ok || portable() || document.hidden) return;
+    const page = document.title;
+    const r = await call({ cmd: "windows.list", page });
+    if (!r.ok) {
+      if (r.none) { winOff = true; winBox.replaceChildren(); }
+      return;
+    }
+    if (r.tiled && !r.claude) call({ cmd: "windows.fill", page });
+    const list = Array.isArray(r.windows) ? r.windows : [];
+    const key = lang() + JSON.stringify(list.map((w) => [w.app, w.title, w.min]));
+    if (key === winKey) return;
+    winKey = key;
+    winBox.replaceChildren(...list.map((w) => {
+      const name = String(winName(w) || "");
+      const title = String(w.title || "");
+      const label = el("span", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" });
+      label.textContent = name;
+      const b = el("button", { type: "button", class: "oros-win-btn",
+        style: "display:inline-flex;align-items:center;gap:4px;max-width:170px;background:none;border:0;border-bottom:2px solid " +
+          (w.min ? "transparent" : "#d4af37") + ";color:inherit;font:inherit;padding:4px 6px;cursor:pointer;opacity:" + (w.min ? ".7" : "1"),
+        html: ICON[WIN_ICON[w.kind] || "win"],
+        onclick: async (e) => {
+          e.stopPropagation();
+          await call({ cmd: "windows.show", app: w.app, title: w.title, page: document.title });
+          winKey = "";
+          winRefresh();
+        } }, label);
+      b.title = (title && title !== name ? name + " · " + title : name) + (w.min ? " (" + t("winMin") + ")" : "");
+      b.setAttribute("aria-label", t("winShow", { n: name }));
+      return b;
+    }));
+  }
+
   function mount() {
     const bar = document.querySelector("#oros-bar .bar-right");
     if (!bar || btn) return !!btn;
@@ -2195,14 +2252,18 @@
       style: "display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:inherit;font:inherit;padding:4px 6px;cursor:pointer",
       html: ICON.onion + "<span>" + t("tor") + "</span>", title: t("torTitle"),
       onclick: (e) => { e.stopPropagation(); openTor(); } });
-    bar.append(webBtn, torBtn, btn);
+    winBox = el("span", { id: "oros-win-bar", role: "group", "aria-label": t("winBar"), style: "display:inline-flex;align-items:center;gap:2px;min-width:0;margin-right:4px" });
+    bar.append(winBox, webBtn, torBtn, btn);
     call({ cmd: "tor.status" }).then((st) => { if (st.ok && st.running) followTor(false); });
     applyPlatform();
     paintButton();
     qsStep();
     setTimeout(qsStep, 3000);   // orOS adds #qs-btn at its own boot
-    refresh();
+    refresh().then(winRefresh);
     setInterval(refresh, 30000);
+    poll(winRefresh, 3000);
+    window.addEventListener("focus", () => winRefresh());
+    document.addEventListener("visibilitychange", () => winRefresh());
     return true;
   }
 

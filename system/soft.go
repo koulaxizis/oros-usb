@@ -344,7 +344,7 @@ func softOpen(id string) reply {
 	if _, ok := flatpakInstalled()[id]; !ok {
 		return reply{"ok": false, "error": "not installed"}
 	}
-	cmd := exec.Command("/bin/sh", "-c", softShell, "oros-soft", flatpakBin, id)
+	cmd := exec.Command("/bin/sh", "-c", softShell, "oros-soft", flatpakBin, id, selfPath())
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if f := logFile("soft-run.log"); f != nil {
 		cmd.Stdout, cmd.Stderr = f, f
@@ -357,7 +357,7 @@ func softOpen(id string) reply {
 	return reply{"ok": true, "started": true}
 }
 
-const softShell = `"$1" run "$2"; command -v wlrctl >/dev/null && wlrctl toplevel maximize title:orOS; exit 0`
+const softShell = `"$1" run "$2"; "$3" windows --fill; exit 0`
 
 // backgroundApps are the catalog's programs that start with every session
 // once installed, with their arguments: Proton Mail Bridge serves orOS

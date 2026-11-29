@@ -182,14 +182,14 @@ func claudeRemove() reply {
 // it on the right half of the screen and the orOS window on the left
 // (/etc/xdg/oros-labwc/rc.xml, Chris 2026-11-16 «Claude δίπλα στο orOS»);
 // when Claude closes, the small shell around it gives orOS the whole
-// screen back (wlrctl, through labwc's foreign-toplevel protocol).
+// screen back ("oros-system windows --fill", windows.go).
 func startClaude(dir string) error {
 	a, ok := claudeInstalled(dir)
 	if !ok {
 		return errors.New("Claude desktop is not installed")
 	}
 	bin := filepath.Join(dir, "root", a.Exec)
-	cmd := exec.Command("/bin/sh", "-c", claudeShell, "oros-claude", bin)
+	cmd := exec.Command("/bin/sh", "-c", claudeShell, "oros-claude", bin, selfPath())
 	cmd.Dir = filepath.Dir(bin)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if f := logFile("claude-run.log"); f != nil {
@@ -203,9 +203,17 @@ func startClaude(dir string) error {
 	return nil
 }
 
-// claudeShell: $1 is Claude's program. orOS takes the whole screen again
-// when it ends (nothing happens where wlrctl is missing).
-const claudeShell = `"$1" --ozone-platform=wayland; command -v wlrctl >/dev/null && wlrctl toplevel maximize title:orOS; exit 0`
+// claudeShell: $1 is Claude's program, $2 oros-system. orOS takes the
+// whole screen again when Claude ends.
+const claudeShell = `"$1" --ozone-platform=wayland; "$2" windows --fill; exit 0`
+
+// selfPath is this program, for the shells that call it back.
+func selfPath() string {
+	if p, err := os.Executable(); err == nil {
+		return p
+	}
+	return "/opt/oros/oros-system"
+}
 
 // ---------- oros-system claude --fetch ----------
 

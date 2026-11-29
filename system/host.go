@@ -47,6 +47,11 @@ type request struct {
 	// Awake comes with the watchdog's ping: orOS's Keep awake is on
 	// (<html data-oros-awake="1">, Quick settings), so swayidle waits.
 	Awake bool `json:"awake,omitempty"`
+	// App and Title name a window, Page is the orOS page's own title
+	// (windows.*; windows.go).
+	App   string `json:"app,omitempty"`
+	Title string `json:"title,omitempty"`
+	Page  string `json:"page,omitempty"`
 	// Theme is orOS's light or dark (theme.set; theme.go).
 	Theme string `json:"theme,omitempty"`
 }
@@ -93,8 +98,9 @@ func serveHost(in io.Reader, out io.Writer) error {
 }
 
 func handle(req request) reply {
-	// The watchdog's ping comes every few seconds; logging it would bury the rest.
-	if req.Cmd != "ping" {
+	// The watchdog's ping and the window list (windows.go) come every few
+	// seconds; logging them would bury the rest.
+	if req.Cmd != "ping" && req.Cmd != "windows.list" && req.Cmd != "windows.fill" {
 		logf("cmd %s", req.Cmd)
 	}
 	switch req.Cmd {
@@ -311,6 +317,8 @@ func handle(req request) reply {
 			return addonSet(req.ID, req.On)
 		}
 		return softStart(strings.TrimPrefix(req.Cmd, "soft."), req.ID)
+	case "windows.list", "windows.show", "windows.hide", "windows.fill":
+		return windowsHost(req)
 	case "claude.status":
 		return claudeStatus()
 	case "claude.install":

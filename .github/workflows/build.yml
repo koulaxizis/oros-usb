@@ -26,6 +26,43 @@ env:
   GOTOOLCHAIN: go1.26.11
 
 jobs:
+  # WIN-1: the image's labwc settings and oros-system's window list on
+  # Debian's own labwc and Chromium (headless, no VM): orOS without a
+  # title bar, the Internet window with Minimize, minimize and bring back,
+  # Claude beside orOS (scripts/test-windows.sh). A job of its own, so it
+  # answers in minutes.
+  windows:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot \
+            chromium python3 fonts-noto-core wlr-randr
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Window test (real labwc and Chromium)
+        run: |
+          (cd system && go build -buildvcs=false -o /tmp/oros-system .)
+          # the image's managed policy, as on the stick (among others it hides
+          # the warning bar for --no-sandbox, which root in CI needs)
+          mkdir -p /etc/chromium/policies/managed
+          cp config/includes.chroot/etc/chromium/policies/managed/oros.json /etc/chromium/policies/managed/
+          scripts/test-windows.sh /tmp/oros-system test-out/windows
+      - name: Screens
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows
+          path: |
+            test-out/windows/*.png
+            test-out/windows/*.txt
+            test-out/windows/*.log
+
   image:
     runs-on: ubuntu-latest
     container:
