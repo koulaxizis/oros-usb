@@ -2305,6 +2305,27 @@
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake"] });
   }));
 
+  // orOS's light or dark for the browser around it, so the Internet
+  // window, its tabs and the pages in it (prefers-color-scheme) follow
+  // orOS's theme. orOS USB: the desktop's colour scheme, which Chromium
+  // follows at once (oros-system theme.go). orOS Portable and the desktop
+  // apps: the browser profile's colour mode, taken at the browser's next
+  // start (launcher theme.go). Sent when the page has settled on a theme
+  // (the page starts with a default and may switch from it) and at every
+  // change; a host without theme.set answers an error that is ignored.
+  let themeSent = "", themeTimer = 0;
+  const sendTheme = () => {
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(() => {
+      const t = document.documentElement.getAttribute("data-theme");
+      if ((t !== "light" && t !== "dark") || t === themeSent) return;
+      themeSent = t;
+      call({ cmd: "theme.set", theme: t });
+    }, 800);
+  };
+  sendTheme();
+  new MutationObserver(sendTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
   const start = () => {
     if (mount()) return;
     const mo = new MutationObserver(() => { if (mount()) mo.disconnect(); });

@@ -46,6 +46,15 @@ speech-dispatcher-espeak-ng
 espeak-ng
 locales
 
+# orOS's light or dark for Chromium (the Internet window and its pages)
+# and the GTK and Flatpak programs (oros-system theme.go): gsettings writes
+# GNOME's color-scheme into dconf, and xdg-desktop-portal-gtk passes it on
+# as org.freedesktop.appearance color-scheme, which Chromium follows live.
+libglib2.0-bin
+gsettings-desktop-schemas
+dconf-gsettings-backend
+dconf-service
+
 # Network (Wi-Fi from orOS's System button, or nmtui on tty2)
 network-manager
 wpasupplicant
