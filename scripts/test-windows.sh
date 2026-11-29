@@ -6,9 +6,8 @@
 #    Minimize (checked on the screen's pixels: the theme's title colour);
 #  - "oros-system windows" lists both, minimizes the Internet window and
 #    brings it back;
-#  - a Claude window (foot with the app id "claude") goes to the right
-#    half with orOS on the left, and once it is minimized "--fill" gives
-#    orOS the whole screen again.
+#  - a Claude window (foot with the app id "claude") is minimized and
+#    brought back; orOS keeps (or gets back) the whole screen.
 #   scripts/test-windows.sh <oros-system binary> [out dir]
 # Needs labwc, grim, foot, python3 and google-chrome (or CHROME=...).
 set -euo pipefail
@@ -78,11 +77,15 @@ wait_for() {
 	fail "no window matching: $1"
 }
 
-# top NAME: the colour 20 px in from the top left corner's top edge (y=4),
-# left of a title bar's buttons and title.
-top() {
-	grim -t ppm "$OUT/$1.ppm"
-	python3 - "$OUT/$1.ppm" <<'PY'
+# px NAME Y: grabs the screen (NAME.png, NAME.ppm) and prints the colour
+# 20 px in from the left at height Y (left of a title bar's buttons and
+# title); several Ys print several colours.
+px() {
+	local name="$1"
+	shift
+	grim "$OUT/$name.png" 2>/dev/null || true
+	grim -t ppm "$OUT/$name.ppm"
+	python3 - "$OUT/$name.ppm" "$@" <<'PY'
 import sys
 b = open(sys.argv[1], "rb").read()
 parts, i = [], 0
@@ -95,22 +98,34 @@ while len(parts) < 4:
     while not b[j:j+1].isspace(): j += 1
     parts.append(b[i:j]); i = j
 i += 1
-w, h = int(parts[1]), int(parts[2])
-o = i + (4 * w + 20) * 3
-print("%02x%02x%02x" % tuple(b[o:o+3]))
+w = int(parts[1])
+print(" ".join("%02x%02x%02x" % tuple(b[i + (int(y) * w + 20) * 3:][:3]) for y in sys.argv[2:]))
 PY
+}
+top() { px "$1" 4; }
+
+# wait_paint NAME COLOUR: until the screen's middle (y=300) shows COLOUR.
+wait_paint() {
+	for _ in $(seq 40); do
+		[ "$(px "$1" 300)" = "$2" ] && return 0
+		sleep 0.5
+	done
+	echo "screen at y=0,4,20,40,60,300: $(px "$1" 0 4 20 40 60 300)"
+	fail "the page never painted #$2"
 }
 
 browser --app=http://localhost:47800/
 wait_for 'oros=true'
-sleep 2
+wait_paint oros ff00ff
+echo "orOS alone, y=0,4,20,40,60: $(px oros 0 4 20 40 60)"
 c="$(top oros)"
 echo "orOS alone, top edge: #$c"
 [ "$c" = "ff00ff" ] || fail "orOS's window has something over its top edge (#$c), a title bar?"
 
 browser --new-window http://localhost:47800/page.html
 wait_for $'\tExample page[^\t]*\tmax=.*oros=false'
-sleep 2
+wait_paint internet 00ffff
+echo "Internet window, y=0,4,20,40,60: $(px internet 0 4 20 40 60)"
 "$BIN" windows --list | tee "$OUT/list.txt"
 c="$(top internet)"
 echo "Internet window, top edge: #$c"
@@ -133,15 +148,12 @@ pids+=($!)
 wait_for $'^claude\t'
 sleep 1
 "$BIN" windows --list | tee "$OUT/claude.txt"
-grep -Eq 'max=false min=false active=[a-z]+ full=false oros=true' "$OUT/claude.txt" ||
-	fail "orOS did not move to the left half beside Claude"
 grim "$OUT/claude.png" || true
-"$BIN" windows --fill
-"$BIN" windows --list | grep -Eq 'max=false min=false active=[a-z]+ full=false oros=true' ||
-	fail "--fill took the screen from Claude while Claude was shown"
 "$BIN" windows --hide claude
 wait_for $'^claude\t.*min=true'
 "$BIN" windows --fill
 wait_for 'max=true min=false active=[a-z]+ full=false oros=true'
-grim "$OUT/filled.png" || true
+"$BIN" windows --show claude
+wait_for $'^claude\t.*min=false active=true'
+grim "$OUT/claude-back.png" || true
 echo "windows test passed"

@@ -3,9 +3,11 @@
   labwc as orOS USB's kiosk (oros-session: labwc -C /etc/xdg/oros-labwc
   -S oros-kiosk). It replaced cage (2026-11-16) so that Claude desktop can
   sit beside orOS. Every normal window opens maximized; Claude desktop
-  takes the right half and the orOS window the left (oros-system
-  windows.go gives orOS the whole screen back when Claude closes or is
-  minimized). No desktop menu; orOS has its own keys (Ctrl+Alt+Shift+...),
+  takes the right half, over orOS's right side. (A ForEach in a window
+  rule, which was to move orOS to the left half, is refused by labwc
+  there: "Invalid argument for action ForEach", CI 2026-11-29. If orOS
+  ever sits on half the screen, oros-system windows.go gives it the whole
+  screen back when Claude closes or is minimized.) No desktop menu; orOS has its own keys (Ctrl+Alt+Shift+...),
   and Ctrl+Alt+F1..F12 still switch consoles.
 
   Windows over orOS (WIN-1, Chris 2026-11-29: Claude and the Internet
@@ -55,12 +57,6 @@
     </windowRule>
     <windowRule identifier="claude*">
       <action name="SnapToEdge" direction="right"/>
-      <action name="ForEach">
-        <query identifier="chrome-localhost*"/>
-        <query identifier="chrom*" title="orOS*"/>
-        <query identifier="chrom*" title="* · orOS"/>
-        <then><action name="SnapToEdge" direction="left"/></then>
-      </action>
     </windowRule>
   </windowRules>
 </labwc_config>
