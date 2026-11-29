@@ -47,6 +47,8 @@ type request struct {
 	// Awake comes with the watchdog's ping: orOS's Keep awake is on
 	// (<html data-oros-awake="1">, Quick settings), so swayidle waits.
 	Awake bool `json:"awake,omitempty"`
+	// Theme is orOS's light or dark (theme.set; theme.go).
+	Theme string `json:"theme,omitempty"`
 }
 
 type reply map[string]any
@@ -100,6 +102,8 @@ func handle(req request) reply {
 		return ping(req.Awake)
 	case "bridge.code":
 		return reply{"ok": true, "code": bridgeCode()}
+	case "theme.set":
+		return setTheme(req.Theme)
 	case "status":
 		return status()
 	case "wifi.scan":
