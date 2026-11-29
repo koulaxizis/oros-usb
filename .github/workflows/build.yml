@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Window test (real labwc and Chromium)
         run: |
-          (cd system && go build -o /tmp/oros-system .)
+          (cd system && go build -buildvcs=false -o /tmp/oros-system .)
           scripts/test-windows.sh /tmp/oros-system test-out/windows
       - name: Screens
         if: always()
