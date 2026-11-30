@@ -6,5 +6,8 @@ prereqs() { echo "$PREREQ"; }
 case "$1" in prereqs) prereqs; exit 0 ;; esac
 . /usr/share/initramfs-tools/hook-functions
 
-copy_file script /usr/local/sbin/oros-nouveau /usr/local/sbin/oros-nouveau
-copy_file config /etc/modprobe.d/oros-nouveau.conf /etc/modprobe.d/oros-nouveau.conf
+# copy_file returns 1 when the file is there already: initramfs-tools
+# copies /etc/modprobe.d itself, so the .conf usually is.
+copy_file script /usr/local/sbin/oros-nouveau /usr/local/sbin/oros-nouveau || true
+copy_file config /etc/modprobe.d/oros-nouveau.conf /etc/modprobe.d/oros-nouveau.conf || true
+[ -x "$DESTDIR/usr/local/sbin/oros-nouveau" ]
