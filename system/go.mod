@@ -1,6 +1,6 @@
 module github.com/koulaxizis/oros-usb/system
 
-go 1.25
+go 1.26.0
 
 toolchain go1.26.11
 
@@ -12,6 +12,6 @@ require (
 
 require (
 	github.com/cloudflare/circl v1.6.3 // indirect
-	golang.org/x/crypto v0.33.0 // indirect
-	golang.org/x/sys v0.30.0 // indirect
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 )
