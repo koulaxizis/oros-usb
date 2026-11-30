@@ -34,8 +34,11 @@ const (
 	updateDir          = "oros-system"
 	updateURL          = "https://github.com/koulaxizis/oros-usb/releases/latest/download/update.json"
 	versionFile        = "/opt/oros/version"
-	persistenceRoot    = "/run/live/persistence"
 )
+
+// persistenceRoot is where live-boot mounts the persistence partition;
+// tests point it at a folder.
+var persistenceRoot = "/run/live/persistence"
 
 var updateFiles = []string{"filesystem.squashfs", "vmlinuz", "initrd.img"}
 

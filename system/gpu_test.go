@@ -29,9 +29,33 @@ func fakeCard(t *testing.T, root, card, slot, vendor, device, class, driver stri
 		_ = os.MkdirAll(drv, 0o755)
 		_ = os.Symlink(drv, filepath.Join(dev, "driver"))
 	}
+	bus := filepath.Join(root, "bus", "pci", "devices")
+	_ = os.MkdirAll(bus, 0o755)
+	_ = os.Symlink(dev, filepath.Join(bus, slot))
+	if card == "" { // no driver made a DRM card for it
+		return
+	}
 	cd := filepath.Join(root, "class", "drm", card)
 	_ = os.MkdirAll(cd, 0o755)
 	_ = os.Symlink(dev, filepath.Join(cd, "device"))
+}
+
+// Chris's laptop with nouveau kept off (NV-NOUVEAU, 2026-11-30): the
+// GeForce 940MX has no DRM card but is still listed, so NVIDIA's driver
+// is offered for it; other PCI devices are not.
+func TestCardWithoutDriverIsListed(t *testing.T) {
+	root := withSys(t)
+	fakeCard(t, root, "card0", "0000:00:02.0", "0x8086", "0x5916", "0x030000", "i915", true)
+	fakeCard(t, root, "", "0000:01:00.0", "0x10de", "0x134d", "0x030200", "", false)
+	fakeCard(t, root, "", "0000:03:00.0", "0x168c", "0x003e", "0x028000", "ath10k_pci", false)
+	cards := readGPUs()
+	if len(cards) != 2 || cards[0].Vendor != "intel" || cards[1].Vendor != "nvidia" || cards[1].Driver != "" {
+		t.Fatalf("%+v", cards)
+	}
+	// no driver yet: games stay on Intel until NVIDIA's driver is in
+	if c := renderCard(cards); c != nil {
+		t.Fatalf("game card %+v", c)
+	}
 }
 
 func withSys(t *testing.T) string {

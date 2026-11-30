@@ -49,14 +49,19 @@ var sysRoot = "/sys"
 // cards, once per PCI device, the screen's card first.
 func readGPUs() []gpuCard {
 	cards, _ := filepath.Glob(filepath.Join(sysRoot, "class", "drm", "card*"))
+	var devs []string
+	for _, c := range cards {
+		if !strings.Contains(filepath.Base(c), "-") { // connectors: card0-HDMI-A-1
+			devs = append(devs, filepath.Join(c, "device"))
+		}
+	}
+	// and the PCI display controllers without a DRM card: an NVIDIA card
+	// with nouveau kept off (NV-NOUVEAU) still needs NVIDIA's driver offered
+	pci, _ := filepath.Glob(filepath.Join(sysRoot, "bus", "pci", "devices", "*"))
+	devs = append(devs, pci...)
 	seen := map[string]bool{}
 	var out []gpuCard
-	for _, c := range cards {
-		base := filepath.Base(c)
-		if strings.Contains(base, "-") { // connectors: card0-HDMI-A-1
-			continue
-		}
-		dev := filepath.Join(c, "device")
+	for _, dev := range devs {
 		real, err := filepath.EvalSymlinks(dev)
 		if err != nil {
 			continue

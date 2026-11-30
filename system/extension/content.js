@@ -124,6 +124,7 @@
       nvMok: "One more step at the next start: a blue screen appears. Choose Enroll MOK › Continue › Yes, type this code, then choose Reboot.",
       nvMokCode: "Code: {c}", nvRestartNow: "Restart now",
       nvNotLoaded: "NVIDIA's driver is installed but the open driver is in use: {w}",
+      nvHung: "A start with NVIDIA's driver stopped while the driver was loading, so orOS removed it and uses the computer without it. You can install it again to try once more.",
       nvOld: "This NVIDIA card needs an older driver that Debian 13 no longer offers. It runs with the open nouveau driver.",
       nvRemove: "Remove NVIDIA's driver", nvRemoveAsk: "Remove NVIDIA's driver? The open driver is used from the next start.",
       nvNoPersist: "NVIDIA's driver needs a stick with a persistence partition (or orOS installed on the computer).",
@@ -234,6 +235,7 @@
       nvMok: "Ένα βήμα ακόμα στην επόμενη εκκίνηση: εμφανίζεται μια μπλε οθόνη. Διάλεξε Enroll MOK › Continue › Yes, πληκτρολόγησε αυτόν τον κωδικό και μετά διάλεξε Reboot.",
       nvMokCode: "Κωδικός: {c}", nvRestartNow: "Επανεκκίνηση τώρα",
       nvNotLoaded: "Ο οδηγός NVIDIA είναι εγκατεστημένος, αλλά χρησιμοποιείται ο ανοιχτός οδηγός: {w}",
+      nvHung: "Μια εκκίνηση με τον οδηγό NVIDIA σταμάτησε όσο φόρτωνε ο οδηγός, γι' αυτό το orOS τον αφαίρεσε και ο υπολογιστής δουλεύει χωρίς αυτόν. Μπορείς να τον εγκαταστήσεις ξανά για να δοκιμάσεις άλλη μία φορά.",
       nvOld: "Αυτή η κάρτα NVIDIA χρειάζεται παλαιότερο οδηγό που το Debian 13 δεν προσφέρει πια. Δουλεύει με τον ανοιχτό οδηγό nouveau.",
       nvRemove: "Αφαίρεση του οδηγού NVIDIA", nvRemoveAsk: "Να αφαιρεθεί ο οδηγός NVIDIA; Από την επόμενη εκκίνηση χρησιμοποιείται ο ανοιχτός οδηγός.",
       nvNoPersist: "Ο οδηγός NVIDIA χρειάζεται stick με persistence (ή orOS εγκατεστημένο στον υπολογιστή).",
@@ -1391,6 +1393,7 @@
           }
           parts.push(el("div", { class: "row" }, el("button", { class: "primary", onclick: () => call({ cmd: "power.reboot" }) }, t("nvRestartNow"))));
         } else if (nv.card) {
+          if (nv.hung) parts.push(el("div", { class: "msg err" }, t("nvHung")));
           if (nv.needsUpdate) parts.push(el("div", { class: "muted" }, t("nvUpdate")));
           parts.push(el("div", { class: "muted", style: "margin-top:6px" }, t("nvHint")));
           if (!nv.canInstall) parts.push(el("div", { class: "msg err" }, t("nvNoPersist")));

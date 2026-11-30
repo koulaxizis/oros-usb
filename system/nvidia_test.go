@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNvidiaPinSupports(t *testing.T) {
@@ -114,4 +115,85 @@ func TestFetchPackChecks(t *testing.T) {
 func sha256hex(b []byte) string {
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
+}
+
+// NV-SAFE (2026-11-30): a module load that hangs in the kernel must not
+// hold the start.
+func TestStartForLeavesAHangingCommand(t *testing.T) {
+	start := time.Now()
+	if _, err := startFor(200*time.Millisecond, "sleep", "5"); err == nil || !strings.Contains(err.Error(), "did not finish") {
+		t.Fatalf("err %v", err)
+	}
+	if time.Since(start) > 2*time.Second {
+		t.Fatal("waited for the command")
+	}
+	if out, err := startFor(5*time.Second, "echo", "ok"); err != nil || strings.TrimSpace(out) != "ok" {
+		t.Fatalf("%q %v", out, err)
+	}
+}
+
+func TestGrubTryMarker(t *testing.T) {
+	target := t.TempDir()
+	if grubTried(target) {
+		t.Fatal("marker without a start")
+	}
+	if err := grubTry(target, true); err != nil {
+		t.Fatal(err)
+	}
+	if !grubTried(target) {
+		t.Fatal("marker not written")
+	}
+	// installing or removing the driver starts without the old marker
+	if err := writeGrubGPU(target, true); err != nil {
+		t.Fatal(err)
+	}
+	if grubTried(target) {
+		t.Fatal("gpu.cfg written, marker kept")
+	}
+	_ = grubTry(target, true)
+	if err := grubTry(target, false); err != nil || grubTried(target) {
+		t.Fatal("marker not removed", err)
+	}
+}
+
+// A start without NVIDIA's options that finds gpu.try: the last start hung
+// while loading the driver. It is turned off and not installed by itself.
+func TestBootAfterAHangTurnsTheDriverOff(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "persistence", "sdb3")
+	_ = os.MkdirAll(target, 0o755)
+	_ = os.WriteFile(filepath.Join(target, "persistence.conf"), []byte("/home union\n"), 0o644)
+	cmdline := filepath.Join(root, "cmdline")
+	_ = os.WriteFile(cmdline, []byte("BOOT_IMAGE=/live/vmlinuz boot=live quiet persistence\n"), 0o644)
+	oldP, oldC, oldD := persistenceRoot, procCmdline, nvidiaDir
+	persistenceRoot, procCmdline, nvidiaDir = filepath.Join(root, "persistence"), cmdline, filepath.Join(root, "gpu")
+	defer func() { persistenceRoot, procCmdline, nvidiaDir = oldP, oldC, oldD }()
+
+	if err := writeGrubGPU(target, true); err != nil {
+		t.Fatal(err)
+	}
+	nvidiaBoot() // no marker: nothing changes
+	if _, err := os.Stat(filepath.Join(target, "oros-system", "gpu.cfg")); err != nil {
+		t.Fatal("gpu.cfg removed without a hang")
+	}
+	if _, err := os.Stat(filepath.Join(nvidiaDir, nvidiaHungFile)); err == nil {
+		t.Fatal("hang noted without one")
+	}
+
+	_ = grubTry(target, true)
+	nvidiaBoot()
+	if _, err := os.Stat(filepath.Join(nvidiaDir, nvidiaHungFile)); err != nil {
+		t.Fatal("hang not noted:", err)
+	}
+	if os.Geteuid() == 0 {
+		if _, err := os.Stat(filepath.Join(target, "oros-system", "gpu.cfg")); !os.IsNotExist(err) {
+			t.Fatal("gpu.cfg kept after a hang")
+		}
+		if grubTried(target) {
+			t.Fatal("marker kept")
+		}
+	}
+	if st := nvidiaStatus(); st["hung"] != true {
+		t.Fatalf("status %v", st)
+	}
 }

@@ -51,6 +51,10 @@ const (
 	nvidiaRunFile      = "/run/oros-nvidia.json"
 	nvidiaProgressFile = "/run/oros-nvidia-progress.json"
 	nvidiaGrubFile     = "gpu.cfg"
+	nvidiaTryFile      = "gpu.try"
+	// nvidiaHungFile (in nvidiaDir) is left when a start hung while
+	// loading the driver: it is not installed by itself again.
+	nvidiaHungFile = "hung"
 	// nvidiaArgs are the kernel options gpu.cfg gives GRUB's ${oros_gpu}.
 	nvidiaArgs = "modprobe.blacklist=nouveau nvidia-drm.modeset=1 nvidia-drm.fbdev=1"
 )
@@ -318,6 +322,8 @@ func nvidiaInstall(o nvidiaOpts, step func(string, int)) error {
 			s.Mok, s.Code = "pending", code
 		}
 	}
+	// asked for again (the System panel): the hang is forgiven
+	_ = os.Remove(filepath.Join(nvidiaDir, nvidiaHungFile))
 	syscall.Sync()
 	return writeNvidiaState(s)
 }
@@ -400,6 +406,10 @@ func writeGrubGPU(target string, on bool) error {
 	defer release()
 	base := filepath.Join(dir, updateDir)
 	p := filepath.Join(base, nvidiaGrubFile)
+	// a new choice starts without the last start's marker (NV-SAFE)
+	if err := os.Remove(filepath.Join(base, nvidiaTryFile)); err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	if !on {
 		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
 			return err
@@ -449,17 +459,118 @@ func writeNvidiaRun(r nvidiaRun) {
 
 var procCmdline = "/proc/cmdline"
 
-// nvidiaBoot merges the pack and loads the driver, or brings nouveau back.
-func nvidiaBoot() {
-	cmd, _ := os.ReadFile(procCmdline)
-	if !strings.Contains(" "+string(cmd)+" ", " modprobe.blacklist=nouveau ") {
-		return // GRUB did not start with NVIDIA's options (BIOS, or not installed)
+// modprobeWait is how long a module load may take at boot (NV-SAFE). A
+// driver that hangs on the card (nouveau on a laptop's GeForce 940MX,
+// 2026-11-30: "timer: stalled at ffffffffffffffff") never returns from
+// the kernel, so the start must not wait for it.
+var modprobeWait = 60 * time.Second
+
+// startFor runs a command and waits for it at most d. Unlike runFor it
+// does not wait for a process that cannot be killed (stuck in the kernel):
+// after d it returns and leaves it.
+func startFor(d time.Duration, name string, args ...string) (string, error) {
+	cmd := exec.Command(name, args...)
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	var out strings.Builder
+	cmd.Stdout, cmd.Stderr = &out, &out
+	if err := cmd.Start(); err != nil {
+		return "", err
 	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		return out.String(), err
+	case <-time.After(d):
+		_ = cmd.Process.Kill()
+		return "", fmt.Errorf("%s did not finish in %s", name, d)
+	}
+}
+
+// grubTry marks a start that is loading NVIDIA's driver (gpu.try next to
+// gpu.cfg, NV-SAFE): GRUB leaves ${oros_gpu} empty while it is there, so a
+// computer that hangs while the driver loads starts without it next time.
+func grubTry(target string, on bool) error {
+	dir, release, err := slotsDir(target)
+	if err != nil {
+		return err
+	}
+	defer release()
+	p := filepath.Join(dir, updateDir, nvidiaTryFile)
+	if !on {
+		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		syscall.Sync()
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(p, []byte("# oros-system nvidia --boot: loading NVIDIA's driver. GRUB starts without it while this file is here.\n"), 0o644); err != nil {
+		return err
+	}
+	// on the disk before the driver can hang the computer
+	syscall.Sync()
+	return nil
+}
+
+func grubTried(target string) bool {
+	dir, release, err := slotsDir(target)
+	if err != nil {
+		return false
+	}
+	defer release()
+	_, err = os.Stat(filepath.Join(dir, updateDir, nvidiaTryFile))
+	return err == nil
+}
+
+// nvidiaBoot merges the pack and loads the driver. When anything fails it
+// unmerges the pack; nouveau is loaded again only where the NVIDIA card
+// drives the screen (on a laptop the screen is on the other card, and
+// nouveau can hang an old GeForce there), and nothing waits for it.
+func nvidiaBoot() {
+	// root has no orOS log folder at boot: the system log (and so the
+	// problem report) keeps what happened
+	say := func(format string, a ...any) {
+		logf(format, a...)
+		fmt.Fprintf(os.Stderr, format+"\n", a...)
+	}
+	cmd, _ := os.ReadFile(procCmdline)
+	target := persistenceTarget()
+	if !strings.Contains(" "+string(cmd)+" ", " modprobe.blacklist=nouveau ") {
+		// GRUB did not start with NVIDIA's options: BIOS, not installed,
+		// or the last start hung while loading the driver (gpu.try)
+		if target != "" && grubTried(target) {
+			say("nvidia: the last start hung while loading NVIDIA's driver; it is removed and not installed by itself again")
+			if err := nvidiaRemove(); err != nil {
+				say("nvidia: remove: %v", err)
+			}
+			_ = os.MkdirAll(nvidiaDir, 0o755)
+			_ = os.WriteFile(filepath.Join(nvidiaDir, nvidiaHungFile), []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644)
+			syscall.Sync()
+		}
+		return
+	}
+	cards := readGPUs()
 	fallback := func(why string) {
-		logf("nvidia: %s; nouveau instead", why)
 		_, _ = run("systemd-sysext", "unmerge")
 		unlinkPack()
-		_, _ = run("modprobe", "nouveau")
+		var nv *gpuCard
+		for i := range cards {
+			if cards[i].Vendor == "nvidia" {
+				nv = &cards[i]
+				break
+			}
+		}
+		if nv != nil && nv.Boot {
+			say("nvidia: %s; nouveau instead", why)
+			if _, err := startFor(20*time.Second, "modprobe", "nouveau"); err != nil {
+				say("nvidia: nouveau: %v", err)
+			}
+		} else {
+			say("nvidia: %s; the card stays off (the screen is on another card)", why)
+		}
 		writeNvidiaRun(nvidiaRun{Why: why})
 	}
 	pin, err := readNvidiaPin()
@@ -467,7 +578,7 @@ func nvidiaBoot() {
 		fallback("no pin")
 		return
 	}
-	if nvidiaCardFor(pin, readGPUs()) == nil {
+	if nvidiaCardFor(pin, cards) == nil {
 		fallback("no supported NVIDIA card in this computer")
 		return
 	}
@@ -497,16 +608,30 @@ func nvidiaBoot() {
 	_ = os.WriteFile("/run/modprobe.d/oros-nvidia.conf", []byte(
 		"# oros-system nvidia (G5)\noptions nvidia-drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n"), 0o644)
 	_, _ = run("ldconfig")
-	if out, err := run("modprobe", "nvidia-drm"); err != nil {
+	if target != "" {
+		if err := grubTry(target, true); err != nil {
+			say("nvidia: gpu.try: %v", err)
+		}
+	}
+	out, err := startFor(modprobeWait, "modprobe", "nvidia-drm")
+	if err != nil && strings.Contains(err.Error(), "did not finish") {
+		// gpu.try stays: if the computer hangs, the next start goes without
+		fallback("modprobe nvidia-drm: " + err.Error())
+		return
+	}
+	if target != "" {
+		_ = grubTry(target, false)
+	}
+	if err != nil {
 		fallback("modprobe: " + strings.TrimSpace(out))
 		return
 	}
-	_, _ = run("modprobe", "nvidia-uvm")
+	_, _ = startFor(modprobeWait, "modprobe", "nvidia-uvm")
 	v := readTrim("/sys/module/nvidia/version")
 	if v == "" {
 		v = readTrim("/sys/module/nvidia_current/version") // Debian's name
 	}
-	logf("nvidia: driver %s loaded", v)
+	say("nvidia: driver %s loaded", v)
 	writeNvidiaRun(nvidiaRun{Loaded: true, Driver: v})
 	// the enrolment is done: the code is no longer needed
 	if s := readNvidiaState(); s.Mok != "" {
@@ -520,6 +645,9 @@ func nvidiaBoot() {
 // nvidiaStatus is "nvidia.status" (and "oros-system nvidia").
 func nvidiaStatus() reply {
 	r := reply{"ok": true}
+	if _, err := os.Stat(filepath.Join(nvidiaDir, nvidiaHungFile)); err == nil {
+		r["hung"] = true // a start hung while loading it: removed, not installed by itself
+	}
 	pin, err := readNvidiaPin()
 	if err != nil {
 		r["available"] = false
@@ -568,7 +696,7 @@ func nvidiaStatus() reply {
 // first. Waits for the network for up to 10 minutes.
 func nvidiaAuto() {
 	st := nvidiaStatus()
-	if st["available"] != true || st["card"] == nil || st["canInstall"] != true || st["installed"] == true {
+	if st["available"] != true || st["card"] == nil || st["canInstall"] != true || st["installed"] == true || st["hung"] == true {
 		return
 	}
 	if secureBootOn() && mokState() != "enrolled" {

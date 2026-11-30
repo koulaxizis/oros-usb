@@ -1,0 +1,18 @@
+#!/bin/sh
+# orOS (NV-NOUVEAU, 2026-11-30): modprobe runs this instead of loading
+# nouveau (/etc/modprobe.d/oros-nouveau.conf). nouveau loads only when an
+# NVIDIA card here can drive a screen (PCI class 0x0300, VGA). A laptop's
+# second card without outputs (class 0x0302, "3D controller") gets nothing
+# from nouveau but can hang in it: Chris's GeForce 940MX stopped the whole
+# start at "nouveau: timer: stalled at ffffffffffffffff" on Debian's 6.12
+# kernel. Such a card is used through NVIDIA's own driver (oros-system
+# nvidia), which does not go through here. Also in the initramfs
+# (initramfs-tools/hooks/oros-nouveau).
+for d in /sys/bus/pci/devices/*; do
+	[ "$(cat "$d/vendor" 2>/dev/null)" = 0x10de ] || continue
+	case "$(cat "$d/class" 2>/dev/null)" in
+	0x0300*) exec /sbin/modprobe --ignore-install nouveau $CMDLINE_OPTS ;;
+	esac
+done
+echo "orOS: nouveau not loaded, no NVIDIA card here drives a screen" > /dev/kmsg 2>/dev/null
+exit 0

@@ -115,8 +115,13 @@ if regexp --set=1:orosdev '^\(?([^,)]+)' "$root"; then
 else
 	search --no-floppy --file --set=orosgpu /oros-system/gpu.cfg
 fi
+# gpu.try is there while a start loads NVIDIA's driver: when that start
+# hung, this one goes without (oros-system nvidia --boot then turns the
+# driver off, NV-SAFE).
 if [ -n "$orosgpu" ]; then
-	source ($orosgpu)/oros-system/gpu.cfg
+	if [ ! -f ($orosgpu)/oros-system/gpu.try ]; then
+		source ($orosgpu)/oros-system/gpu.cfg
+	fi
 fi
 if [ -n "$orosupd" ]; then
 	source ($orosupd)/oros-system/boot.cfg
@@ -146,7 +151,7 @@ grep -rqs 'live-realpremount' chroot/usr/lib/live/boot chroot/lib/live/boot ||
 	{ echo "live-boot no longer runs /scripts/live-realpremount" >&2; exit 1; }
 INITRD="$(ls chroot/boot/initrd.img-* | sort -V | tail -1)"
 lsinitramfs "$INITRD" > "$WORK/initrd.txt"
-for want in 'scripts/live-realpremount/oros-unlock$' '/cryptsetup$' '/blkid$' '/dm-crypt\.ko' 'plymouth/label' 'plymouth/two-step\.so$' 'themes/oros/entry\.png$'; do
+for want in 'scripts/live-realpremount/oros-unlock$' '/cryptsetup$' '/blkid$' '/dm-crypt\.ko' 'plymouth/label' 'plymouth/two-step\.so$' 'themes/oros/entry\.png$' 'usr/local/sbin/oros-nouveau$' 'modprobe\.d/oros-nouveau\.conf$'; do
 	grep -Eq "$want" "$WORK/initrd.txt" || { echo "initramfs lacks $want" >&2; exit 1; }
 done
 
