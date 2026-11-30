@@ -3,16 +3,21 @@
 # installed), merge the driver pack for this system over /usr and load the
 # modules before the session starts. Anything missing or failing (a new
 # system without its pack yet, Secure Boot without the orOS key, a card the
-# driver does not support) brings nouveau back instead.
+# driver does not support) unmerges it again; nouveau is loaded only when
+# the NVIDIA card drives the screen. It runs at every start: a start that
+# hung while loading the driver leaves /oros-system/gpu.try, GRUB then
+# starts without NVIDIA's options, and this turns the driver off (NV-SAFE).
+# Nothing here may keep the session from starting: a module load that
+# hangs is left after 60 s, and the unit itself gives up after 150 s.
 [Unit]
 Description=orOS NVIDIA driver
-ConditionKernelCommandLine=modprobe.blacklist=nouveau
 After=local-fs.target systemd-modules-load.service
 Before=oros-session.service display-manager.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+TimeoutStartSec=150
 ExecStart=/opt/oros/oros-system nvidia --boot
 
 [Install]

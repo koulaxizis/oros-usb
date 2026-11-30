@@ -115,8 +115,13 @@ if regexp --set=1:orosdev '^\(?([^,)]+)' "$root"; then
 else
 	search --no-floppy --file --set=orosgpu /oros-system/gpu.cfg
 fi
+# gpu.try is there while a start loads NVIDIA's driver: when that start
+# hung, this one goes without (oros-system nvidia --boot then turns the
+# driver off, NV-SAFE).
 if [ -n "$orosgpu" ]; then
-	source ($orosgpu)/oros-system/gpu.cfg
+	if [ ! -f ($orosgpu)/oros-system/gpu.try ]; then
+		source ($orosgpu)/oros-system/gpu.cfg
+	fi
 fi
 if [ -n "$orosupd" ]; then
 	source ($orosupd)/oros-system/boot.cfg
