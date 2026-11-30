@@ -151,7 +151,7 @@ grep -rqs 'live-realpremount' chroot/usr/lib/live/boot chroot/lib/live/boot ||
 	{ echo "live-boot no longer runs /scripts/live-realpremount" >&2; exit 1; }
 INITRD="$(ls chroot/boot/initrd.img-* | sort -V | tail -1)"
 lsinitramfs "$INITRD" > "$WORK/initrd.txt"
-for want in 'scripts/live-realpremount/oros-unlock$' '/cryptsetup$' '/blkid$' '/dm-crypt\.ko' 'plymouth/label' 'plymouth/two-step\.so$' 'themes/oros/entry\.png$'; do
+for want in 'scripts/live-realpremount/oros-unlock$' '/cryptsetup$' '/blkid$' '/dm-crypt\.ko' 'plymouth/label' 'plymouth/two-step\.so$' 'themes/oros/entry\.png$' 'usr/local/sbin/oros-nouveau$' 'modprobe\.d/oros-nouveau\.conf$'; do
 	grep -Eq "$want" "$WORK/initrd.txt" || { echo "initramfs lacks $want" >&2; exit 1; }
 done
 

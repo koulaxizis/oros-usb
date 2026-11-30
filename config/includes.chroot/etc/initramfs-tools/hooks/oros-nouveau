@@ -1,0 +1,10 @@
+#!/bin/sh
+# orOS: the nouveau gate (/etc/modprobe.d/oros-nouveau.conf, NV-NOUVEAU)
+# in the initramfs too, where udev may load the graphics drivers first.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+. /usr/share/initramfs-tools/hook-functions
+
+copy_file script /usr/local/sbin/oros-nouveau /usr/local/sbin/oros-nouveau
+copy_file config /etc/modprobe.d/oros-nouveau.conf /etc/modprobe.d/oros-nouveau.conf
