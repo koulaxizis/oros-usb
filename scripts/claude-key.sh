@@ -1,7 +1,7 @@
 #!/bin/sh
 # Writes the signing key of Anthropic's Claude desktop apt repository to
 # the keyring file $1, for the Claude desktop button of oros-system to
-# check the repository's InRelease with (system/claude.go). The key is
+# check the repository's InRelease (or Release.gpg) with (system/claude.go). The key is
 # fetched from downloads.claude.ai and must match the fingerprint pinned
 # here, the one Anthropic's install guide publishes
 # (https://code.claude.com/docs/en/desktop-linux).
