@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -195,5 +196,84 @@ func TestBootAfterAHangTurnsTheDriverOff(t *testing.T) {
 	}
 	if st := nvidiaStatus(); st["hung"] != true {
 		t.Fatalf("status %v", st)
+	}
+}
+
+// NV-OPTS (2026-12-08): System update entries written before NVIDIA's
+// driver came (beta.10) have no ${oros_gpu}; they get it once.
+func TestMendBootCfg(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "boot.cfg")
+	old := bootConfig([]bootEntry{
+		{"orOS 0.1.0-beta.11", "B", "boot=live components quiet splash persistence live-media=/dev/disk/by-uuid/u-1 live-media-path=/oros-system/B toram=filesystem.squashfs"},
+		{"orOS 0.1.0-beta.10 (previous)", "A", "boot=live components quiet persistence ${oros_gpu} live-media=/dev/disk/by-uuid/u-1 live-media-path=/oros-system/A toram=filesystem.squashfs"},
+	})
+	_ = os.WriteFile(p, []byte(old), 0o644)
+	n, err := mendBootCfg(p)
+	if err != nil || n != 1 {
+		t.Fatalf("mended %d %v", n, err)
+	}
+	b, _ := os.ReadFile(p)
+	if !strings.Contains(string(b), "quiet splash persistence ${oros_gpu} live-media=/dev/disk/by-uuid/u-1 live-media-path=/oros-system/B") {
+		t.Fatalf("%s", b)
+	}
+	if strings.Count(string(b), "${oros_gpu}") != 2 {
+		t.Fatalf("%s", b)
+	}
+	if n, _ := mendBootCfg(p); n != 0 {
+		t.Fatal("mended twice")
+	}
+	if n, err := mendBootCfg(p + ".none"); n != 0 || err != nil {
+		t.Fatal("no boot.cfg", n, err)
+	}
+}
+
+// NV-OPTS: the driver is installed but the start went without NVIDIA's
+// options. The boot menu is mended; with nouveau loaded the driver waits
+// and the panel is told why, without nouveau it loads at once.
+func TestBootWithoutOptionsMendsTheMenu(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "persistence", "sdb3")
+	_ = os.MkdirAll(filepath.Join(target, "oros-system"), 0o755)
+	_ = os.WriteFile(filepath.Join(target, "persistence.conf"), []byte("/home union\n"), 0o644)
+	cfg := filepath.Join(target, "oros-system", "boot.cfg")
+	_ = os.WriteFile(cfg, []byte(bootConfig([]bootEntry{{"orOS 0.1.0-beta.11", "B", "boot=live quiet persistence live-media=/dev/disk/by-uuid/u-1 live-media-path=/oros-system/B"}})), 0o644)
+	cmdline := filepath.Join(root, "cmdline")
+	_ = os.WriteFile(cmdline, []byte("BOOT_IMAGE=/oros-system/B/vmlinuz boot=live quiet persistence live-media-path=/oros-system/B\n"), 0o644)
+	oldP, oldC, oldD, oldR, oldN, oldE := persistenceRoot, procCmdline, nvidiaDir, nvidiaRunFile, nouveauModule, efiDir
+	persistenceRoot, procCmdline, nvidiaDir = filepath.Join(root, "persistence"), cmdline, filepath.Join(root, "gpu")
+	nvidiaRunFile, nouveauModule, efiDir = filepath.Join(root, "run.json"), filepath.Join(root, "nouveau"), root
+	defer func() {
+		persistenceRoot, procCmdline, nvidiaDir, nvidiaRunFile, nouveauModule, efiDir = oldP, oldC, oldD, oldR, oldN, oldE
+	}()
+	_ = os.MkdirAll(nvidiaDir, 0o755)
+	if err := writeNvidiaState(nvidiaState{Version: "0.1.0-beta.12", File: "orOS-USB-0.1.0-beta.12-nvidia.raw"}); err != nil {
+		t.Fatal(err)
+	}
+
+	_ = os.MkdirAll(nouveauModule, 0o755)
+	nvidiaBoot()
+	b, _ := os.ReadFile(cfg)
+	if !strings.Contains(string(b), "persistence ${oros_gpu} live-media=") {
+		t.Fatalf("boot.cfg not mended: %s", b)
+	}
+	if _, err := os.Stat(filepath.Join(target, "oros-system", "gpu.cfg")); err != nil {
+		t.Fatal("gpu.cfg not written again")
+	}
+	var r nvidiaRun
+	rb, _ := os.ReadFile(nvidiaRunFile)
+	if json.Unmarshal(rb, &r) != nil || r.Loaded || !strings.Contains(r.Why, "boot menu") {
+		t.Fatalf("run %s", rb)
+	}
+
+	// no nouveau: it goes on to load (here it stops at the missing pin)
+	_ = os.Remove(nouveauModule)
+	_ = os.Remove(nvidiaRunFile)
+	nvidiaBoot()
+	rb, _ = os.ReadFile(nvidiaRunFile)
+	if json.Unmarshal(rb, &r) != nil || r.Why != "no pin" {
+		t.Fatalf("run %s", rb)
+	}
+	if grubTried(target) {
+		t.Fatal("marker left without a load")
 	}
 }

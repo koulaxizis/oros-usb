@@ -48,7 +48,6 @@ const (
 	nvidiaPinFile      = "/opt/oros/nvidia.json"
 	nvidiaCert         = "/opt/oros/oros-mok.der"
 	nvidiaStateFile    = "state.json"
-	nvidiaRunFile      = "/run/oros-nvidia.json"
 	nvidiaProgressFile = "/run/oros-nvidia-progress.json"
 	nvidiaGrubFile     = "gpu.cfg"
 	nvidiaTryFile      = "gpu.try"
@@ -61,6 +60,14 @@ const (
 
 // nvidiaDir is root's folder for the pack on the persistence partition.
 var nvidiaDir = "/home/.oros-gpu"
+
+// What this start did with the driver (nvidiaBoot), for the System panel.
+// Tests point these at folders.
+var (
+	nvidiaRunFile = "/run/oros-nvidia.json"
+	nouveauModule = "/sys/module/nouveau"
+	efiDir        = "/sys/firmware/efi"
+)
 
 type nvidiaPin struct {
 	File      string   `json:"file"`
@@ -540,7 +547,8 @@ func nvidiaBoot() {
 	target := persistenceTarget()
 	if !strings.Contains(" "+string(cmd)+" ", " modprobe.blacklist=nouveau ") {
 		// GRUB did not start with NVIDIA's options: BIOS, not installed,
-		// or the last start hung while loading the driver (gpu.try)
+		// an entry without ${oros_gpu}, or the last start hung while
+		// loading the driver (gpu.try)
 		if target != "" && grubTried(target) {
 			say("nvidia: the last start hung while loading NVIDIA's driver; it is removed and not installed by itself again")
 			if err := nvidiaRemove(); err != nil {
@@ -549,8 +557,24 @@ func nvidiaBoot() {
 			_ = os.MkdirAll(nvidiaDir, 0o755)
 			_ = os.WriteFile(filepath.Join(nvidiaDir, nvidiaHungFile), []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644)
 			syscall.Sync()
+			return
 		}
-		return
+		if readNvidiaState().File == "" {
+			return // not installed
+		}
+		// Installed, but this start went without the options (NV-OPTS,
+		// 2026-12-08: a GeForce 940MX laptop said "used from the next
+		// start" after every start). The boot menu is mended for the next
+		// start; the options only keep nouveau away, so where nouveau is
+		// not loaded (a laptop's second card, NV-NOUVEAU) the driver loads
+		// now. gpu.try still guards a hang: the next start finds it.
+		why := nvidiaMendBoot(target)
+		if nouveauLoaded() {
+			say("nvidia: %s; nouveau is in use, NVIDIA's driver waits for the next start", why)
+			writeNvidiaRun(nvidiaRun{Why: why})
+			return
+		}
+		say("nvidia: %s; nouveau is not loaded, NVIDIA's driver loads now", why)
 	}
 	cards := readGPUs()
 	fallback := func(why string) {
@@ -606,7 +630,8 @@ func nvidiaBoot() {
 	}
 	_ = os.MkdirAll("/run/modprobe.d", 0o755)
 	_ = os.WriteFile("/run/modprobe.d/oros-nvidia.conf", []byte(
-		"# oros-system nvidia (G5)\noptions nvidia-drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n"), 0o644)
+		"# oros-system nvidia (G5)\noptions nvidia-drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n"+
+			"# nouveau stays off while NVIDIA's driver is in use (also without GRUB's options, NV-OPTS)\nblacklist nouveau\n"), 0o644)
 	_, _ = run("ldconfig")
 	if target != "" {
 		if err := grubTry(target, true); err != nil {
@@ -638,6 +663,84 @@ func nvidiaBoot() {
 		s.Mok, s.Code = "", ""
 		_ = writeNvidiaState(s)
 	}
+}
+
+func nouveauLoaded() bool {
+	_, err := os.Stat(nouveauModule)
+	return err == nil
+}
+
+// nvidiaMendBoot is called when NVIDIA's driver is installed but GRUB
+// started without its options. It puts back what GRUB needs, where it can,
+// and says why the options were missing.
+func nvidiaMendBoot(target string) string {
+	if _, err := os.Stat(efiDir); err != nil {
+		return "a BIOS start (the boot menu cannot read NVIDIA's options there)"
+	}
+	if target == "" {
+		return "no persistence partition"
+	}
+	dir, release, err := slotsDir(target)
+	if err != nil {
+		return "the boot menu's partition: " + err.Error()
+	}
+	base := filepath.Join(dir, updateDir)
+	_, gerr := os.Stat(filepath.Join(base, nvidiaGrubFile))
+	n, berr := mendBootCfg(filepath.Join(base, "boot.cfg"))
+	release()
+	var fixed []string
+	if berr != nil {
+		return "boot.cfg: " + berr.Error()
+	}
+	if n > 0 {
+		fixed = append(fixed, fmt.Sprintf("%d System update entries without ${oros_gpu} mended", n))
+	}
+	if os.IsNotExist(gerr) {
+		if err := writeGrubGPU(target, true); err != nil {
+			return "gpu.cfg: " + err.Error()
+		}
+		fixed = append(fixed, "gpu.cfg written again")
+	}
+	syscall.Sync()
+	if len(fixed) == 0 {
+		return "the boot menu did not give NVIDIA's options"
+	}
+	return "the boot menu did not give NVIDIA's options (" + strings.Join(fixed, ", ") + ")"
+}
+
+// mendBootCfg adds GRUB's ${oros_gpu} to System update entries written
+// before NVIDIA's driver came (beta.10 and older wrote boot.cfg without
+// it, so a computer that kept updating from those never got the options).
+// It returns how many entries it changed.
+func mendBootCfg(p string) (int, error) {
+	b, err := os.ReadFile(p)
+	if os.IsNotExist(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	lines := strings.Split(string(b), "\n")
+	n := 0
+	for i, l := range lines {
+		t := strings.TrimLeft(l, " \t")
+		if !strings.HasPrefix(t, "linux ") || strings.Contains(l, "${oros_gpu}") {
+			continue
+		}
+		if k := strings.Index(l, " live-media="); k >= 0 {
+			lines[i] = l[:k] + " ${oros_gpu}" + l[k:]
+		} else {
+			lines[i] = strings.TrimRight(l, " ") + " ${oros_gpu}"
+		}
+		n++
+	}
+	if n == 0 {
+		return 0, nil
+	}
+	if err := os.WriteFile(p+".tmp", []byte(strings.Join(lines, "\n")), 0o644); err != nil {
+		return 0, err
+	}
+	return n, os.Rename(p+".tmp", p)
 }
 
 // ---------- status and the automatic install (the person's side) ----------
