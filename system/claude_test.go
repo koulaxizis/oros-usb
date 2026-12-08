@@ -144,7 +144,11 @@ func fakeClaudeDeb(t *testing.T, version string) []byte {
 
 type claudeRepoFake struct {
 	inRelease, packagesGz, deb []byte
-	served                     map[string]int
+	// release and releaseGpg are served instead of InRelease when
+	// detached is set (Anthropic's repository since December 2026)
+	release, releaseGpg []byte
+	detached            bool
+	served              map[string]int
 }
 
 func sha(b []byte) string { s := sha256.Sum256(b); return hex.EncodeToString(s[:]) }
@@ -157,7 +161,7 @@ func newClaudeRepo(t *testing.T, e *openpgp.Entity, deb []byte, version string) 
 	_, _ = zw.Write([]byte(pkgs))
 	must(t, zw.Close())
 	rel := fmt.Sprintf("Origin: test\nSuite: stable\nArchitectures: amd64 arm64\nComponents: main\nSHA256:\n %s %d main/binary-amd64/Packages.gz\n", sha(gz.Bytes()), gz.Len())
-	return &claudeRepoFake{inRelease: clearSign(t, e, rel), packagesGz: gz.Bytes(), deb: deb, served: map[string]int{}}
+	return &claudeRepoFake{inRelease: clearSign(t, e, rel), release: []byte(rel), releaseGpg: detachSign(t, e, []byte(rel), nil), packagesGz: gz.Bytes(), deb: deb, served: map[string]int{}}
 }
 
 func (r *claudeRepoFake) serve(t *testing.T) {
@@ -165,8 +169,12 @@ func (r *claudeRepoFake) serve(t *testing.T) {
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
 		r.served[q.URL.Path]++
 		switch {
-		case q.URL.Path == "/claude-desktop/apt/stable/dists/stable/InRelease":
+		case q.URL.Path == "/claude-desktop/apt/stable/dists/stable/InRelease" && !r.detached:
 			w.Write(r.inRelease)
+		case q.URL.Path == "/claude-desktop/apt/stable/dists/stable/Release" && r.detached:
+			w.Write(r.release)
+		case q.URL.Path == "/claude-desktop/apt/stable/dists/stable/Release.gpg" && r.detached && r.releaseGpg != nil:
+			w.Write(r.releaseGpg)
 		case q.URL.Path == "/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages.gz":
 			w.Write(r.packagesGz)
 		case strings.HasPrefix(q.URL.Path, "/claude-desktop/apt/stable/pool/"):
@@ -281,6 +289,69 @@ func TestClaudeFetchRefusesTampering(t *testing.T) {
 		defer func() { claudeFingerprint = old }()
 		if err := claudeFetch(claudeTestOpts(t, keyring), func(string, int) {}); err == nil {
 			t.Fatal("accepted a key with another fingerprint")
+		}
+	})
+}
+
+// CLAUDE-REL: Anthropic's repository serves Release and Release.gpg and
+// no InRelease (since December 2026). The package is installed from them,
+// and only when the detached signature is the pinned key's.
+func TestClaudeFetchReleaseWithDetachedSignature(t *testing.T) {
+	e, keyring := claudeKey(t)
+	deb := fakeClaudeDeb(t, "1.0.0")
+
+	t.Run("installs", func(t *testing.T) {
+		repo := newClaudeRepo(t, e, deb, "1.0.0")
+		repo.detached = true
+		repo.serve(t)
+		o := claudeTestOpts(t, keyring)
+		must(t, claudeFetch(o, func(string, int) {}))
+		if a, ok := claudeInstalled(o.dir); !ok || a.Version != "1.0.0" {
+			t.Fatalf("installed: %+v %v", a, ok)
+		}
+		if repo.served["/claude-desktop/apt/stable/dists/stable/Release.gpg"] != 1 {
+			t.Errorf("served %v", repo.served)
+		}
+	})
+	t.Run("binary signature", func(t *testing.T) {
+		repo := newClaudeRepo(t, e, deb, "1.0.0")
+		repo.detached = true
+		var b bytes.Buffer
+		must(t, openpgp.DetachSign(&b, e, bytes.NewReader(repo.release), nil))
+		repo.releaseGpg = b.Bytes()
+		repo.serve(t)
+		must(t, claudeFetch(claudeTestOpts(t, keyring), func(string, int) {}))
+	})
+	t.Run("changed release", func(t *testing.T) {
+		repo := newClaudeRepo(t, e, deb, "1.0.0")
+		repo.detached = true
+		repo.release = append(append([]byte{}, repo.release...), []byte("Label: changed\n")...)
+		repo.serve(t)
+		o := claudeTestOpts(t, keyring)
+		if err := claudeFetch(o, func(string, int) {}); err == nil || !strings.Contains(err.Error(), "signature check failed") {
+			t.Fatalf("changed Release: %v", err)
+		}
+		if _, ok := claudeInstalled(o.dir); ok {
+			t.Fatal("installed")
+		}
+	})
+	t.Run("another key", func(t *testing.T) {
+		other, err := openpgp.NewEntity("Someone else", "", "x@example.invalid", nil)
+		must(t, err)
+		repo := newClaudeRepo(t, other, deb, "1.0.0")
+		repo.detached = true
+		repo.serve(t)
+		if err := claudeFetch(claudeTestOpts(t, keyring), func(string, int) {}); err == nil {
+			t.Fatal("accepted another key's signature")
+		}
+	})
+	t.Run("unsigned", func(t *testing.T) {
+		repo := newClaudeRepo(t, e, deb, "1.0.0")
+		repo.detached = true
+		repo.releaseGpg = nil
+		repo.serve(t)
+		if err := claudeFetch(claudeTestOpts(t, keyring), func(string, int) {}); err == nil || !strings.Contains(err.Error(), "not signed") {
+			t.Fatalf("unsigned: %v", err)
 		}
 	})
 }
