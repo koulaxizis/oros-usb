@@ -89,7 +89,9 @@ The system underneath: Debian 13 "trixie"  https://www.debian.org/
   NetworkManager      GPL-2.0+ and LGPL-2.1+, NetworkManager contributors
   wpa_supplicant      BSD-3-Clause, Jouni Malinen and contributors
   PipeWire,           MIT, PipeWire and WirePlumber contributors
-  WirePlumber
+  WirePlumber         (pipewire-jack: JACK programs on PipeWire)
+  rtkit               GPL-3.0, Lennart Poettering  https://github.com/heftig/rtkit
+  rtirq               GPL-2.0+, Rui Nuno Capela  https://github.com/rncbc/rtirq
   ALSA                LGPL-2.1+ and BSD-3-Clause (UCM profiles), ALSA project
   Mesa                MIT, Mesa contributors (graphics drivers)
   Plymouth            GPL-2.0+, Plymouth contributors (boot screen)

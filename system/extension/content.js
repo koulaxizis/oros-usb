@@ -114,6 +114,10 @@
       protonAuto: "Download new GE-Proton versions automatically", protonAutoHint: "Once a day when orOS starts, only when a new version came out.",
       protonRemove: "Remove GE-Proton (orOS)", protonRemoveAsk: "Remove GE-Proton (orOS)? Games set to it go back to Steam's own Proton. Versions from ProtonPlus stay.",
       protonNoSteam: "Steam is not installed.",
+      lowLat: "Low latency (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} samples · {ms} ms",
+      lowLatHint: "For recording and playing live through orOS Studio, orOS Bridge or REAPER: a small sound buffer for every program and the processor at full speed. Uses more battery.",
+      lowLatRestart: "The rest (the kernel's low latency) works from the next start.", lowLatRestartNow: "Restart now",
+      lowLatKernel: "The kernel runs in low latency.",
       gpu: "Graphics card", gpuCards: "{n}", gpuOffload: "Games on the strong graphics card",
       gpuOffloadHint: "On a laptop with two cards, games use the stronger one and orOS the one that saves battery.",
       nvInstall: "Install NVIDIA's driver ({s} MB)", nvHint: "NVIDIA's own driver gives games full speed. Without it the open nouveau driver is used.",
@@ -225,6 +229,10 @@
       protonAuto: "Αυτόματη λήψη νέων εκδόσεων GE-Proton", protonAutoHint: "Μία φορά τη μέρα, όταν ξεκινά το orOS, μόνο όταν βγει νέα έκδοση.",
       protonRemove: "Αφαίρεση GE-Proton (orOS)", protonRemoveAsk: "Να αφαιρεθεί το GE-Proton (orOS); Τα παιχνίδια που το χρησιμοποιούν γυρίζουν στο Proton του Steam. Οι εκδόσεις του ProtonPlus μένουν.",
       protonNoSteam: "Το Steam δεν είναι εγκατεστημένο.",
+      lowLat: "Χαμηλή καθυστέρηση (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} δείγματα · {ms} ms",
+      lowLatHint: "Για ηχογράφηση και ζωντανό παίξιμο μέσα από το orOS Studio, το orOS Bridge ή το REAPER: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.",
+      lowLatRestart: "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", lowLatRestartNow: "Επανεκκίνηση τώρα",
+      lowLatKernel: "Ο πυρήνας τρέχει σε χαμηλή καθυστέρηση.",
       gpu: "Κάρτα γραφικών", gpuCards: "{n}", gpuOffload: "Παιχνίδια στη δυνατή κάρτα γραφικών",
       gpuOffloadHint: "Σε laptop με δύο κάρτες, τα παιχνίδια χρησιμοποιούν τη δυνατότερη και το orOS αυτή που εξοικονομεί μπαταρία.",
       nvInstall: "Εγκατάσταση οδηγού NVIDIA ({s} MB)", nvHint: "Ο οδηγός της ίδιας της NVIDIA δίνει στα παιχνίδια πλήρη ταχύτητα. Χωρίς αυτόν χρησιμοποιείται ο ανοιχτός οδηγός nouveau.",
@@ -649,6 +657,7 @@
     light.addEventListener("input", sendLight);
     const screenBox = el("div", {}, el("h3", {}, t("screen")), el("div", { class: "row" }, el("span", {}, t("brightness")), el("div", { class: "grow" }, light)));
     const timeBox = el("div", {});
+    const audioBox = el("div", {});
     const btBox = el("div", {});
     const printBox = el("div", {});
     const install = el("div", { style: "margin-top:14px" }, el("button", { style: "width:100%", onclick: renderInstall }, t("install")));
@@ -674,7 +683,7 @@
     }
     panel.append(el("h2", {}, t("system")),
       el("h3", {}, t("wifi")), el("div", { class: "row" }, wifiText, sw), nets,
-      el("h3", {}, t("sound")), soundRow, noSound, battery, screenBox,
+      el("h3", {}, t("sound")), soundRow, noSound, audioBox, battery, screenBox,
       btBox,
       el("h3", {}, t("printers")), printBox,
       el("h3", {}, t("time")), timeBox,
@@ -697,6 +706,7 @@
     paintMain();
     showTime(timeBox, false);
     showBluetooth(btBox);
+    showAudio(audioBox);
     showPrinters(printBox);
     showUpdate(updateBox);
     showDisks(disksBox);
@@ -1336,6 +1346,41 @@
       }
     }
     box.replaceChildren(...parts);
+  }
+
+  // Low latency for Studio (orOS USB, oros-system audio.go): PipeWire's
+  // buffer for every program and the processor at full speed at once, the
+  // kernel's options from the next start.
+  async function showAudio(box) {
+    const a = await call({ cmd: "audio.get" });
+    if (!a.ok || !box.isConnected) { box.replaceChildren(); return; }
+    const msg = el("div", {});
+    const rate = a.rate || 48000;
+    const sw = el("input", { type: "checkbox", checked: !!a.low });
+    const buf = el("select", { "aria-label": t("lowLatBuf"), disabled: !a.low });
+    for (const n of a.quantums || []) {
+      buf.append(el("option", { value: String(n), selected: n === a.quantum }, t("lowLatMs", { n, ms: (n / rate * 1000).toFixed(1) })));
+    }
+    const save = async () => {
+      sw.disabled = buf.disabled = true;
+      const r = await call({ cmd: "audio.set", on: sw.checked, value: Number(buf.value) });
+      sw.disabled = false;
+      buf.disabled = !sw.checked;
+      if (!r.ok) { msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error }))); return; }
+      if (r.restart) {
+        msg.replaceChildren(el("div", { class: "msg" }, t("lowLatRestart")),
+          el("div", { class: "row" }, el("button", { onclick: () => call({ cmd: "power.reboot" }) }, t("lowLatRestartNow"))));
+      } else msg.replaceChildren();
+      if (r.kernelError || r.quantumError) msg.append(el("div", { class: "msg err" }, t("error", { e: r.kernelError || r.quantumError })));
+    };
+    sw.addEventListener("change", save);
+    buf.addEventListener("change", save);
+    box.replaceChildren(
+      el("label", { class: "row", style: "margin-top:8px" }, sw, el("span", { class: "grow" }, t("lowLat"))),
+      el("div", { class: "row" }, el("span", { class: "grow muted" }, t("lowLatBuf")), buf),
+      el("div", { class: "muted" }, t("lowLatHint")),
+      ...(a.low && a.kernel ? [el("div", { class: "muted" }, t("lowLatKernel"))] : []),
+      msg);
   }
 
   // Graphics card (orOS USB, oros-system gpu.go, nvidia.go): the cards,

@@ -123,6 +123,18 @@ if [ -n "$orosgpu" ]; then
 		source ($orosgpu)/oros-system/gpu.cfg
 	fi
 fi
+# Studio's low latency (oros-system audio, System › Sound): audio.cfg adds
+# the kernel's options (full preemption, threaded interrupts) to
+# ${oros_gpu}, so every entry carries them, system updates included.
+set orosaud=""
+if regexp --set=1:orosdev '^\(?([^,)]+)' "$root"; then
+	search --no-floppy --file --set=orosaud --hint="${orosdev}," /oros-system/audio.cfg
+else
+	search --no-floppy --file --set=orosaud /oros-system/audio.cfg
+fi
+if [ -n "$orosaud" ]; then
+	source ($orosaud)/oros-system/audio.cfg
+fi
 if [ -n "$orosupd" ]; then
 	source ($orosupd)/oros-system/boot.cfg
 fi

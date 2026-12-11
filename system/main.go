@@ -13,7 +13,8 @@
 // updates the software center's programs from Flathub (soft.go) and root's
 // "oros-system addons --apply" its browser add-ons (addons.go), and
 // "oros-system proton --update" brings the newest GE-Proton into Steam
-// (proton.go).
+// (proton.go), and "oros-system audio" keeps Studio's low latency
+// (audio.go).
 // "keyboard", "idle", "screen", "display" and "reader" are the session's
 // desktop parts (desk.go, display.go): keyboard layouts, the screen going
 // off and sleep when idle, second screens, and the Orca screen reader.
@@ -62,6 +63,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "addons" {
 		os.Exit(addonsMain(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "audio" {
+		os.Exit(audioMain(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "ai" {
 		os.Exit(aiMain(os.Args[2:]))
 	}
@@ -109,6 +113,6 @@ func main() {
 		}
 		return
 	}
-	fmt.Fprintln(os.Stderr, "usage: oros-system install --disk /dev/sdX [--yes] | update [--yes] | mount --dev /dev/sdX1 [--unmount] | disks | time --zone Area/City | time --apply | gpu [--apply] | nvidia [--install|--remove|--boot|--auto] | soft --install|--remove --id ID|--update|--auto|--session | keyring | proton --update | addons --apply | ai --fetch [--model M] | ai --serve | claude --fetch | keyboard --layouts|--options | idle | screen --off|--on | display --apply | reader --enabled|--session | windows --list|--fill|--show APP|--hide APP  (or run by Chromium)")
+	fmt.Fprintln(os.Stderr, "usage: oros-system install --disk /dev/sdX [--yes] | update [--yes] | mount --dev /dev/sdX1 [--unmount] | disks | time --zone Area/City | time --apply | gpu [--apply] | nvidia [--install|--remove|--boot|--auto] | soft --install|--remove --id ID|--update|--auto|--session | keyring | proton --update | addons --apply | ai --fetch [--model M] | ai --serve | audio --session|--kernel on|off | claude --fetch | keyboard --layouts|--options | idle | screen --off|--on | display --apply | reader --enabled|--session | windows --list|--fill|--show APP|--hide APP  (or run by Chromium)")
 	os.Exit(2)
 }

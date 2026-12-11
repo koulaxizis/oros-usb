@@ -651,6 +651,7 @@ func selftestDeskMain() int {
 	}
 	selftestGames(check, info)
 	selftestGPU(check, info)
+	selftestAudio(check, info)
 	selftestSoft(check, info)
 	selftestKeyring(check)
 
