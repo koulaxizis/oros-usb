@@ -117,8 +117,8 @@ func TestReaperFetchEndToEnd(t *testing.T) {
 		nullJSFXAPI: []byte(api),
 		"https://github.com/koulaxizis/null-jsfx/releases/download/4.2.2/NULL-JSFX-JSFX.zip": zb,
 	}
-	old := reaperGet
-	defer func() { reaperGet = old }()
+	old, oldNull := reaperGet, nullGet
+	defer func() { reaperGet, nullGet = old, oldNull }()
 	reaperGet = func(u string, max int64, out io.Writer, step func(n, total int64)) error {
 		b, ok := files[u]
 		if !ok {
@@ -127,6 +127,7 @@ func TestReaperFetchEndToEnd(t *testing.T) {
 		_, err := out.Write(b)
 		return err
 	}
+	nullGet = reaperGet
 	if err := reaperFetch(home, func(string, int) {}); err != nil {
 		t.Fatal(err)
 	}

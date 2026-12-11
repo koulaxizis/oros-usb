@@ -60,6 +60,8 @@ var (
 	reaperPageURL = reaperPage
 	nullJSFXURL   = nullJSFXAPI
 	reaperGet     = claudeGet
+	// GitHub (NULL JSFX): only GitHub's hosts, OROS_GITHUB_TOKEN in CI
+	nullGet = protonGet
 )
 
 func reaperDir(home string) string      { return filepath.Join(home, ".local", "share", "oros-reaper") }
@@ -307,7 +309,7 @@ func reaperFetch(home string, step func(string, int)) error {
 // resource folder and returns its version.
 func installNullJSFX(home, tmp string) (string, error) {
 	var api strings.Builder
-	if err := reaperGet(nullJSFXURL, 4<<20, &api, nil); err != nil {
+	if err := nullGet(nullJSFXURL, 4<<20, &api, nil); err != nil {
 		return "", err
 	}
 	var rel struct {
@@ -340,7 +342,7 @@ func installNullJSFX(home, tmp string) (string, error) {
 		return "", err
 	}
 	h := sha256.New()
-	err = reaperGet(link, 64<<20, io.MultiWriter(f, h), nil)
+	err = nullGet(link, 64<<20, io.MultiWriter(f, h), nil)
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
