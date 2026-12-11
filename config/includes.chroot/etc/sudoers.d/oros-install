@@ -17,7 +17,9 @@ oros ALL=(root) NOPASSWD: /opt/oros/oros-system nvidia --remove
 # ...and the software center's browser add-ons: Chromium's policy with the
 # add-ons the owner chose, only those the image's catalog lists (addons.go).
 oros ALL=(root) NOPASSWD: /opt/oros/oros-system addons --apply
-# ...and the kernel's low-latency options for Studio from the next start
-# (System › Sound › Low latency; only these two words, audio.go).
+# ...and Studio's low latency: the kernel's options from the next start and the processor at full speed
+# (System › Sound › Low latency; only these words, audio.go).
 oros ALL=(root) NOPASSWD: /opt/oros/oros-system audio --kernel on
 oros ALL=(root) NOPASSWD: /opt/oros/oros-system audio --kernel off
+oros ALL=(root) NOPASSWD: /opt/oros/oros-system audio --cpu on
+oros ALL=(root) NOPASSWD: /opt/oros/oros-system audio --cpu off

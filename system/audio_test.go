@@ -143,3 +143,54 @@ func TestWriteGrubAudio(t *testing.T) {
 		t.Fatalf("removing twice: %v", err)
 	}
 }
+
+func TestGovernorFullSpeedAndBack(t *testing.T) {
+	dir := t.TempDir()
+	var files []string
+	for _, c := range []string{"cpu0", "cpu1"} {
+		p := filepath.Join(dir, c, "cpufreq", "scaling_governor")
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(p, []byte("schedutil\n"), 0o644)
+		files = append(files, p)
+	}
+	oldGlob, oldSave := cpuGlob, governorSave
+	cpuGlob = filepath.Join(dir, "cpu[0-9]*", "cpufreq", "scaling_governor")
+	governorSave = filepath.Join(dir, "saved")
+	defer func() { cpuGlob, governorSave = oldGlob, oldSave }()
+	read := func(p string) string { b, _ := os.ReadFile(p); return strings.TrimSpace(string(b)) }
+	// off before on changes nothing
+	if err := setGovernor(false); err != nil || read(files[0]) != "schedutil" {
+		t.Fatalf("off first: %v %s", err, read(files[0]))
+	}
+	for i := 0; i < 2; i++ { // twice: the second on keeps the first saved governor
+		if err := setGovernor(true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range files {
+		if read(f) != "performance" {
+			t.Fatalf("%s = %s", f, read(f))
+		}
+	}
+	if read(governorSave) != "schedutil" {
+		t.Fatalf("saved %q", read(governorSave))
+	}
+	if err := setGovernor(false); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if read(f) != "schedutil" {
+			t.Fatalf("back: %s = %s", f, read(f))
+		}
+	}
+	if _, err := os.Stat(governorSave); !os.IsNotExist(err) {
+		t.Fatal("saved governor left behind")
+	}
+	// a tampered save file is refused
+	os.WriteFile(governorSave, []byte("x; rm -rf /"), 0o644)
+	if err := setGovernor(false); err == nil {
+		t.Fatal("bad governor name accepted")
+	}
+}

@@ -17,8 +17,11 @@ package main
 //   - "oros-system audio --session" (oros-kiosk) forces PipeWire's buffer
 //     (clock.force-quantum, 64/128/256 frames) for every program while the
 //     switch is on, puts it back when it goes off or PipeWire restarts, and
-//     holds gamemode, which keeps the processor at full speed (the same
-//     governor games get).
+//     asks root ("oros-system audio --cpu on|off", sudo) to keep the
+//     processor at full speed (cpufreq governor "performance"; the earlier
+//     governor comes back when the switch goes off or the session ends).
+//     Not through gamemode: gamemoded refused the session's own processes
+//     in the boot test ("Unable to find executable for PID").
 //   - The kernel part (L2, Chris: only with the switch, from the next
 //     start): root's "oros-system audio --kernel on|off" (sudo) writes or
 //     removes /oros-system/audio.cfg on the partition GRUB reads, which adds
@@ -40,8 +43,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-
-	"github.com/godbus/dbus/v5"
 )
 
 const (
@@ -60,7 +61,11 @@ var (
 	audioSudo   = func(on bool) (string, error) {
 		return run("sudo", "-n", "/opt/oros/oros-system", "audio", "--kernel", onOff(on))
 	}
-	gamemodeHold = holdGamemode
+	cpuSudo = func(on bool) (string, error) {
+		return run("sudo", "-n", "/opt/oros/oros-system", "audio", "--cpu", onOff(on))
+	}
+	cpuGlob      = "/sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor"
+	governorSave = "/run/oros-audio-governor"
 )
 
 type audioSettings struct {
@@ -214,6 +219,7 @@ func audioMain(args []string) int {
 	fs := flag.NewFlagSet("audio", flag.ContinueOnError)
 	session := fs.Bool("session", false, "keep the switch applied while orOS runs")
 	kernel := fs.String("kernel", "", "on or off: the kernel's low-latency options from the next start (root)")
+	cpu := fs.String("cpu", "", "on or off: the processor at full speed (root)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -228,11 +234,25 @@ func audioMain(args []string) int {
 			return 1
 		}
 		return 0
+	case *cpu != "":
+		if *cpu != "on" && *cpu != "off" {
+			fmt.Fprintln(os.Stderr, "--cpu on|off")
+			return 2
+		}
+		if os.Geteuid() != 0 {
+			fmt.Fprintln(os.Stderr, "needs root")
+			return 1
+		}
+		if err := setGovernor(*cpu == "on"); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
 	case *session:
 		audioSession()
 		return 0
 	}
-	fmt.Fprintln(os.Stderr, "usage: oros-system audio --session | --kernel on|off")
+	fmt.Fprintln(os.Stderr, "usage: oros-system audio --session | --kernel on|off | --cpu on|off")
 	return 2
 }
 
@@ -289,15 +309,22 @@ func writeGrubAudio(target string, on bool) error {
 }
 
 // audioSession keeps the switch applied while the session lives: the
-// forced buffer (PipeWire forgets it when it restarts) and the gamemode
-// hold. It ends with labwc, like "oros-system idle".
+// forced buffer (PipeWire forgets it when it restarts) and the processor
+// at full speed. It ends with labwc, like "oros-system idle", and gives
+// the processor its earlier governor back.
 func audioSession() {
 	home, _ := os.UserHomeDir()
 	parent := os.Getppid()
-	var release func()
+	fast := false
+	setCPU := func(on bool) {
+		if out, err := cpuSudo(on); err != nil {
+			logf("audio: %v", cmdErr("cpu "+onOff(on), out, err))
+		}
+		fast = on
+	}
 	defer func() {
-		if release != nil {
-			release()
+		if fast {
+			setCPU(false)
 		}
 	}()
 	for {
@@ -312,46 +339,57 @@ func audioSession() {
 				}
 			}
 		}
-		if s.Low && release == nil {
-			r, err := gamemodeHold()
-			if err != nil {
-				logf("audio: gamemode: %v", err)
-			} else {
-				release = r
-			}
-		}
-		if !s.Low && release != nil {
-			release()
-			release = nil
+		if s.Low != fast {
+			setCPU(s.Low)
 		}
 		time.Sleep(3 * time.Second)
 	}
 }
 
-// holdGamemode registers this process with gamemoded, which sets the
-// processor's governor to performance until the hold is released or the
-// process ends.
-func holdGamemode() (func(), error) {
-	conn, err := dbus.ConnectSessionBus()
-	if err != nil {
-		return nil, err
+// setGovernor (root) puts every processor on "performance" and keeps the
+// governor it had in governorSave, or puts that governor back. A computer
+// without cpufreq (a virtual machine) has nothing to set.
+func setGovernor(on bool) error {
+	files, _ := filepath.Glob(cpuGlob)
+	if len(files) == 0 {
+		return nil
 	}
-	obj := conn.Object("com.feralinteractive.GameMode", "/com/feralinteractive/GameMode")
-	var r int32
-	if err := obj.Call("com.feralinteractive.GameMode.RegisterGame", 0, int32(os.Getpid())).Store(&r); err != nil {
-		conn.Close()
-		return nil, err
+	want := "performance"
+	if on {
+		if _, err := os.Stat(governorSave); os.IsNotExist(err) {
+			b, err := os.ReadFile(files[0])
+			if err != nil {
+				return err
+			}
+			if g := strings.TrimSpace(string(b)); g != "performance" {
+				if err := os.WriteFile(governorSave, []byte(g), 0o644); err != nil {
+					return err
+				}
+			}
+		}
+	} else {
+		b, err := os.ReadFile(governorSave)
+		if err != nil {
+			return nil // nothing was changed
+		}
+		want = strings.TrimSpace(string(b))
+		if !governorName.MatchString(want) {
+			return fmt.Errorf("unknown governor %q", want)
+		}
 	}
-	if r != 0 {
-		conn.Close()
-		return nil, fmt.Errorf("gamemoded refused (%d)", r)
+	var first error
+	for _, f := range files {
+		if err := os.WriteFile(f, []byte(want), 0o644); err != nil && first == nil {
+			first = err
+		}
 	}
-	return func() {
-		var x int32
-		_ = obj.Call("com.feralinteractive.GameMode.UnregisterGame", 0, int32(os.Getpid())).Store(&x)
-		conn.Close()
-	}, nil
+	if !on && first == nil {
+		os.Remove(governorSave)
+	}
+	return first
 }
+
+var governorName = regexp.MustCompile(`^[a-z_]{1,32}$`)
 
 // selftestAudio checks the always-on parts and the switch inside the
 // session (boot tests).
@@ -373,16 +411,20 @@ func selftestAudio(check func(string, error), info func(string, string)) {
 	} else {
 		check("forced buffer 128", applyQuantum(0))
 	}
-	if release, err := holdGamemode(); err != nil {
-		check("gamemode hold", err)
+	if files, _ := filepath.Glob(cpuGlob); len(files) == 0 {
+		info("processor speed", "no cpufreq (virtual machine)")
+	} else if out, err := cpuSudo(true); err != nil {
+		check("processor at full speed", cmdErr("cpu on", out, err))
 	} else {
-		out, _ := run("gamemoded", "-s")
-		release()
-		if !strings.Contains(out, "is active") {
-			check("gamemode hold", fmt.Errorf("%s", strings.TrimSpace(out)))
-		} else {
-			check("gamemode hold", nil)
+		b, _ := os.ReadFile(files[0])
+		g := strings.TrimSpace(string(b))
+		out, err := cpuSudo(false)
+		if err != nil {
+			err = cmdErr("cpu off", out, err)
+		} else if g != "performance" {
+			err = fmt.Errorf("governor %s", g)
 		}
+		check("processor at full speed", err)
 	}
 	out, _ = run("cat", preemptFile)
 	info("preemption", out)
