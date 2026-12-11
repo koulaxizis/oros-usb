@@ -124,6 +124,14 @@ wireplumber
 # orOS Bridge (plugins and the sound card for Studio) reaches PipeWire as a
 # PulseAudio client, or through ALSA
 libpulse0
+# Low latency for Studio, the Bridge and REAPER (oros-system audio.go):
+# JACK programs on PipeWire (its libjack through /etc/ld.so.conf.d),
+# realtime priority on request (rtkit), and with the System panel's Low
+# latency switch the sound and USB interrupts first (rtirq, needs the
+# kernel's threadirqs that the switch adds from the next start)
+pipewire-jack
+rtkit
+rtirq-init
 # Sound card profiles; without them most laptops show no output at all.
 alsa-ucm-conf
 alsa-topology-conf

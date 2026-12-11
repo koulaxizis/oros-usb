@@ -180,7 +180,9 @@ func bootArgs(cmdline, uuid, slot string) string {
 		}
 		// NVIDIA's options came from GRUB's ${oros_gpu} (gpu.cfg); the new
 		// entry asks GRUB again, so removing the driver takes effect there too.
-		if strings.Contains(" "+nvidiaArgs+" ", " "+a+" ") || a == "${oros_gpu}" {
+		// The same for Studio's low latency (audio.cfg adds its options to
+		// ${oros_gpu}, audio.go).
+		if strings.Contains(" "+nvidiaArgs+" ", " "+a+" ") || strings.Contains(" "+audioArgs+" ", " "+a+" ") || a == "${oros_gpu}" {
 			continue
 		}
 		keep = append(keep, a)

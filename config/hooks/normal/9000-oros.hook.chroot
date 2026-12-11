@@ -26,6 +26,10 @@ locale-gen
 chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/sbin/oros-nouveau
 chmod 0440 /etc/sudoers.d/oros-install
 systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service
+# JACK programs use PipeWire's libjack (/etc/ld.so.conf.d, oros-system
+# audio.go); a build where that path moved must fail here, not in Studio.
+ldconfig
+ldconfig -p | grep -q 'pipewire-0.3/jack/libjack.so.0' || { echo "PipeWire's libjack.so.0 not found" >&2; exit 1; }
 # The system log lives in /home, which orOS keeps (oros-journal.service).
 rm -rf /var/log/journal
 ln -s /home/.oros-journal /var/log/journal

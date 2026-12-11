@@ -155,6 +155,10 @@ func handle(req request) reply {
 		}
 		_, _ = run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0")
 		return reply{"ok": true}
+	case "audio.get":
+		return audioGet()
+	case "audio.set":
+		return audioSet(req.On, req.Value)
 	case "volume.mute":
 		m := "0"
 		if req.On {
