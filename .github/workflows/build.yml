@@ -141,7 +141,7 @@ jobs:
           OROS_GITHUB_TOKEN: ${{ github.token }}
         run: |
           # the system libraries the image carries for REAPER (package list, reaper.go)
-          apt-get install -y --no-install-recommends xz-utils libgtk-3-0t64 libasound2t64
+          apt-get install -y --no-install-recommends xz-utils libgtk-3-0t64 libgl1 libasound2t64
           mkdir -p /tmp/rphome/oros/data
           (cd system && HOME=/tmp/rphome go run . reaper --fetch) || { cat /tmp/rphome/oros/data/reaper.json; exit 1; }
           cat /tmp/rphome/oros/data/reaper.json /tmp/rphome/.local/share/oros-reaper/app.json; echo
