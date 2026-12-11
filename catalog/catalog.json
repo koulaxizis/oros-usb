@@ -28,7 +28,7 @@
     {
       "id": "winplug", "kind": "builtin", "section": "oros", "mb": 400,
       "name": {"en": "Windows plugins (VST)", "el": "Windows plugins (VST)", "de": "Windows-Plugins (VST)"},
-      "summary": {"en": "Windows VST3, VST2 and CLAP plugins in orOS Studio and REAPER, through Wine and yabridge.", "el": "Plugins VST3, VST2 και CLAP των Windows στο orOS Studio και στο REAPER, μέσω Wine και yabridge.", "de": "Windows-Plugins (VST3, VST2, CLAP) in orOS Studio und REAPER, über Wine und yabridge."},
+      "summary": {"en": "Windows VST3 and CLAP plugins in orOS Studio and REAPER (VST2 in REAPER), through Wine and yabridge.", "el": "Plugins VST3 και CLAP των Windows στο orOS Studio και στο REAPER (VST2 στο REAPER), μέσω Wine και yabridge.", "de": "Windows-Plugins (VST3, CLAP) in orOS Studio und REAPER (VST2 in REAPER), über Wine und yabridge."},
       "licence": "LGPL-2.1+ (Wine), GPL-3.0 (yabridge)", "home": "https://github.com/robbert-vdh/yabridge"
     },
     {

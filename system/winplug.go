@@ -181,12 +181,10 @@ func winplugPlugins(home string) []string {
 			return nil
 		})
 	}
-	// VST2: yabridge's .so next to the .dll
-	_ = filepath.WalkDir(filepath.Join(winplugPrefix(home), winplugVST2), func(p string, e os.DirEntry, err error) error {
+	// VST2: yabridge 4+ puts its .so files in ~/.vst/yabridge
+	_ = filepath.WalkDir(filepath.Join(home, ".vst", "yabridge"), func(p string, e os.DirEntry, err error) error {
 		if err == nil && !e.IsDir() && strings.HasSuffix(p, ".so") {
-			if _, err := os.Stat(strings.TrimSuffix(p, ".so") + ".dll"); err == nil {
-				out = append(out, strings.TrimSuffix(filepath.Base(p), ".so")+" (VST2)")
-			}
+			out = append(out, strings.TrimSuffix(filepath.Base(p), ".so")+" (VST2)")
 		}
 		return nil
 	})
@@ -283,7 +281,7 @@ func winplugRemove() reply {
 		return reply{"ok": false, "error": "Windows plugins are being set up"}
 	}
 	for _, d := range []string{winplugDir(home), yabridgeDir(home), filepath.Join(home, ".vst3", "yabridge"),
-		filepath.Join(home, ".clap", "yabridge"), filepath.Join(home, ".config", "yabridgectl")} {
+		filepath.Join(home, ".clap", "yabridge"), filepath.Join(home, ".vst", "yabridge"), filepath.Join(home, ".config", "yabridgectl")} {
 		if err := os.RemoveAll(d); err != nil {
 			return fail(err, "")
 		}
