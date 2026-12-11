@@ -123,6 +123,35 @@ jobs:
           head -c 4 "$exe" | od -c | head -1
           du -sh /tmp/claude/root
           rm -rf /tmp/claude
+      - name: Windows plugins setup (pinned Wine and yabridge, checksums checked, prefix and yabridgectl)
+        run: |
+          # the system libraries the image carries for Wine (package list, winplug.go)
+          apt-get install -y --no-install-recommends xz-utils libfreetype6 libfontconfig1 libxcursor1 libxi6 libxrandr2 libxrender1 libxinerama1 libxcomposite1 libxfixes3 libgnutls30t64 libvulkan1 libx11-6
+          mkdir -p /tmp/wphome/oros/data
+          (cd system && HOME=/tmp/wphome go run . winplug --fetch)
+          cat /tmp/wphome/oros/data/winplug.json /tmp/wphome/.local/share/oros-winplug/app.json; echo
+          test -x /tmp/wphome/.local/share/yabridge/yabridgectl
+          test -f "/tmp/wphome/.local/share/oros-winplug/prefix/system.reg"
+          test -d "/tmp/wphome/.local/share/oros-winplug/prefix/drive_c/Program Files/Common Files/VST3"
+          test "$(cd system && HOME=/tmp/wphome go run . winplug --loader)" = /tmp/wphome/.local/share/oros-winplug/wine/bin/wine
+          du -sh /tmp/wphome/.local/share/oros-winplug
+          rm -rf /tmp/wphome
+      - name: REAPER and NULL JSFX download (the real newest builds, libraries checked)
+        env:
+          OROS_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # the system libraries the image carries for REAPER (package list, reaper.go)
+          apt-get install -y --no-install-recommends xz-utils libgtk-3-0t64 libgl1 libasound2t64
+          mkdir -p /tmp/rphome/oros/data
+          (cd system && HOME=/tmp/rphome go run . reaper --fetch) || { cat /tmp/rphome/oros/data/reaper.json; exit 1; }
+          cat /tmp/rphome/oros/data/reaper.json /tmp/rphome/.local/share/oros-reaper/app.json; echo
+          test -x /tmp/rphome/.local/share/oros-reaper/REAPER/reaper
+          ls /tmp/rphome/.config/REAPER/Effects/null_jsfx | head -3
+          test -f /tmp/rphome/.config/REAPER/Effects/null_jsfx/gfx/null_gfx.jsfx-inc
+          missing="$(ldd /tmp/rphome/.local/share/oros-reaper/REAPER/reaper /tmp/rphome/.local/share/oros-reaper/REAPER/*.so 2>/dev/null | grep 'not found' | sort -u || true)"
+          if [ -n "$missing" ]; then echo "REAPER needs libraries the image lacks:"; echo "$missing"; exit 1; fi
+          du -sh /tmp/rphome/.local/share/oros-reaper
+          rm -rf /tmp/rphome
       - name: GE-Proton download (the real newest release, checksum checked)
         env:
           OROS_GITHUB_TOKEN: ${{ github.token }}

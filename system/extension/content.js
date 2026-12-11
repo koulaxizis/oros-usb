@@ -114,6 +114,19 @@
       protonAuto: "Download new GE-Proton versions automatically", protonAutoHint: "Once a day when orOS starts, only when a new version came out.",
       protonRemove: "Remove GE-Proton (orOS)", protonRemoveAsk: "Remove GE-Proton (orOS)? Games set to it go back to Steam's own Proton. Versions from ProtonPlus stay.",
       protonNoSteam: "Steam is not installed.",
+      wpSection: "Windows plugins (VST)", wpHint: "Windows VST3 and CLAP plugins in orOS Studio and REAPER (VST2 in REAPER), through Wine and yabridge. Plugins with iLok or online activation usually do not work.",
+      wpInstall: "Set up ({s} MB)", wpGetting: "Setting up Windows plugins… {p}%", wpVersion: "{v}",
+      wpFiles: "Installers and plugins in Downloads", wpNoFiles: "Download a plugin's Windows installer (.exe, .msi), a .zip, or a .vst3/.clap/.dll file into Downloads; it shows here.",
+      wpAdd: "Install", wpAdding: "Installing… an installer's window may open over orOS.", wpDone: "Done. In Studio press Look for plugins.",
+      wpPlugins: "Windows plugins: {n}", wpNone: "No Windows plugins yet.", wpRemove: "Remove Windows plugins",
+      wpRemoveAsk: "Remove Wine, yabridge and every Windows plugin installed here?", wpNoPersist: "Needs a stick with a persistence partition.",
+      rpHint: "Cockos' REAPER for Linux, downloaded from reaper.fm, with NULL JSFX in its Effects. It sees the same plugins as Studio, Windows plugins too. Sound: in REAPER's Preferences › Audio › Device choose JACK or ALSA; both go through PipeWire, so Low latency sets its buffer too. REAPER is Cockos' program with its own licence.",
+      rpInstall: "Download REAPER ({s} MB)", rpGetting: "Downloading REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
+      rpOpen: "Open REAPER", rpUpdate: "Update REAPER and NULL JSFX", rpRemove: "Remove REAPER",
+      rpRemoveAsk: "Remove REAPER? Its settings, projects and NULL JSFX stay.",
+      drHint: "Your orOS Vault on this stick: mirrored folders, and the whole orOS disk as the folder ~/orOS (Settings › The orOS disk as a folder), so REAPER can open and save projects there, e.g. in Music/Projects. Sign in with the Dropbox orOS syncs with and unlock with your sync passphrase.",
+      drSetUp: "Set up orOS Drive", drOpen: "orOS Drive settings", drRunning: "orOS Drive {v} runs.", drStopped: "orOS Drive {v} is set up and starts with orOS.",
+      drDisk: "The orOS disk: {p}",
       lowLat: "Low latency (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} samples · {ms} ms",
       lowLatHint: "For recording and playing live through orOS Studio, orOS Bridge or REAPER: a small sound buffer for every program and the processor at full speed. Uses more battery.",
       lowLatRestart: "The rest (the kernel's low latency) works from the next start.", lowLatRestartNow: "Restart now",
@@ -229,6 +242,19 @@
       protonAuto: "Αυτόματη λήψη νέων εκδόσεων GE-Proton", protonAutoHint: "Μία φορά τη μέρα, όταν ξεκινά το orOS, μόνο όταν βγει νέα έκδοση.",
       protonRemove: "Αφαίρεση GE-Proton (orOS)", protonRemoveAsk: "Να αφαιρεθεί το GE-Proton (orOS); Τα παιχνίδια που το χρησιμοποιούν γυρίζουν στο Proton του Steam. Οι εκδόσεις του ProtonPlus μένουν.",
       protonNoSteam: "Το Steam δεν είναι εγκατεστημένο.",
+      wpSection: "Windows plugins (VST)", wpHint: "Plugins VST3 και CLAP των Windows στο orOS Studio και στο REAPER (VST2 στο REAPER), μέσω Wine και yabridge. Plugins με iLok ή online ενεργοποίηση συνήθως δεν δουλεύουν.",
+      wpInstall: "Ρύθμιση ({s} MB)", wpGetting: "Ρύθμιση των Windows plugins… {p}%", wpVersion: "{v}",
+      wpFiles: "Εγκαταστάτες και plugins στις Λήψεις", wpNoFiles: "Κατέβασε στις Λήψεις τον εγκαταστάτη Windows ενός plugin (.exe, .msi), ένα .zip ή ένα αρχείο .vst3/.clap/.dll· θα εμφανιστεί εδώ.",
+      wpAdd: "Εγκατάσταση", wpAdding: "Εγκατάσταση… μπορεί να ανοίξει το παράθυρο του εγκαταστάτη πάνω από το orOS.", wpDone: "Έτοιμο. Στο Studio πάτα Αναζήτηση plugins.",
+      wpPlugins: "Windows plugins: {n}", wpNone: "Δεν υπάρχουν ακόμα Windows plugins.", wpRemove: "Αφαίρεση των Windows plugins",
+      wpRemoveAsk: "Να αφαιρεθούν το Wine, το yabridge και όλα τα Windows plugins που εγκαταστάθηκαν εδώ;", wpNoPersist: "Χρειάζεται stick με χώρο αποθήκευσης (persistence).",
+      rpHint: "Το REAPER της Cockos για Linux, από το reaper.fm, με τα NULL JSFX στα Effects του. Βλέπει τα ίδια plugins με το Studio, και τα Windows plugins. Ήχος: στο REAPER, Preferences › Audio › Device, διάλεξε JACK ή ALSA· και τα δύο περνούν από το PipeWire, οπότε το Low latency ορίζει και το δικό του buffer. Το REAPER είναι πρόγραμμα της Cockos με δική του άδεια.",
+      rpInstall: "Λήψη του REAPER ({s} MB)", rpGetting: "Λήψη του REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
+      rpOpen: "Άνοιγμα του REAPER", rpUpdate: "Ενημέρωση REAPER και NULL JSFX", rpRemove: "Αφαίρεση του REAPER",
+      rpRemoveAsk: "Να αφαιρεθεί το REAPER; Οι ρυθμίσεις, τα projects και τα NULL JSFX μένουν.",
+      drHint: "Το orOS Vault σου σε αυτό το stick: φάκελοι σε συγχρονισμό και όλος ο δίσκος του orOS ως φάκελος ~/orOS (Ρυθμίσεις › Ο δίσκος του orOS ως φάκελος), ώστε το REAPER να ανοίγει και να αποθηκεύει projects εκεί, π.χ. στο Μουσική/Projects. Συνδέσου με το Dropbox που συγχρονίζει το orOS και ξεκλείδωσε με τη φράση συγχρονισμού.",
+      drSetUp: "Ρύθμιση του orOS Drive", drOpen: "Ρυθμίσεις του orOS Drive", drRunning: "Το orOS Drive {v} τρέχει.", drStopped: "Το orOS Drive {v} είναι ρυθμισμένο και ξεκινά με το orOS.",
+      drDisk: "Ο δίσκος του orOS: {p}",
       lowLat: "Χαμηλή καθυστέρηση (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} δείγματα · {ms} ms",
       lowLatHint: "Για ηχογράφηση και ζωντανό παίξιμο μέσα από το orOS Studio, το orOS Bridge ή το REAPER: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.",
       lowLatRestart: "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", lowLatRestartNow: "Επανεκκίνηση τώρα",
@@ -667,6 +693,9 @@
     const aiBox = el("div", {});
     const deskBox = el("div", {});
     const claudeBox = el("div", {});
+    const winBox = el("div", {});
+    const reaperBox = el("div", {});
+    const driveBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
     const reportMsg = el("div", {});
@@ -695,6 +724,9 @@
       torBox,
       aiBox,
       claudeBox,
+      winBox,
+      reaperBox,
+      driveBox,
       gpuBox,
       softBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
@@ -714,6 +746,9 @@
     showAIBox(aiBox);
     showDesk(deskBox);
     showClaudeBox(claudeBox);
+    showWinplug(winBox);
+    showReaper(reaperBox);
+    showDrive(driveBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
   }
@@ -1661,6 +1696,168 @@
     else if (e.detail === "remove") call({ cmd: "claude.remove" }).then((r) => { claudeErr = r.ok ? "" : String(r.error || "error"); claudeRefresh(); });
     else if (e.detail === "status") claudeRefresh();
   });
+
+  // Windows plugins for Studio (oros-system winplug.go): Wine and yabridge
+  // in one click, then a plugin's installer or file from Downloads.
+  let wpTimer = null, wpBoxEl = null, wpMsg = "";
+  async function showWinplug(box) {
+    wpBoxEl = box;
+    const st = await call({ cmd: "winplug.status" });
+    if (box !== wpBoxEl || !box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const again = () => showWinplug(box);
+    const owner = !state.notOwner;
+    const p = st.progress || {};
+    const parts = [el("h3", { id: "oros-winplug-section" }, t("wpSection"))];
+    const msg = el("div", {});
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+    if (st.running) {
+      const pct = p.percent || 0;
+      parts.push(el("div", { class: "muted" }, st.installed ? t("wpAdding") : t("wpGetting", { p: pct })),
+        el("div", { class: "bar" }, el("div", { style: "width:" + Math.max(0, Math.min(100, pct)) + "%" })));
+      if (!wpTimer) wpTimer = poll(async () => {
+        const s2 = await call({ cmd: "winplug.status" });
+        if (s2.ok && s2.running && wpBoxEl && wpBoxEl.isConnected) return;
+        clearInterval(wpTimer);
+        wpTimer = null;
+        wpMsg = s2.ok && s2.installed && !(s2.progress && s2.progress.error) ? "wpDone" : "";
+        if (wpBoxEl && wpBoxEl.isConnected) showWinplug(wpBoxEl);
+      }, 1500);
+    } else if (!st.installed) {
+      parts.push(el("div", { class: "muted" }, t("wpHint")));
+      if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+      else if (owner) {
+        const go = el("button", { style: "width:100%", onclick: async () => {
+          go.disabled = true;
+          const r = await call({ cmd: "winplug.install" });
+          if (!r.ok) { go.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpInstall", { s: st.mb || 400 }));
+        parts.push(el("div", { class: "row" }, go));
+      }
+    } else {
+      parts.push(el("div", { class: "muted" }, t("wpVersion", { v: String(st.version || "") })));
+      const plugins = st.plugins || [];
+      parts.push(el("div", { style: "margin-top:6px" }, plugins.length ? t("wpPlugins", { n: plugins.join(", ") }) : t("wpNone")));
+      parts.push(el("div", { style: "margin-top:8px;font-weight:600" }, t("wpFiles")));
+      const files = st.files || [];
+      if (!files.length) parts.push(el("div", { class: "muted" }, t("wpNoFiles")));
+      for (const f of files) {
+        const b = el("button", { onclick: async () => {
+          b.disabled = true;
+          wpMsg = "";
+          const r = await call({ cmd: "winplug.add", path: f.path });
+          if (!r.ok) { b.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpAdd"));
+        parts.push(el("div", { class: "row", style: "margin-top:4px" }, el("span", { class: "grow" }, f.name), b));
+      }
+      if (wpMsg) parts.push(el("div", { class: "msg" }, t(wpMsg)));
+      if (owner) {
+        const rm = el("button", { onclick: async () => {
+          if (!confirm(t("wpRemoveAsk"))) return;
+          rm.disabled = true;
+          const r = await call({ cmd: "winplug.remove" });
+          if (!r.ok) { rm.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpRemove"));
+        parts.push(el("details", { style: "margin-top:8px" }, el("summary", {}, t("softMore")), el("div", { class: "row", style: "margin-top:6px" }, rm)));
+      }
+    }
+    if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
+
+  // REAPER in one click (oros-system reaper.go): the program from
+  // reaper.fm and NULL JSFX in its Effects; Studio stays the main place.
+  let rpTimer = null, rpBoxEl = null;
+  async function showReaper(box) {
+    rpBoxEl = box;
+    const st = await call({ cmd: "reaper.status" });
+    if (box !== rpBoxEl || !box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const again = () => showReaper(box);
+    const owner = !state.notOwner;
+    const p = st.progress || {};
+    const parts = [el("h3", { id: "oros-reaper-section" }, "REAPER")];
+    const msg = el("div", {});
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+    const fetch = async (b) => {
+      b.disabled = true;
+      const r = await call({ cmd: "reaper.install" });
+      if (!r.ok) { b.disabled = false; fail(r); return; }
+      again();
+    };
+    if (st.running) {
+      const pct = p.percent || 0;
+      parts.push(el("div", { class: "muted" }, t("rpGetting", { p: pct })),
+        el("div", { class: "bar" }, el("div", { style: "width:" + Math.max(0, Math.min(100, pct)) + "%" })));
+      if (!rpTimer) rpTimer = poll(async () => {
+        const s2 = await call({ cmd: "reaper.status" });
+        if (s2.ok && s2.running && rpBoxEl && rpBoxEl.isConnected) return;
+        clearInterval(rpTimer);
+        rpTimer = null;
+        if (rpBoxEl && rpBoxEl.isConnected) showReaper(rpBoxEl);
+      }, 1500);
+    } else if (!st.installed) {
+      parts.push(el("div", { class: "muted" }, t("rpHint")));
+      if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+      else if (owner) {
+        const go = el("button", { style: "width:100%", onclick: () => fetch(go) }, t("rpInstall", { s: st.mb || 250 }));
+        parts.push(el("div", { class: "row" }, go));
+      }
+    } else {
+      parts.push(el("div", { class: "muted" }, t("rpVersion", { v: String(st.version || ""), n: String(st.nullJSFX || "–") })));
+      const open = el("button", { class: "primary", style: "width:100%", onclick: async () => {
+        const r = await call({ cmd: "reaper.open" });
+        if (!r.ok) fail(r);
+      } }, t("rpOpen"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, open));
+      if (owner) {
+        const up = el("button", { onclick: () => fetch(up) }, t("rpUpdate"));
+        const rm = el("button", { onclick: async () => {
+          if (!confirm(t("rpRemoveAsk"))) return;
+          rm.disabled = true;
+          const r = await call({ cmd: "reaper.remove" });
+          if (!r.ok) { rm.disabled = false; fail(r); return; }
+          again();
+        } }, t("rpRemove"));
+        parts.push(el("details", { style: "margin-top:8px" }, el("summary", {}, t("softMore")),
+          el("div", { class: "muted", style: "margin-top:6px" }, t("rpHint")),
+          el("div", { class: "row", style: "margin-top:6px" }, up, rm)));
+      }
+    }
+    if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
+
+  // orOS Drive on the stick (oros-system drive.go): its own settings page
+  // does the sign-in, the folders and the orOS disk at ~/orOS.
+  async function showDrive(box) {
+    const st = await call({ cmd: "drive.status" });
+    if (!box.isConnected) return;
+    if (!st.ok || !st.installed) { box.replaceChildren(); return; }
+    const msg = el("div", {});
+    const v = String(st.version || "");
+    const parts = [el("h3", { id: "oros-drive-section" }, "orOS Drive"), el("div", { class: "muted" }, t("drHint"))];
+    if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+    else {
+      if (st.setUp) parts.push(el("div", { style: "margin-top:6px" }, t(st.running ? "drRunning" : "drStopped", { v })));
+      if (st.disk) parts.push(el("div", { class: "muted" }, t("drDisk", { p: String(st.disk) })));
+      const b = el("button", { style: "width:100%", onclick: async () => {
+        b.disabled = true;
+        const r = await call({ cmd: "drive.open" });
+        b.disabled = false;
+        if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+        else setTimeout(() => showDrive(box), 3000);
+      } }, t(st.setUp ? "drOpen" : "drSetUp"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, b));
+    }
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
 
   // Disks: Downloads, the computer's own disks and USB sticks. Opening one
   // mounts it read-only and shows it in the Internet window. The list

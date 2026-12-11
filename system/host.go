@@ -54,6 +54,9 @@ type request struct {
 	Page  string `json:"page,omitempty"`
 	// Theme is orOS's light or dark (theme.set; theme.go).
 	Theme string `json:"theme,omitempty"`
+	// Path is a file from Downloads that winplug.status offered
+	// (winplug.add; winplug.go).
+	Path string `json:"path,omitempty"`
 }
 
 type reply map[string]any
@@ -155,6 +158,38 @@ func handle(req request) reply {
 		}
 		_, _ = run("wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0")
 		return reply{"ok": true}
+	case "winplug.status":
+		return winplugStatus()
+	case "winplug.install":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return winplugInstall()
+	case "winplug.add":
+		return winplugAdd(req.Path)
+	case "winplug.remove":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return winplugRemove()
+	case "drive.status":
+		return driveStatus()
+	case "drive.open":
+		return driveOpen()
+	case "reaper.status":
+		return reaperStatus()
+	case "reaper.install":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return reaperInstall()
+	case "reaper.open":
+		return reaperOpen()
+	case "reaper.remove":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return reaperRemove()
 	case "audio.get":
 		return audioGet()
 	case "audio.set":
