@@ -172,6 +172,20 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return winplugRemove()
+	case "reaper.status":
+		return reaperStatus()
+	case "reaper.install":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return reaperInstall()
+	case "reaper.open":
+		return reaperOpen()
+	case "reaper.remove":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return reaperRemove()
 	case "audio.get":
 		return audioGet()
 	case "audio.set":

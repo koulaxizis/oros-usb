@@ -64,6 +64,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "addons" {
 		os.Exit(addonsMain(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "reaper" {
+		os.Exit(reaperMain(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "winplug" {
 		os.Exit(winplugMain(os.Args[2:]))
 	}

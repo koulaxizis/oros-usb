@@ -120,6 +120,10 @@
       wpAdd: "Install", wpAdding: "Installing… an installer's window may open over orOS.", wpDone: "Done. In Studio press Look for plugins.",
       wpPlugins: "Windows plugins: {n}", wpNone: "No Windows plugins yet.", wpRemove: "Remove Windows plugins",
       wpRemoveAsk: "Remove Wine, yabridge and every Windows plugin installed here?", wpNoPersist: "Needs a stick with a persistence partition.",
+      rpHint: "Cockos' REAPER for Linux, downloaded from reaper.fm, with NULL JSFX in its Effects. It sees the same plugins as Studio, Windows plugins too. Sound: in REAPER's Preferences › Audio › Device choose JACK or ALSA; both go through PipeWire, so Low latency sets its buffer too. REAPER is Cockos' program with its own licence.",
+      rpInstall: "Download REAPER ({s} MB)", rpGetting: "Downloading REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
+      rpOpen: "Open REAPER", rpUpdate: "Update REAPER and NULL JSFX", rpRemove: "Remove REAPER",
+      rpRemoveAsk: "Remove REAPER? Its settings, projects and NULL JSFX stay.",
       lowLat: "Low latency (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} samples · {ms} ms",
       lowLatHint: "For recording and playing live through orOS Studio, orOS Bridge or REAPER: a small sound buffer for every program and the processor at full speed. Uses more battery.",
       lowLatRestart: "The rest (the kernel's low latency) works from the next start.", lowLatRestartNow: "Restart now",
@@ -241,6 +245,10 @@
       wpAdd: "Εγκατάσταση", wpAdding: "Εγκατάσταση… μπορεί να ανοίξει το παράθυρο του εγκαταστάτη πάνω από το orOS.", wpDone: "Έτοιμο. Στο Studio πάτα Αναζήτηση plugins.",
       wpPlugins: "Windows plugins: {n}", wpNone: "Δεν υπάρχουν ακόμα Windows plugins.", wpRemove: "Αφαίρεση των Windows plugins",
       wpRemoveAsk: "Να αφαιρεθούν το Wine, το yabridge και όλα τα Windows plugins που εγκαταστάθηκαν εδώ;", wpNoPersist: "Χρειάζεται stick με χώρο αποθήκευσης (persistence).",
+      rpHint: "Το REAPER της Cockos για Linux, από το reaper.fm, με τα NULL JSFX στα Effects του. Βλέπει τα ίδια plugins με το Studio, και τα Windows plugins. Ήχος: στο REAPER, Preferences › Audio › Device, διάλεξε JACK ή ALSA· και τα δύο περνούν από το PipeWire, οπότε το Low latency ορίζει και το δικό του buffer. Το REAPER είναι πρόγραμμα της Cockos με δική του άδεια.",
+      rpInstall: "Λήψη του REAPER ({s} MB)", rpGetting: "Λήψη του REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
+      rpOpen: "Άνοιγμα του REAPER", rpUpdate: "Ενημέρωση REAPER και NULL JSFX", rpRemove: "Αφαίρεση του REAPER",
+      rpRemoveAsk: "Να αφαιρεθεί το REAPER; Οι ρυθμίσεις, τα projects και τα NULL JSFX μένουν.",
       lowLat: "Χαμηλή καθυστέρηση (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} δείγματα · {ms} ms",
       lowLatHint: "Για ηχογράφηση και ζωντανό παίξιμο μέσα από το orOS Studio, το orOS Bridge ή το REAPER: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.",
       lowLatRestart: "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", lowLatRestartNow: "Επανεκκίνηση τώρα",
@@ -680,6 +688,7 @@
     const deskBox = el("div", {});
     const claudeBox = el("div", {});
     const winBox = el("div", {});
+    const reaperBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
     const reportMsg = el("div", {});
@@ -709,6 +718,7 @@
       aiBox,
       claudeBox,
       winBox,
+      reaperBox,
       gpuBox,
       softBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
@@ -729,6 +739,7 @@
     showDesk(deskBox);
     showClaudeBox(claudeBox);
     showWinplug(winBox);
+    showReaper(reaperBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
   }
@@ -1742,6 +1753,70 @@
           again();
         } }, t("wpRemove"));
         parts.push(el("details", { style: "margin-top:8px" }, el("summary", {}, t("softMore")), el("div", { class: "row", style: "margin-top:6px" }, rm)));
+      }
+    }
+    if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
+
+  // REAPER in one click (oros-system reaper.go): the program from
+  // reaper.fm and NULL JSFX in its Effects; Studio stays the main place.
+  let rpTimer = null, rpBoxEl = null;
+  async function showReaper(box) {
+    rpBoxEl = box;
+    const st = await call({ cmd: "reaper.status" });
+    if (box !== rpBoxEl || !box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const again = () => showReaper(box);
+    const owner = !state.notOwner;
+    const p = st.progress || {};
+    const parts = [el("h3", { id: "oros-reaper-section" }, "REAPER")];
+    const msg = el("div", {});
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+    const fetch = async (b) => {
+      b.disabled = true;
+      const r = await call({ cmd: "reaper.install" });
+      if (!r.ok) { b.disabled = false; fail(r); return; }
+      again();
+    };
+    if (st.running) {
+      const pct = p.percent || 0;
+      parts.push(el("div", { class: "muted" }, t("rpGetting", { p: pct })),
+        el("div", { class: "bar" }, el("div", { style: "width:" + Math.max(0, Math.min(100, pct)) + "%" })));
+      if (!rpTimer) rpTimer = poll(async () => {
+        const s2 = await call({ cmd: "reaper.status" });
+        if (s2.ok && s2.running && rpBoxEl && rpBoxEl.isConnected) return;
+        clearInterval(rpTimer);
+        rpTimer = null;
+        if (rpBoxEl && rpBoxEl.isConnected) showReaper(rpBoxEl);
+      }, 1500);
+    } else if (!st.installed) {
+      parts.push(el("div", { class: "muted" }, t("rpHint")));
+      if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+      else if (owner) {
+        const go = el("button", { style: "width:100%", onclick: () => fetch(go) }, t("rpInstall", { s: st.mb || 250 }));
+        parts.push(el("div", { class: "row" }, go));
+      }
+    } else {
+      parts.push(el("div", { class: "muted" }, t("rpVersion", { v: String(st.version || ""), n: String(st.nullJSFX || "–") })));
+      const open = el("button", { class: "primary", style: "width:100%", onclick: async () => {
+        const r = await call({ cmd: "reaper.open" });
+        if (!r.ok) fail(r);
+      } }, t("rpOpen"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, open));
+      if (owner) {
+        const up = el("button", { onclick: () => fetch(up) }, t("rpUpdate"));
+        const rm = el("button", { onclick: async () => {
+          if (!confirm(t("rpRemoveAsk"))) return;
+          rm.disabled = true;
+          const r = await call({ cmd: "reaper.remove" });
+          if (!r.ok) { rm.disabled = false; fail(r); return; }
+          again();
+        } }, t("rpRemove"));
+        parts.push(el("details", { style: "margin-top:8px" }, el("summary", {}, t("softMore")),
+          el("div", { class: "muted", style: "margin-top:6px" }, t("rpHint")),
+          el("div", { class: "row", style: "margin-top:6px" }, up, rm)));
       }
     }
     if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));

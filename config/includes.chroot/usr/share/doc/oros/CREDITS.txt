@@ -52,6 +52,11 @@ Downloaded only when asked (System > Local AI), never part of the image
                       https://www.winehq.org  https://github.com/Kron4ek/Wine-Builds
   yabridge            GPL-3.0, Robbert van der Helm; 5.1.1, downloaded
                       with Wine  https://github.com/robbert-vdh/yabridge
+  REAPER              proprietary, Cockos Incorporated; downloaded from
+                      reaper.fm when the person asks, under Cockos' own
+                      licence  https://www.reaper.fm
+  NULL JSFX           MIT, Christos Koulaxizis; put into REAPER's Effects
+                      https://github.com/koulaxizis/null-jsfx
 
 The system underneath: Debian 13 "trixie"  https://www.debian.org/
   Linux kernel        GPL-2.0, Linus Torvalds and the kernel developers

@@ -78,7 +78,7 @@ var (
 	flatpakIDRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$`)
 	addonIDRe   = regexp.MustCompile(`^[a-p]{32}$`)
 	modelRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$`)
-	builtins    = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true}
+	builtins    = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true, "reaper": true}
 )
 
 // parseCatalog reads the catalog and refuses it whole when one entry is
@@ -273,6 +273,9 @@ func builtinInstalled(home, id string) bool {
 		return readNvidiaState().File != ""
 	case "winplug":
 		_, ok := winplugInstalled(home)
+		return ok
+	case "reaper":
+		_, ok := reaperInstalled(home)
 		return ok
 	}
 	return false
