@@ -172,6 +172,10 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return winplugRemove()
+	case "drive.status":
+		return driveStatus()
+	case "drive.open":
+		return driveOpen()
 	case "reaper.status":
 		return reaperStatus()
 	case "reaper.install":

@@ -124,6 +124,9 @@
       rpInstall: "Download REAPER ({s} MB)", rpGetting: "Downloading REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
       rpOpen: "Open REAPER", rpUpdate: "Update REAPER and NULL JSFX", rpRemove: "Remove REAPER",
       rpRemoveAsk: "Remove REAPER? Its settings, projects and NULL JSFX stay.",
+      drHint: "Your orOS Vault on this stick: mirrored folders, and the whole orOS disk as the folder ~/orOS (Settings › The orOS disk as a folder), so REAPER can open and save projects there, e.g. in Music/Projects. Sign in with the Dropbox orOS syncs with and unlock with your sync passphrase.",
+      drSetUp: "Set up orOS Drive", drOpen: "orOS Drive settings", drRunning: "orOS Drive {v} runs.", drStopped: "orOS Drive {v} is set up and starts with orOS.",
+      drDisk: "The orOS disk: {p}",
       lowLat: "Low latency (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} samples · {ms} ms",
       lowLatHint: "For recording and playing live through orOS Studio, orOS Bridge or REAPER: a small sound buffer for every program and the processor at full speed. Uses more battery.",
       lowLatRestart: "The rest (the kernel's low latency) works from the next start.", lowLatRestartNow: "Restart now",
@@ -249,6 +252,9 @@
       rpInstall: "Λήψη του REAPER ({s} MB)", rpGetting: "Λήψη του REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
       rpOpen: "Άνοιγμα του REAPER", rpUpdate: "Ενημέρωση REAPER και NULL JSFX", rpRemove: "Αφαίρεση του REAPER",
       rpRemoveAsk: "Να αφαιρεθεί το REAPER; Οι ρυθμίσεις, τα projects και τα NULL JSFX μένουν.",
+      drHint: "Το orOS Vault σου σε αυτό το stick: φάκελοι σε συγχρονισμό και όλος ο δίσκος του orOS ως φάκελος ~/orOS (Ρυθμίσεις › Ο δίσκος του orOS ως φάκελος), ώστε το REAPER να ανοίγει και να αποθηκεύει projects εκεί, π.χ. στο Μουσική/Projects. Συνδέσου με το Dropbox που συγχρονίζει το orOS και ξεκλείδωσε με τη φράση συγχρονισμού.",
+      drSetUp: "Ρύθμιση του orOS Drive", drOpen: "Ρυθμίσεις του orOS Drive", drRunning: "Το orOS Drive {v} τρέχει.", drStopped: "Το orOS Drive {v} είναι ρυθμισμένο και ξεκινά με το orOS.",
+      drDisk: "Ο δίσκος του orOS: {p}",
       lowLat: "Χαμηλή καθυστέρηση (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} δείγματα · {ms} ms",
       lowLatHint: "Για ηχογράφηση και ζωντανό παίξιμο μέσα από το orOS Studio, το orOS Bridge ή το REAPER: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.",
       lowLatRestart: "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", lowLatRestartNow: "Επανεκκίνηση τώρα",
@@ -689,6 +695,7 @@
     const claudeBox = el("div", {});
     const winBox = el("div", {});
     const reaperBox = el("div", {});
+    const driveBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
     const reportMsg = el("div", {});
@@ -719,6 +726,7 @@
       claudeBox,
       winBox,
       reaperBox,
+      driveBox,
       gpuBox,
       softBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
@@ -740,6 +748,7 @@
     showClaudeBox(claudeBox);
     showWinplug(winBox);
     showReaper(reaperBox);
+    showDrive(driveBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
   }
@@ -1820,6 +1829,32 @@
       }
     }
     if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
+
+  // orOS Drive on the stick (oros-system drive.go): its own settings page
+  // does the sign-in, the folders and the orOS disk at ~/orOS.
+  async function showDrive(box) {
+    const st = await call({ cmd: "drive.status" });
+    if (!box.isConnected) return;
+    if (!st.ok || !st.installed) { box.replaceChildren(); return; }
+    const msg = el("div", {});
+    const v = String(st.version || "");
+    const parts = [el("h3", { id: "oros-drive-section" }, "orOS Drive"), el("div", { class: "muted" }, t("drHint"))];
+    if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+    else {
+      if (st.setUp) parts.push(el("div", { style: "margin-top:6px" }, t(st.running ? "drRunning" : "drStopped", { v })));
+      if (st.disk) parts.push(el("div", { class: "muted" }, t("drDisk", { p: String(st.disk) })));
+      const b = el("button", { style: "width:100%", onclick: async () => {
+        b.disabled = true;
+        const r = await call({ cmd: "drive.open" });
+        b.disabled = false;
+        if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+        else setTimeout(() => showDrive(box), 3000);
+      } }, t(st.setUp ? "drOpen" : "drSetUp"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, b));
+    }
     parts.push(msg);
     box.replaceChildren(...parts);
   }

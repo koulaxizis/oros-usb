@@ -33,6 +33,11 @@ fi
 # Studio's Low latency switch (oros-system audio.go): PipeWire's small
 # buffer and the processor at full speed while it is on.
 /opt/oros/oros-system audio --session < /dev/null > /dev/null 2>&1 &
+# orOS Drive (drive.go): once it is set up, it mirrors its folders and
+# shows the orOS disk at ~/orOS while the session runs.
+if [ -x /opt/oros/drive/linux/orosdrive ] && [ -f "$HOME/.config/orOS Drive/app.json" ]; then
+	/opt/oros/drive/linux/orosdrive run --no-tray --background < /dev/null >> "$HOME/oros/data/drive.log" 2>&1 &
+fi
 # Programs from the software center that work in the background once
 # installed (Proton Mail Bridge for orOS Mail's Proton accounts), without
 # a window; they need this labwc's Wayland and end with it (soft.go).

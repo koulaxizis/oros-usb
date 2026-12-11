@@ -137,6 +137,8 @@ rtirq-init
 # loads for plugin windows, fonts, secure downloads inside installers and
 # Vulkan, and xz to unpack it.
 xz-utils libfreetype6 libfontconfig1 libxcursor1 libxi6 libxrandr2 libxrender1 libxinerama1 libxcomposite1 libxfixes3 libgnutls30t64 libvulkan1
+# orOS Drive shows the orOS disk at ~/orOS through FUSE (drive.go).
+fuse3
 # REAPER (reaper.go, downloaded into the home folder) draws with GTK 3.
 libgtk-3-0t64
 # Sound card profiles; without them most laptops show no output at all.

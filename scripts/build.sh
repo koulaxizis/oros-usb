@@ -58,6 +58,21 @@ install -m 0755 "$WORK/bridge/build/oros-bridge" "$OPT/oros-bridge"
 "$OPT/oros-bridge" --help | head -1
 BRIDGE_COMMIT="$(git -C "$WORK/bridge" rev-parse HEAD)"
 
+echo "== orOS Drive (folders and the orOS disk at ~/orOS, e.g. REAPER projects)"
+# Its newest release, the Linux tarball checked against the release's
+# SHA256SUMS.txt (as oros-portable's installers do). orOS Portable finds it
+# at drive/linux/orosdrive; oros-kiosk starts it once it is set up.
+mkdir -p "$WORK/drive"
+curl -fsSL --retry 3 -o "$WORK/drive/SHA256SUMS.txt" https://github.com/koulaxizis/oros-drive/releases/latest/download/SHA256SUMS.txt
+DRIVE_TGZ="$(tr -d '\r' < "$WORK/drive/SHA256SUMS.txt" | sed -n 's#^[0-9a-f]\{64\}  \./\(orosdrive-[0-9.]*-linux-amd64\.tar\.gz\)$#\1#p' | head -1)"
+test -n "$DRIVE_TGZ"
+DRIVE_VERSION="${DRIVE_TGZ#orosdrive-}"; DRIVE_VERSION="${DRIVE_VERSION%-linux-amd64.tar.gz}"
+curl -fsSL --retry 3 -o "$WORK/drive/$DRIVE_TGZ" "https://github.com/koulaxizis/oros-drive/releases/download/v$DRIVE_VERSION/$DRIVE_TGZ"
+(cd "$WORK/drive" && tr -d '\r' < SHA256SUMS.txt | sed 's#  \./#  #' | grep -E "  $DRIVE_TGZ\$" | sha256sum -c -)
+tar -xzf "$WORK/drive/$DRIVE_TGZ" -C "$WORK/drive"
+install -D -m 0755 "$WORK/drive/orosdrive-$DRIVE_VERSION/orosdrive" "$OPT/drive/linux/orosdrive"
+"$OPT/drive/linux/orosdrive" version
+
 echo "== system bridge and extension"
 (cd system && CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w" -o "$OPT/oros-system" .)
 rm -rf "$OPT/system-ext" && cp -a system/extension "$OPT/system-ext"
@@ -178,6 +193,8 @@ cp "$OPT/app/LICENSE" "$DOC/orOS-MIT.txt"
 cp "$WORK/portable/LICENSE" "$DOC/orOS-Portable-MIT.txt"
 cp "$WORK/bridge/LICENSE" "$DOC/orOS-Bridge-MIT.txt"
 cp "$WORK/bridge/THIRD_PARTY.md" "$DOC/orOS-Bridge-THIRD_PARTY.md"
+cp "$WORK/drive/orosdrive-$DRIVE_VERSION/LICENSE" "$DOC/orOS-Drive-MIT.txt"
+cp "$WORK/drive/orosdrive-$DRIVE_VERSION/THIRD-PARTY-NOTICES.txt" "$DOC/orOS-Drive-THIRD-PARTY-NOTICES.txt"
 # Go's licence for the Go-built oros-system and launcher; Debian's golang-go
 # has no GOROOT/LICENSE, so the text is kept in the repository.
 cp licenses/Go-BSD.txt "$DOC/Go-BSD.txt"

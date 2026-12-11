@@ -52,6 +52,8 @@ Downloaded only when asked (System > Local AI), never part of the image
                       https://www.winehq.org  https://github.com/Kron4ek/Wine-Builds
   yabridge            GPL-3.0, Robbert van der Helm; 5.1.1, downloaded
                       with Wine  https://github.com/robbert-vdh/yabridge
+  orOS Drive          MIT, Christos Koulaxizis; its newest release, with
+                      its own THIRD-PARTY-NOTICES  https://github.com/koulaxizis/oros-drive
   REAPER              proprietary, Cockos Incorporated; downloaded from
                       reaper.fm when the person asks, under Cockos' own
                       licence  https://www.reaper.fm
