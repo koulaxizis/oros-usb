@@ -114,6 +114,12 @@
       protonAuto: "Download new GE-Proton versions automatically", protonAutoHint: "Once a day when orOS starts, only when a new version came out.",
       protonRemove: "Remove GE-Proton (orOS)", protonRemoveAsk: "Remove GE-Proton (orOS)? Games set to it go back to Steam's own Proton. Versions from ProtonPlus stay.",
       protonNoSteam: "Steam is not installed.",
+      wpSection: "Windows plugins (VST)", wpHint: "Windows VST3, VST2 and CLAP plugins in orOS Studio and REAPER, through Wine and yabridge. Plugins with iLok or online activation usually do not work.",
+      wpInstall: "Set up ({s} MB)", wpGetting: "Setting up Windows plugins… {p}%", wpVersion: "{v}",
+      wpFiles: "Installers and plugins in Downloads", wpNoFiles: "Download a plugin's Windows installer (.exe, .msi), a .zip, or a .vst3/.clap/.dll file into Downloads; it shows here.",
+      wpAdd: "Install", wpAdding: "Installing… an installer's window may open over orOS.", wpDone: "Done. In Studio press Look for plugins.",
+      wpPlugins: "Windows plugins: {n}", wpNone: "No Windows plugins yet.", wpRemove: "Remove Windows plugins",
+      wpRemoveAsk: "Remove Wine, yabridge and every Windows plugin installed here?", wpNoPersist: "Needs a stick with a persistence partition.",
       lowLat: "Low latency (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} samples · {ms} ms",
       lowLatHint: "For recording and playing live through orOS Studio, orOS Bridge or REAPER: a small sound buffer for every program and the processor at full speed. Uses more battery.",
       lowLatRestart: "The rest (the kernel's low latency) works from the next start.", lowLatRestartNow: "Restart now",
@@ -229,6 +235,12 @@
       protonAuto: "Αυτόματη λήψη νέων εκδόσεων GE-Proton", protonAutoHint: "Μία φορά τη μέρα, όταν ξεκινά το orOS, μόνο όταν βγει νέα έκδοση.",
       protonRemove: "Αφαίρεση GE-Proton (orOS)", protonRemoveAsk: "Να αφαιρεθεί το GE-Proton (orOS); Τα παιχνίδια που το χρησιμοποιούν γυρίζουν στο Proton του Steam. Οι εκδόσεις του ProtonPlus μένουν.",
       protonNoSteam: "Το Steam δεν είναι εγκατεστημένο.",
+      wpSection: "Windows plugins (VST)", wpHint: "Plugins VST3, VST2 και CLAP των Windows στο orOS Studio και στο REAPER, μέσω Wine και yabridge. Plugins με iLok ή online ενεργοποίηση συνήθως δεν δουλεύουν.",
+      wpInstall: "Ρύθμιση ({s} MB)", wpGetting: "Ρύθμιση των Windows plugins… {p}%", wpVersion: "{v}",
+      wpFiles: "Εγκαταστάτες και plugins στις Λήψεις", wpNoFiles: "Κατέβασε στις Λήψεις τον εγκαταστάτη Windows ενός plugin (.exe, .msi), ένα .zip ή ένα αρχείο .vst3/.clap/.dll· θα εμφανιστεί εδώ.",
+      wpAdd: "Εγκατάσταση", wpAdding: "Εγκατάσταση… μπορεί να ανοίξει το παράθυρο του εγκαταστάτη πάνω από το orOS.", wpDone: "Έτοιμο. Στο Studio πάτα Αναζήτηση plugins.",
+      wpPlugins: "Windows plugins: {n}", wpNone: "Δεν υπάρχουν ακόμα Windows plugins.", wpRemove: "Αφαίρεση των Windows plugins",
+      wpRemoveAsk: "Να αφαιρεθούν το Wine, το yabridge και όλα τα Windows plugins που εγκαταστάθηκαν εδώ;", wpNoPersist: "Χρειάζεται stick με χώρο αποθήκευσης (persistence).",
       lowLat: "Χαμηλή καθυστέρηση (Studio)", lowLatBuf: "Buffer", lowLatMs: "{n} δείγματα · {ms} ms",
       lowLatHint: "Για ηχογράφηση και ζωντανό παίξιμο μέσα από το orOS Studio, το orOS Bridge ή το REAPER: μικρό buffer ήχου για όλα τα προγράμματα και ο επεξεργαστής στο φουλ. Καταναλώνει περισσότερη μπαταρία.",
       lowLatRestart: "Το υπόλοιπο (η χαμηλή καθυστέρηση του πυρήνα) ισχύει από την επόμενη εκκίνηση.", lowLatRestartNow: "Επανεκκίνηση τώρα",
@@ -667,6 +679,7 @@
     const aiBox = el("div", {});
     const deskBox = el("div", {});
     const claudeBox = el("div", {});
+    const winBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
     const reportMsg = el("div", {});
@@ -695,6 +708,7 @@
       torBox,
       aiBox,
       claudeBox,
+      winBox,
       gpuBox,
       softBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
@@ -714,6 +728,7 @@
     showAIBox(aiBox);
     showDesk(deskBox);
     showClaudeBox(claudeBox);
+    showWinplug(winBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
   }
@@ -1661,6 +1676,78 @@
     else if (e.detail === "remove") call({ cmd: "claude.remove" }).then((r) => { claudeErr = r.ok ? "" : String(r.error || "error"); claudeRefresh(); });
     else if (e.detail === "status") claudeRefresh();
   });
+
+  // Windows plugins for Studio (oros-system winplug.go): Wine and yabridge
+  // in one click, then a plugin's installer or file from Downloads.
+  let wpTimer = null, wpBoxEl = null, wpMsg = "";
+  async function showWinplug(box) {
+    wpBoxEl = box;
+    const st = await call({ cmd: "winplug.status" });
+    if (box !== wpBoxEl || !box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const again = () => showWinplug(box);
+    const owner = !state.notOwner;
+    const p = st.progress || {};
+    const parts = [el("h3", { id: "oros-winplug-section" }, t("wpSection"))];
+    const msg = el("div", {});
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+    if (st.running) {
+      const pct = p.percent || 0;
+      parts.push(el("div", { class: "muted" }, st.installed ? t("wpAdding") : t("wpGetting", { p: pct })),
+        el("div", { class: "bar" }, el("div", { style: "width:" + Math.max(0, Math.min(100, pct)) + "%" })));
+      if (!wpTimer) wpTimer = poll(async () => {
+        const s2 = await call({ cmd: "winplug.status" });
+        if (s2.ok && s2.running && wpBoxEl && wpBoxEl.isConnected) return;
+        clearInterval(wpTimer);
+        wpTimer = null;
+        wpMsg = s2.ok && s2.installed && !(s2.progress && s2.progress.error) ? "wpDone" : "";
+        if (wpBoxEl && wpBoxEl.isConnected) showWinplug(wpBoxEl);
+      }, 1500);
+    } else if (!st.installed) {
+      parts.push(el("div", { class: "muted" }, t("wpHint")));
+      if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("wpNoPersist")));
+      else if (owner) {
+        const go = el("button", { style: "width:100%", onclick: async () => {
+          go.disabled = true;
+          const r = await call({ cmd: "winplug.install" });
+          if (!r.ok) { go.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpInstall", { s: st.mb || 400 }));
+        parts.push(el("div", { class: "row" }, go));
+      }
+    } else {
+      parts.push(el("div", { class: "muted" }, t("wpVersion", { v: String(st.version || "") })));
+      const plugins = st.plugins || [];
+      parts.push(el("div", { style: "margin-top:6px" }, plugins.length ? t("wpPlugins", { n: plugins.join(", ") }) : t("wpNone")));
+      parts.push(el("div", { style: "margin-top:8px;font-weight:600" }, t("wpFiles")));
+      const files = st.files || [];
+      if (!files.length) parts.push(el("div", { class: "muted" }, t("wpNoFiles")));
+      for (const f of files) {
+        const b = el("button", { onclick: async () => {
+          b.disabled = true;
+          wpMsg = "";
+          const r = await call({ cmd: "winplug.add", path: f.path });
+          if (!r.ok) { b.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpAdd"));
+        parts.push(el("div", { class: "row", style: "margin-top:4px" }, el("span", { class: "grow" }, f.name), b));
+      }
+      if (wpMsg) parts.push(el("div", { class: "msg" }, t(wpMsg)));
+      if (owner) {
+        const rm = el("button", { onclick: async () => {
+          if (!confirm(t("wpRemoveAsk"))) return;
+          rm.disabled = true;
+          const r = await call({ cmd: "winplug.remove" });
+          if (!r.ok) { rm.disabled = false; fail(r); return; }
+          again();
+        } }, t("wpRemove"));
+        parts.push(el("details", { style: "margin-top:8px" }, el("summary", {}, t("softMore")), el("div", { class: "row", style: "margin-top:6px" }, rm)));
+      }
+    }
+    if (p.error && !st.running) parts.push(el("div", { class: "msg err" }, t("error", { e: String(p.error) })));
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
 
   // Disks: Downloads, the computer's own disks and USB sticks. Opening one
   // mounts it read-only and shows it in the Internet window. The list

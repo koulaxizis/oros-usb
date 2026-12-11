@@ -26,6 +26,12 @@
       "licence": "proprietary", "home": "https://www.nvidia.com/drivers"
     },
     {
+      "id": "winplug", "kind": "builtin", "section": "oros", "mb": 400,
+      "name": {"en": "Windows plugins (VST)", "el": "Windows plugins (VST)", "de": "Windows-Plugins (VST)"},
+      "summary": {"en": "Windows VST3, VST2 and CLAP plugins in orOS Studio and REAPER, through Wine and yabridge.", "el": "Plugins VST3, VST2 και CLAP των Windows στο orOS Studio και στο REAPER, μέσω Wine και yabridge.", "de": "Windows-Plugins (VST3, VST2, CLAP) in orOS Studio und REAPER, über Wine und yabridge."},
+      "licence": "LGPL-2.1+ (Wine), GPL-3.0 (yabridge)", "home": "https://github.com/robbert-vdh/yabridge"
+    },
+    {
       "id": "com.valvesoftware.Steam", "kind": "flatpak", "section": "games", "mb": 1500,
       "name": {"en": "Steam", "el": "Steam", "de": "Steam"},
       "summary": {"en": "Valve's game store. Windows games run with Proton.", "el": "Το κατάστημα παιχνιδιών της Valve. Τα παιχνίδια των Windows παίζουν με το Proton.", "de": "Der Spieleladen von Valve. Windows-Spiele laufen mit Proton."},

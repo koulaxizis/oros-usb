@@ -9,7 +9,10 @@
 # OROS_BRIDGE_CODE and the System extension shows it over orOS. It runs
 # inside labwc so that DISPLAY is labwc's XWayland: a plugin's window opens
 # over orOS and closing it brings orOS back. oros-session ends it with labwc.
+# Windows plugins (oros-system winplug.go): yabridge runs them with the
+# Wine the System panel set up, through WINELOADER.
 if [ -x /opt/oros/oros-bridge ]; then
+	WINELOADER="$(/opt/oros/oros-system winplug --loader 2>/dev/null)" \
 	/opt/oros/oros-bridge --console --allow-origin http://localhost:47800 \
 		--code-file "${OROS_BRIDGE_CODE:-${XDG_RUNTIME_DIR:-/tmp}/oros-bridge-code}" \
 		< /dev/null >> "$HOME/oros/data/bridge.log" 2>&1 &

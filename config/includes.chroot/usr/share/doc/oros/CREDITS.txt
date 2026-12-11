@@ -46,6 +46,12 @@ Downloaded only when asked (System > Local AI), never part of the image
                       (downloads.claude.ai) only when asked (System >
                       Claude desktop), under Anthropic's terms
                       https://claude.com/download
+  Wine                LGPL-2.1+, the Wine project; Staging 9.21 (WoW64
+                      build by Kron4ek), downloaded only when asked
+                      (System > Windows plugins), SHA-256 pinned
+                      https://www.winehq.org  https://github.com/Kron4ek/Wine-Builds
+  yabridge            GPL-3.0, Robbert van der Helm; 5.1.1, downloaded
+                      with Wine  https://github.com/robbert-vdh/yabridge
 
 The system underneath: Debian 13 "trixie"  https://www.debian.org/
   Linux kernel        GPL-2.0, Linus Torvalds and the kernel developers

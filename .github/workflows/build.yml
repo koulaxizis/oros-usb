@@ -123,6 +123,19 @@ jobs:
           head -c 4 "$exe" | od -c | head -1
           du -sh /tmp/claude/root
           rm -rf /tmp/claude
+      - name: Windows plugins setup (pinned Wine and yabridge, checksums checked, prefix and yabridgectl)
+        run: |
+          # the system libraries the image carries for Wine (package list, winplug.go)
+          apt-get install -y --no-install-recommends xz-utils libfreetype6 libfontconfig1 libxcursor1 libxi6 libxrandr2 libxrender1 libxinerama1 libxcomposite1 libxfixes3 libgnutls30t64 libvulkan1 libx11-6
+          mkdir -p /tmp/wphome/oros/data
+          (cd system && HOME=/tmp/wphome go run . winplug --fetch)
+          cat /tmp/wphome/oros/data/winplug.json /tmp/wphome/.local/share/oros-winplug/app.json; echo
+          test -x /tmp/wphome/.local/share/yabridge/yabridgectl
+          test -f "/tmp/wphome/.local/share/oros-winplug/prefix/system.reg"
+          test -d "/tmp/wphome/.local/share/oros-winplug/prefix/drive_c/Program Files/Common Files/VST3"
+          test "$(cd system && HOME=/tmp/wphome go run . winplug --loader)" = /tmp/wphome/.local/share/oros-winplug/wine/bin/wine
+          du -sh /tmp/wphome/.local/share/oros-winplug
+          rm -rf /tmp/wphome
       - name: GE-Proton download (the real newest release, checksum checked)
         env:
           OROS_GITHUB_TOKEN: ${{ github.token }}
