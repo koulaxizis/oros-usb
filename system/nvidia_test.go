@@ -240,6 +240,9 @@ func TestBootWithoutOptionsMendsTheMenu(t *testing.T) {
 	cmdline := filepath.Join(root, "cmdline")
 	_ = os.WriteFile(cmdline, []byte("BOOT_IMAGE=/oros-system/B/vmlinuz boot=live quiet persistence live-media-path=/oros-system/B\n"), 0o644)
 	oldP, oldC, oldD, oldR, oldN, oldE := persistenceRoot, procCmdline, nvidiaDir, nvidiaRunFile, nouveauModule, efiDir
+	oldEsp := espDevice
+	espDevice = func(string) string { return "" }
+	defer func() { espDevice = oldEsp }()
 	persistenceRoot, procCmdline, nvidiaDir = filepath.Join(root, "persistence"), cmdline, filepath.Join(root, "gpu")
 	nvidiaRunFile, nouveauModule, efiDir = filepath.Join(root, "run.json"), filepath.Join(root, "nouveau"), root
 	defer func() {

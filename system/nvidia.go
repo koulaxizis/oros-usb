@@ -701,6 +701,9 @@ func nvidiaMendBoot(target string) string {
 		}
 		fixed = append(fixed, "gpu.cfg written again")
 	}
+	if m := mendEspGrub(target); m != "" {
+		fixed = append(fixed, m)
+	}
 	syscall.Sync()
 	if len(fixed) == 0 {
 		return "the boot menu did not give NVIDIA's options"
