@@ -280,3 +280,28 @@ func TestBootWithoutOptionsMendsTheMenu(t *testing.T) {
 		t.Fatal("marker left without a load")
 	}
 }
+
+// NV-MODCONF (2026-12-12): the boot's file must never hide the pack's
+// /usr/lib/modprobe.d/oros-nvidia.conf (aliases to Debian's module names
+// and the options under them), nor set options under the short names.
+func TestBootModprobeFileLeavesThePacksOwn(t *testing.T) {
+	old := nvidiaModprobeConf
+	nvidiaModprobeConf = filepath.Join(t.TempDir(), "modprobe.d", filepath.Base(old))
+	defer func() { nvidiaModprobeConf = old }()
+	if filepath.Base(old) == "oros-nvidia.conf" {
+		t.Fatal("same name as the pack's file")
+	}
+	writeNvidiaModprobe()
+	b, err := os.ReadFile(nvidiaModprobeConf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "options ") || strings.HasPrefix(l, "alias ") {
+			t.Fatalf("%q belongs to the pack", l)
+		}
+	}
+	if !strings.Contains(string(b), "blacklist nouveau\n") {
+		t.Fatalf("%s", b)
+	}
+}
