@@ -240,6 +240,9 @@ func TestBootWithoutOptionsMendsTheMenu(t *testing.T) {
 	cmdline := filepath.Join(root, "cmdline")
 	_ = os.WriteFile(cmdline, []byte("BOOT_IMAGE=/oros-system/B/vmlinuz boot=live quiet persistence live-media-path=/oros-system/B\n"), 0o644)
 	oldP, oldC, oldD, oldR, oldN, oldE := persistenceRoot, procCmdline, nvidiaDir, nvidiaRunFile, nouveauModule, efiDir
+	oldEsp := espDevice
+	espDevice = func(string) string { return "" }
+	defer func() { espDevice = oldEsp }()
 	persistenceRoot, procCmdline, nvidiaDir = filepath.Join(root, "persistence"), cmdline, filepath.Join(root, "gpu")
 	nvidiaRunFile, nouveauModule, efiDir = filepath.Join(root, "run.json"), filepath.Join(root, "nouveau"), root
 	defer func() {
@@ -275,5 +278,30 @@ func TestBootWithoutOptionsMendsTheMenu(t *testing.T) {
 	}
 	if grubTried(target) {
 		t.Fatal("marker left without a load")
+	}
+}
+
+// NV-MODCONF (2026-12-12): the boot's file must never hide the pack's
+// /usr/lib/modprobe.d/oros-nvidia.conf (aliases to Debian's module names
+// and the options under them), nor set options under the short names.
+func TestBootModprobeFileLeavesThePacksOwn(t *testing.T) {
+	old := nvidiaModprobeConf
+	nvidiaModprobeConf = filepath.Join(t.TempDir(), "modprobe.d", filepath.Base(old))
+	defer func() { nvidiaModprobeConf = old }()
+	if filepath.Base(old) == "oros-nvidia.conf" {
+		t.Fatal("same name as the pack's file")
+	}
+	writeNvidiaModprobe()
+	b, err := os.ReadFile(nvidiaModprobeConf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "options ") || strings.HasPrefix(l, "alias ") {
+			t.Fatalf("%q belongs to the pack", l)
+		}
+	}
+	if !strings.Contains(string(b), "blacklist nouveau\n") {
+		t.Fatalf("%s", b)
 	}
 }

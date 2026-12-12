@@ -23,6 +23,17 @@ var reportCommands = [][]string{
 	{"free", "-m"},
 	{"lspci", "-nnk"},
 	{"/opt/oros/oros-system", "gpu"},
+	// NVIDIA's own driver (G5): what this start did and what it found
+	// (2026-12-12, a laptop where modprobe did not find nvidia-drm)
+	{"/opt/oros/oros-system", "nvidia"},
+	{"cat", "/run/oros-nvidia.json"},
+	{"journalctl", "-b", "0", "-u", "oros-nvidia", "--no-pager", "-o", "short-monotonic"},
+	{"systemd-sysext", "status"},
+	{"ls", "-l", "/home/.oros-gpu", "/run/extensions", "/usr/lib/extension-release.d"},
+	{"sh", "-c", "find /usr/lib/modules/$(uname -r) -name 'nvidia*' | head -20; ls -l /usr/lib/modules/$(uname -r)/modules.dep*"},
+	{"modprobe", "-n", "-v", "nvidia-drm"},
+	{"sh", "-c", "modprobe -c | grep -i nvidia | head -20"},
+	{"lsmod"},
 	{"lsusb"},
 	{"lsblk", "-o", "NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINT,TRAN,MODEL"},
 	{"df", "-h"},

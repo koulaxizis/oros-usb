@@ -131,7 +131,8 @@ done < "$W/pkgs" | sort -u | while read -r f; do
 	[ -f "$src" ] || [ -L "$src" ] || continue
 	# Debian 13 has a merged /usr: /lib, /bin and /sbin are /usr's. A
 	# system extension covers /usr only, so /etc files stay out (oros-system
-	# writes the module options to /run/modprobe.d itself).
+	# writes only "blacklist nouveau" to /run/modprobe.d/oros-nvidia-boot.conf;
+	# the aliases and options are this pack's usr/lib/modprobe.d/oros-nvidia.conf).
 	case "$f" in
 	/usr/*) dst="$f" ;;
 	/lib/* | /bin/* | /sbin/*) dst="/usr$f" ;;

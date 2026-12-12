@@ -628,10 +628,7 @@ func nvidiaBoot() {
 		fallback("systemd-sysext did not take the driver")
 		return
 	}
-	_ = os.MkdirAll("/run/modprobe.d", 0o755)
-	_ = os.WriteFile("/run/modprobe.d/oros-nvidia.conf", []byte(
-		"# oros-system nvidia (G5)\noptions nvidia-drm modeset=1 fbdev=1\noptions nvidia NVreg_PreserveVideoMemoryAllocations=1\n"+
-			"# nouveau stays off while NVIDIA's driver is in use (also without GRUB's options, NV-OPTS)\nblacklist nouveau\n"), 0o644)
+	writeNvidiaModprobe()
 	_, _ = run("ldconfig")
 	if target != "" {
 		if err := grubTry(target, true); err != nil {
@@ -658,11 +655,33 @@ func nvidiaBoot() {
 	}
 	say("nvidia: driver %s loaded", v)
 	writeNvidiaRun(nvidiaRun{Loaded: true, Driver: v})
-	// the enrolment is done: the code is no longer needed
-	if s := readNvidiaState(); s.Mok != "" {
+	// the enrolment is done: the code is no longer needed; the state names
+	// the pack in use (System update brings the new system's pack without
+	// touching it)
+	if s := readNvidiaState(); s.Mok != "" || s.File != pin.File {
 		s.Mok, s.Code = "", ""
+		s.Version, s.File = currentVersion(), pin.File
 		_ = writeNvidiaState(s)
 	}
+}
+
+// nvidiaModprobeConf is what nvidiaBoot adds for kmod while the pack is
+// merged. Its name must not be the pack's own: a file in /run/modprobe.d
+// hides one of the same name in /usr/lib/modprobe.d, and the pack's
+// oros-nvidia.conf carries the aliases to Debian's module names
+// (nvidia-drm -> nvidia-current-drm) and the options under those names
+// (NV-MODCONF, 2026-12-12: with both named oros-nvidia.conf, modprobe
+// nvidia-drm found nothing on a GeForce 940MX laptop, and the options
+// never reached the modules).
+var nvidiaModprobeConf = "/run/modprobe.d/oros-nvidia-boot.conf"
+
+func writeNvidiaModprobe() {
+	_ = os.MkdirAll(filepath.Dir(nvidiaModprobeConf), 0o755)
+	_ = os.WriteFile(nvidiaModprobeConf, []byte(
+		"# oros-system nvidia --boot (G5). The aliases and options are the pack's own\n"+
+			"# (/usr/lib/modprobe.d/oros-nvidia.conf): never name this file like that one.\n"+
+			"# nouveau stays off while NVIDIA's driver is in use (also without GRUB's options, NV-OPTS)\n"+
+			"blacklist nouveau\n"), 0o644)
 }
 
 func nouveauLoaded() bool {
@@ -700,6 +719,9 @@ func nvidiaMendBoot(target string) string {
 			return "gpu.cfg: " + err.Error()
 		}
 		fixed = append(fixed, "gpu.cfg written again")
+	}
+	if m := mendEspGrub(target); m != "" {
+		fixed = append(fixed, m)
 	}
 	syscall.Sync()
 	if len(fixed) == 0 {
@@ -878,6 +900,8 @@ func nvidiaSelftest(pack string) int {
 	}
 	// Debian's names (nvidia-current*) behind the usual ones, with the
 	// pack's options: what nvidiaBoot's modprobe will load.
+	// with the file nvidiaBoot writes in place, as at a real start
+	writeNvidiaModprobe()
 	dry, err := run("modprobe", "-n", "-v", "nvidia-drm")
 	if err == nil && !strings.Contains(dry, "modeset=1") {
 		err = fmt.Errorf("%q", strings.TrimSpace(dry))
