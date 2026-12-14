@@ -719,6 +719,7 @@ func selftestDeskMain() int {
 	selftestDrive(check, info)
 	selftestSoft(check, info)
 	selftestKeyring(check)
+	selftestDev(check, info)
 
 	out, err = run("orca", "--version")
 	check("orca "+strings.TrimSpace(out), err)

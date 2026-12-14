@@ -70,6 +70,10 @@ type request struct {
 	Path string `json:"path,omitempty"`
 	// Profile is a power profile (power.profile; power.go).
 	Profile string `json:"profile,omitempty"`
+	// Box and Kind name a developer mode Linux box and what it is
+	// (dev.*; dev.go).
+	Box  string `json:"box,omitempty"`
+	Kind string `json:"kind,omitempty"`
 }
 
 type reply map[string]any
@@ -431,6 +435,16 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return startInstall(req)
+	case "dev.status":
+		return devStatus()
+	case "dev.set":
+		return devSet(req.On)
+	case "dev.terminal":
+		return devTerminal(req.Box)
+	case "dev.create":
+		return devCreate(req.Box, req.Kind)
+	case "dev.remove":
+		return devRemoveBox(req.Box)
 	case "backup.list":
 		return backupList()
 	case "backup.start", "backup.restore":

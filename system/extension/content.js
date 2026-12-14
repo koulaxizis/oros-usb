@@ -95,6 +95,7 @@
       fwUpdate: "Update", fwAsk: "Update {d} to {v}? It can take a few minutes. Keep the computer plugged in and do not unplug the device.",
       fwYes: "Yes, update", fwNo: "Not now", fwBusy: "Updating {d}…", fwDone: "Updated.", fwDoneReboot: "Updated. It takes effect when the computer starts again.",
       fwWait: "Install orOS on the computer first: the stick cannot update this firmware.", fwReboot: "at the next start", fwHint: "Firmware comes signed by the device makers through the LVFS (fwupd.org).",
+      dev: "Developer mode", devHint: "A terminal and Linux boxes for writing code. The system itself stays as it is: programs go into a box (Debian, Ubuntu, Fedora or Arch), where you are the administrator and install with apt, dnf or pacman. Boxes share your home folder and stay with your files.", devTerm: "Terminal", devBoxes: "Linux boxes", devNoBoxes: "No box yet.", devNew: "New box", devName: "Name", devMake: "Make", devOpen: "Open", devRemove: "Remove", devRemoveAsk: "Remove the box \u201c{n}\u201d and everything installed in it? Your home folder stays.", devMaking: "Making \u201c{n}\u201d: the first time it downloads the system, which can take a few minutes\u2026", devMade: "\u201c{n}\u201d is ready. Open starts it (the first start sets it up).", devBadName: "Use small Latin letters, digits and -, starting with a letter.", devExists: "A box with this name exists.", devMissing: "This system has no terminal or boxes yet; a System update brings them.", devOffKeeps: "Turning it off keeps your boxes.",
       bk: "Backup", bkHint: "Copies your home folder (orOS's data, the apps' settings, your folders) onto a disk you plug in. Caches, Steam games and apps from the catalog are left out: they come back by themselves. To make a new stick with everything, use Install with the new stick as the disk and tick \u201cCopy my orOS data from this stick\u201d.",
       bkNoDisk: "Plug in a disk or stick and open it in Files to back up here.", bkTo: "Back up to {d}", bkRunning: "Backing up… {p}%",
       bkDone: "Backup made.", bkNoRoom: "Not enough free space on that disk.", bkRestore: "Put back", bkOld: "Backups found",
@@ -252,6 +253,7 @@
       fwUpdate: "Ενημέρωση", fwAsk: "Ενημέρωση του {d} στην έκδοση {v}; Μπορεί να πάρει λίγα λεπτά. Κράτα τον υπολογιστή στην πρίζα και μην αποσυνδέσεις τη συσκευή.",
       fwYes: "Ναι, ενημέρωση", fwNo: "Όχι τώρα", fwBusy: "Ενημέρωση του {d}…", fwDone: "Ενημερώθηκε.", fwDoneReboot: "Ενημερώθηκε. Ισχύει από την επόμενη εκκίνηση του υπολογιστή.",
       fwWait: "Εγκατέστησε πρώτα το orOS στον υπολογιστή: από το stick αυτό το υλικολογισμικό δεν ενημερώνεται.", fwReboot: "στην επόμενη εκκίνηση", fwHint: "Το υλικολογισμικό έρχεται υπογεγραμμένο από τους κατασκευαστές μέσω του LVFS (fwupd.org).",
+      dev: "Λειτουργία προγραμματιστή", devHint: "Τερματικό και κουτιά Linux για να γράφεις κώδικα. Το ίδιο το σύστημα μένει ως έχει: τα προγράμματα μπαίνουν σε ένα κουτί (Debian, Ubuntu, Fedora ή Arch), όπου είσαι διαχειριστής και εγκαθιστάς με apt, dnf ή pacman. Τα κουτιά μοιράζονται τον προσωπικό σου φάκελο και μένουν μαζί με τα αρχεία σου.", devTerm: "Τερματικό", devBoxes: "Κουτιά Linux", devNoBoxes: "Κανένα κουτί ακόμα.", devNew: "Νέο κουτί", devName: "Όνομα", devMake: "Δημιουργία", devOpen: "Άνοιγμα", devRemove: "Αφαίρεση", devRemoveAsk: "Να αφαιρεθεί το κουτί «{n}» και ό,τι εγκαταστάθηκε μέσα του; Ο προσωπικός σου φάκελος μένει.", devMaking: "Δημιουργία του «{n}»: την πρώτη φορά κατεβαίνει το σύστημα, που μπορεί να πάρει λίγα λεπτά…", devMade: "Το «{n}» είναι έτοιμο. Το Άνοιγμα το ξεκινά (η πρώτη φορά το στήνει).", devBadName: "Μικρά λατινικά γράμματα, ψηφία και -, με γράμμα στην αρχή.", devExists: "Υπάρχει ήδη κουτί με αυτό το όνομα.", devMissing: "Αυτό το σύστημα δεν έχει ακόμα τερματικό και κουτιά· τα φέρνει μια Ενημέρωση συστήματος.", devOffKeeps: "Όταν το κλείνεις, τα κουτιά σου μένουν.",
       bk: "Αντίγραφο ασφαλείας", bkHint: "Αντιγράφει τον προσωπικό σου φάκελο (τα δεδομένα του orOS, τις ρυθμίσεις των εφαρμογών, τους φακέλους σου) σε έναν δίσκο που συνδέεις. Οι προσωρινές μνήμες, τα παιχνίδια του Steam και οι εφαρμογές του καταλόγου δεν αντιγράφονται: επιστρέφουν μόνα τους. Για νέο stick με όλα, κάνε Εγκατάσταση με δίσκο το νέο stick και τσέκαρε «Αντιγραφή των δεδομένων μου του orOS από αυτό το stick».",
       bkNoDisk: "Σύνδεσε έναν δίσκο ή stick και άνοιξέ τον στα Αρχεία για να κρατήσεις αντίγραφο εκεί.", bkTo: "Αντίγραφο στο {d}", bkRunning: "Αντίγραφο ασφαλείας… {p}%",
       bkDone: "Το αντίγραφο ασφαλείας έγινε.", bkNoRoom: "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτόν τον δίσκο.", bkRestore: "Επαναφορά", bkOld: "Αντίγραφα που βρέθηκαν",
@@ -791,6 +793,7 @@
     const driveBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
+    const devBox = el("div", {});
     const reportMsg = el("div", {});
     const reportBtn = el("button", { style: "width:100%", onclick: async () => {
       reportBtn.disabled = true;
@@ -825,6 +828,7 @@
       driveBox,
       gpuBox,
       softBox,
+      el("h3", {}, t("dev")), devBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
       el("div", { class: "power" },
         el("button", { onclick: () => call({ cmd: "power.sleep" }) }, t("sleep")),
@@ -851,6 +855,7 @@
     showDrive(driveBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
+    showDev(devBox);
   }
 
   // Power, keyboard and the screen reader (orOS USB, oros-system desk.go).
@@ -2204,6 +2209,95 @@
     if (s.ok && s.running) follow((s.progress || {}).step === "unpack");
     const w = await call({ cmd: "winmove.status" });
     if (w.ok && w.running) followWin();
+  }
+
+  // Developer mode (oros-system dev.go): the terminal and Linux boxes.
+  async function showDev(box) {
+    const msg = el("div", {});
+    const err = (e) => msg.replaceChildren(el("div", { class: "msg err" },
+      e === "bad name" ? t("devBadName") : e === "exists" ? t("devExists") : t("error", { e })));
+    let timer = null;
+    const follow = (name) => {
+      if (timer) return;
+      msg.replaceChildren(el("div", { class: "msg" }, t("devMaking", { n: name })));
+      timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); timer = null; return; }
+        const r = await call({ cmd: "dev.status" });
+        if (r.ok && r.making && !r.making.done) return;
+        clearInterval(timer); timer = null;
+        await paint();
+        const p = (r.ok && r.making) || {};
+        if (p.error) err(p.error);
+        else msg.replaceChildren(el("div", { class: "msg" }, t("devMade", { n: name })));
+      }, 3000);
+    };
+    const paint = async () => {
+      const r = await call({ cmd: "dev.status" });
+      if (!r.ok || !box.isConnected) return r;
+      const sw = el("button", { class: "switch" + (r.on ? " on" : ""), "aria-label": t("dev"), "aria-pressed": r.on ? "true" : "false",
+        onclick: async () => {
+          sw.disabled = true;
+          const s = await call({ cmd: "dev.set", on: !r.on });
+          if (!s.ok) { sw.disabled = false; err(s.error); return; }
+          msg.replaceChildren();
+          paint();
+        } });
+      const parts = [el("div", { class: "row" }, el("span", { class: "grow muted", style: "font-size:12px" }, t("devHint")), sw)];
+      if (!r.on) {
+        parts.push(el("div", { class: "muted", style: "font-size:12px" }, t("devOffKeeps")));
+        box.replaceChildren(...parts, msg);
+        return r;
+      }
+      if (!r.terminal || !r.boxesOK) {
+        parts.push(el("div", { class: "msg err" }, t("devMissing")));
+        box.replaceChildren(...parts, msg);
+        return r;
+      }
+      parts.push(el("div", { class: "row", style: "margin:6px 0" }, el("button", { onclick: async () => {
+        const o = await call({ cmd: "dev.terminal" });
+        if (!o.ok) err(o.error);
+      } }, t("devTerm"))));
+      parts.push(el("div", { class: "muted", style: "margin-top:6px" }, t("devBoxes")));
+      const boxes = r.boxes || [];
+      if (!boxes.length) parts.push(el("div", { class: "muted", style: "font-size:12px" }, t("devNoBoxes")));
+      for (const b of boxes) {
+        const img = String(b.image || "").split("/").pop();
+        parts.push(el("div", { class: "disk" },
+          el("div", { class: "name" }, el("div", {}, b.name), el("div", { class: "muted", style: "font-size:12px" }, img + " · " + (b.state || ""))),
+          el("button", { onclick: async () => {
+            const o = await call({ cmd: "dev.terminal", box: b.name });
+            if (!o.ok) err(o.error);
+          } }, t("devOpen")),
+          el("button", { onclick: async () => {
+            if (!confirm(t("devRemoveAsk", { n: b.name }))) return;
+            const o = await call({ cmd: "dev.remove", box: b.name });
+            if (!o.ok) { err(o.error); return; }
+            paint();
+          } }, t("devRemove"))));
+      }
+      const kinds = r.kinds || [];
+      const label = { debian: "Debian", ubuntu: "Ubuntu", fedora: "Fedora", arch: "Arch Linux" };
+      const kind = el("select", { "aria-label": t("devNew") }, ...kinds.map((k) => el("option", { value: k }, label[k] || k)));
+      const name = el("input", { type: "text", value: kinds[0] || "", maxlength: "31", "aria-label": t("devName"), style: "min-width:0;flex:1", autocapitalize: "off", spellcheck: "false" });
+      let typed = false;
+      name.addEventListener("input", () => { typed = true; });
+      kind.addEventListener("change", () => { if (!typed) name.value = kind.value; });
+      const make = el("button", { class: "primary", onclick: async () => {
+        const n = name.value.trim();
+        if (!/^[a-z][a-z0-9-]{0,30}$/.test(n)) { err("bad name"); return; }
+        make.disabled = true;
+        const o = await call({ cmd: "dev.create", box: n, kind: kind.value });
+        make.disabled = false;
+        if (!o.ok) { err(o.error); return; }
+        follow(n);
+      } }, t("devMake"));
+      parts.push(el("div", { class: "muted", style: "margin-top:8px" }, t("devNew")),
+        el("div", { class: "row", style: "flex-wrap:wrap;gap:6px" }, kind, name, make));
+      box.replaceChildren(...parts, msg);
+      return r;
+    };
+    const r = await paint();
+    if (r && r.ok && r.making && !r.making.done) follow(r.making.step || "");
   }
 
   async function showFirmware(box) {
