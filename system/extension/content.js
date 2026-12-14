@@ -40,6 +40,8 @@
       searching: "Searching…", none: "No networks found", password: "Password", showPw: "Show password", hidePw: "Hide password", connect: "Connect",
       connecting: "Connecting…", connected: "Connected", sound: "Sound", mute: "Mute", unmute: "Unmute",
       noSound: "No sound device found", battery: "Battery {p}%", charging: "charging",
+      energy: "Energy", prof_power_saver: "Energy saver", prof_balanced: "Balanced", prof_performance: "Performance",
+      energyHint: "orOS's Energy saver in Quick settings (also on by itself when the battery runs low) switches to Energy saver and back to your choice here.",
       install: "Install orOS on this computer", installTitle: "Install orOS on this computer",
       installText: "orOS will start from this disk without the USB stick. Everything on the disk you choose is erased: other systems, files and settings.",
       noDisks: "No internal disk of 8 GB or more was found.",
@@ -171,6 +173,8 @@
       searching: "Αναζήτηση…", none: "Δεν βρέθηκαν δίκτυα", password: "Κωδικός", showPw: "Εμφάνιση κωδικού", hidePw: "Απόκρυψη κωδικού", connect: "Σύνδεση",
       connecting: "Σύνδεση…", connected: "Συνδέθηκε", sound: "Ήχος", mute: "Σίγαση", unmute: "Ήχος ανοιχτός",
       noSound: "Δεν βρέθηκε συσκευή ήχου", battery: "Μπαταρία {p}%", charging: "φορτίζει",
+      energy: "Ενέργεια", prof_power_saver: "Εξοικονόμηση", prof_balanced: "Ισορροπία", prof_performance: "Απόδοση",
+      energyHint: "Η Εξοικονόμηση ενέργειας του orOS στις Γρήγορες ρυθμίσεις (ανάβει και μόνη της όταν πέφτει η μπαταρία) περνά σε Εξοικονόμηση και γυρίζει μετά στην επιλογή σου εδώ.",
       install: "Εγκατάσταση του orOS σε αυτόν τον υπολογιστή", installTitle: "Εγκατάσταση του orOS σε αυτόν τον υπολογιστή",
       installText: "Το orOS θα ξεκινά από αυτόν τον δίσκο χωρίς το USB stick. Ό,τι υπάρχει στον δίσκο που θα διαλέξεις σβήνεται: άλλα συστήματα, αρχεία και ρυθμίσεις.",
       noDisks: "Δεν βρέθηκε εσωτερικός δίσκος 8 GB ή μεγαλύτερος.",
@@ -623,6 +627,24 @@
     if (panel && view === "main" && main) paintMain();
   }
 
+  // Power profiles (oros-system power.go): Energy saver, Balanced and
+  // Performance where power-profiles-daemon runs.
+  async function showEnergy(box) {
+    const r = await call({ cmd: "power.profiles" });
+    if (!r.ok || !r.available || !box.isConnected) { box.replaceChildren(); return; }
+    const row = el("div", { class: "row", role: "group", "aria-label": t("energy") });
+    for (const p of r.choices) {
+      const b = el("button", { "aria-pressed": String(p === r.current), class: p === r.current ? "primary" : "",
+        onclick: async () => {
+          const s = await call({ cmd: "power.profile", profile: p });
+          if (!s.ok) { toast(t("error", { e: s.error })); return; }
+          showEnergy(box);
+        } }, t("prof_" + p.replace("-", "_")));
+      row.append(b);
+    }
+    box.replaceChildren(el("h3", {}, t("energy")), row, el("div", { class: "muted" }, t("energyHint")));
+  }
+
   // A new system waits for the next start (the automatic update or System
   // update): said once per version, with Restart now, for the owner.
   function readyNotice(r) {
@@ -681,6 +703,7 @@
     const soundRow = el("div", { class: "row" }, el("div", { class: "grow" }, range), mute);
     const noSound = el("div", { class: "muted" }, t("noSound"));
     const battery = el("div", { class: "muted", style: "margin-top:12px" });
+    const energyBox = el("div", {});
     // Brightness: only on screens with a backlight (laptops).
     const light = el("input", { type: "range", min: "5", max: "100", "aria-label": t("brightness") });
     // Follows the slider while it moves, one call at a time.
@@ -725,7 +748,7 @@
     }
     panel.append(el("h2", {}, t("system")),
       el("h3", {}, t("wifi")), el("div", { class: "row" }, wifiText, sw), nets,
-      el("h3", {}, t("sound")), soundRow, noSound, audioBox, battery, screenBox,
+      el("h3", {}, t("sound")), soundRow, noSound, audioBox, battery, energyBox, screenBox,
       btBox,
       el("h3", {}, t("printers")), printBox,
       el("h3", {}, t("time")), timeBox,
@@ -748,6 +771,7 @@
         el("button", { onclick: () => call({ cmd: "power.reboot" }) }, t("restart")),
         el("button", { class: "primary", html: ICON.power + " " + t("shutdown"), onclick: () => call({ cmd: "power.off" }) })));
     main = { wifiText, sw, nets, list, range, mute, soundRow, noSound, battery, install, light, screenBox };
+    showEnergy(energyBox);
     paintMain();
     showTime(timeBox, false);
     showBluetooth(btBox);
@@ -2627,6 +2651,21 @@
   // say so (desk.go awakeHeld), and lets go 45 s after they stop. A
   // change is sent at once.
   const awake = () => document.documentElement.getAttribute("data-oros-awake") === "1";
+  // orOS's Energy saver (Quick settings; <html data-oros-saver>, "1" or
+  // "0") switches the power profile too (power.go). Only real changes are
+  // sent, so the person's own profile stays until the saver turns on.
+  {
+    let saverWas = document.documentElement.getAttribute("data-oros-saver");
+    new MutationObserver(() => {
+      const v = document.documentElement.getAttribute("data-oros-saver");
+      if (v === saverWas || (v !== "1" && v !== "0")) return;
+      const first = saverWas === null;
+      saverWas = v;
+      if (first && v === "0") return;
+      call({ cmd: "power.saver", on: v === "1" });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-saver"] });
+    if (saverWas === "1") call({ cmd: "power.saver", on: true });
+  }
   const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
