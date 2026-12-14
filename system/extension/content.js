@@ -93,6 +93,11 @@
       fwUpdate: "Update", fwAsk: "Update {d} to {v}? It can take a few minutes. Keep the computer plugged in and do not unplug the device.",
       fwYes: "Yes, update", fwNo: "Not now", fwBusy: "Updating {d}…", fwDone: "Updated.", fwDoneReboot: "Updated. It takes effect when the computer starts again.",
       fwWait: "Install orOS on the computer first: the stick cannot update this firmware.", fwReboot: "at the next start", fwHint: "Firmware comes signed by the device makers through the LVFS (fwupd.org).",
+      bk: "Backup", bkHint: "Copies your home folder (orOS's data, the apps' settings, your folders) onto a disk you plug in. Caches, Steam games and apps from the catalog are left out: they come back by themselves. To make a new stick with everything, use Install with the new stick as the disk and tick \u201cCopy my orOS data from this stick\u201d.",
+      bkNoDisk: "Plug in a disk or stick and open it in Files to back up here.", bkTo: "Back up to {d}", bkRunning: "Backing up… {p}%",
+      bkDone: "Backup made.", bkNoRoom: "Not enough free space on that disk.", bkRestore: "Put back", bkOld: "Backups found",
+      bkItem: "{d} · {u} · {s}", bkAsk: "Put back this backup? Its files replace the ones of the same name in your home folder when orOS starts again; files it does not have stay. Continue?",
+      bkUnpack: "Preparing the backup… {p}%", bkReady: "Ready. orOS starts again to put the files in place.",
       printNone: "No printers yet. Printers that support AirPrint or IPP Everywhere appear by themselves when they are on the same network or plugged in by USB. For any other printer, use Find printers.",
       printFind: "Find printers", printFinding: "Looking for printers on USB and on the network…",
       printFoundNone: "No other printers found. Check that the printer is on and plugged in, or on this network, or add it by its address.",
@@ -241,6 +246,11 @@
       fwUpdate: "Ενημέρωση", fwAsk: "Ενημέρωση του {d} στην έκδοση {v}; Μπορεί να πάρει λίγα λεπτά. Κράτα τον υπολογιστή στην πρίζα και μην αποσυνδέσεις τη συσκευή.",
       fwYes: "Ναι, ενημέρωση", fwNo: "Όχι τώρα", fwBusy: "Ενημέρωση του {d}…", fwDone: "Ενημερώθηκε.", fwDoneReboot: "Ενημερώθηκε. Ισχύει από την επόμενη εκκίνηση του υπολογιστή.",
       fwWait: "Εγκατέστησε πρώτα το orOS στον υπολογιστή: από το stick αυτό το υλικολογισμικό δεν ενημερώνεται.", fwReboot: "στην επόμενη εκκίνηση", fwHint: "Το υλικολογισμικό έρχεται υπογεγραμμένο από τους κατασκευαστές μέσω του LVFS (fwupd.org).",
+      bk: "Αντίγραφο ασφαλείας", bkHint: "Αντιγράφει τον προσωπικό σου φάκελο (τα δεδομένα του orOS, τις ρυθμίσεις των εφαρμογών, τους φακέλους σου) σε έναν δίσκο που συνδέεις. Οι προσωρινές μνήμες, τα παιχνίδια του Steam και οι εφαρμογές του καταλόγου δεν αντιγράφονται: επιστρέφουν μόνα τους. Για νέο stick με όλα, κάνε Εγκατάσταση με δίσκο το νέο stick και τσέκαρε «Αντιγραφή των δεδομένων μου του orOS από αυτό το stick».",
+      bkNoDisk: "Σύνδεσε έναν δίσκο ή stick και άνοιξέ τον στα Αρχεία για να κρατήσεις αντίγραφο εκεί.", bkTo: "Αντίγραφο στο {d}", bkRunning: "Αντίγραφο ασφαλείας… {p}%",
+      bkDone: "Το αντίγραφο ασφαλείας έγινε.", bkNoRoom: "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτόν τον δίσκο.", bkRestore: "Επαναφορά", bkOld: "Αντίγραφα που βρέθηκαν",
+      bkItem: "{d} · {u} · {s}", bkAsk: "Να γίνει επαναφορά αυτού του αντιγράφου; Τα αρχεία του αντικαθιστούν όσα έχουν το ίδιο όνομα στον προσωπικό σου φάκελο όταν το orOS ξεκινήσει ξανά· όσα δεν έχει μένουν. Συνέχεια;",
+      bkUnpack: "Προετοιμασία του αντιγράφου… {p}%", bkReady: "Έτοιμο. Το orOS ξεκινά ξανά για να μπουν τα αρχεία στη θέση τους.",
       printNone: "Δεν υπάρχουν ακόμη εκτυπωτές. Όσοι υποστηρίζουν AirPrint ή IPP Everywhere εμφανίζονται μόνοι τους όταν είναι στο ίδιο δίκτυο ή συνδεθούν με USB. Για κάθε άλλον εκτυπωτή, πάτησε Εύρεση εκτυπωτών.",
       printFind: "Εύρεση εκτυπωτών", printFinding: "Αναζήτηση εκτυπωτών σε USB και στο δίκτυο…",
       printFoundNone: "Δεν βρέθηκαν άλλοι εκτυπωτές. Έλεγξε ότι ο εκτυπωτής είναι αναμμένος και συνδεδεμένος ή στο ίδιο δίκτυο, ή πρόσθεσέ τον με τη διεύθυνσή του.",
@@ -760,6 +770,7 @@
     const printBox = el("div", {});
     const cardBox = el("div", {});
     const fwBox = el("div", {});
+    const bkBox = el("div", {});
     const install = el("div", { style: "margin-top:14px" }, el("button", { style: "width:100%", onclick: renderInstall }, t("install")));
     const disksBox = el("div", {});
     const updateBox = el("div", { id: "oros-update-section" });
@@ -797,6 +808,7 @@
       // system (oros-system refuses the others too).
       ...(state.notOwner ? [] : [el("h3", {}, t("update")), updateBox, install]),
       ...(state.notOwner ? [] : [el("h3", {}, t("fw")), fwBox]),
+      el("h3", {}, t("bk")), bkBox,
       torBox,
       aiBox,
       claudeBox,
@@ -819,6 +831,7 @@
     showPrinters(printBox);
     showCards(cardBox);
     if (!state.notOwner) showFirmware(fwBox);
+    showBackup(bkBox);
     showUpdate(updateBox);
     showDisks(disksBox);
     showTorBox(torBox);
@@ -2113,6 +2126,54 @@
 
   // Firmware (firmware.go, K4, owner only): checked when asked, one device
   // at a time after a yes; signed LVFS firmware only.
+  // Home backup (backup.go, K6): to a mounted disk, and back through a
+  // restart (the files move into place before orOS starts).
+  async function showBackup(box) {
+    const msg = el("div", {});
+    const err = (e) => msg.replaceChildren(el("div", { class: "msg err" }, e === "no-room" ? t("bkNoRoom") : t("error", { e })));
+    const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
+    const follow = (restore) => {
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "backup.status" });
+        const p = r.progress || {};
+        if (r.running) { msg.replaceChildren(el("div", { class: "msg" }, t(restore ? "bkUnpack" : "bkRunning", { p: p.percent || 0 }))); return; }
+        clearInterval(timer);
+        if (p.error) { err(p.error); return; }
+        if (restore) {
+          msg.replaceChildren(el("div", { class: "msg" }, t("bkReady")));
+          setTimeout(() => call({ cmd: "session.restart" }), 2500);
+        } else { msg.replaceChildren(el("div", { class: "msg" }, t("bkDone"))); paint(); }
+      }, 1500);
+    };
+    const start = async (cmd, dir) => {
+      msg.replaceChildren();
+      const r = await call({ cmd, dir });
+      if (!r.ok) { err(r.error); return; }
+      follow(cmd === "backup.restore");
+    };
+    const paint = async () => {
+      const r = await call({ cmd: "backup.list" });
+      if (!r.ok || !box.isConnected) return;
+      const parts = [];
+      if (!r.disks.length) parts.push(el("div", { class: "muted" }, t("bkNoDisk")));
+      for (const d of r.disks) parts.push(el("div", { class: "row", style: "margin:4px 0" },
+        el("button", { onclick: () => start("backup.start", d) }, t("bkTo", { d: d.split("/").pop() }))));
+      if (r.backups.length) parts.push(el("div", { class: "muted", style: "margin-top:6px" }, t("bkOld")));
+      for (const b of r.backups) {
+        const when = new Date(b.made).toLocaleString(lang() === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+        parts.push(el("div", { class: "disk" },
+          el("div", { class: "name" }, el("div", {}, t("bkItem", { d: when, u: b.user, s: mb(b.bytes) })),
+            el("div", { class: "muted", style: "font-size:12px" }, b.dir)),
+          el("button", { onclick: () => { if (confirm(t("bkAsk"))) start("backup.restore", b.dir); } }, t("bkRestore"))));
+      }
+      box.replaceChildren(...parts, msg, el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("bkHint")));
+    };
+    await paint();
+    const s = await call({ cmd: "backup.status" });
+    if (s.ok && s.running) follow((s.progress || {}).step === "unpack");
+  }
+
   async function showFirmware(box) {
     const msg = el("div", {});
     const list = el("div", {});

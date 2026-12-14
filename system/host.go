@@ -25,6 +25,8 @@ type request struct {
 	On       bool   `json:"on,omitempty"`
 	Value    int    `json:"value,omitempty"`
 	Disk     string `json:"disk,omitempty"`
+	// Dir is a disk to back up to, or a backup to put back (backup.go).
+	Dir      string `json:"dir,omitempty"`
 	KeepData bool   `json:"keepData,omitempty"`
 	// Passphrase encrypts the installed disk's data (install.start).
 	Passphrase string `json:"passphrase,omitempty"`
@@ -427,6 +429,13 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return startInstall(req)
+	case "backup.list":
+		return backupList()
+	case "backup.start", "backup.restore":
+		return backupStart(req.Cmd == "backup.restore", req.Dir)
+	case "backup.status":
+		home, _ := os.UserHomeDir()
+		return readProgress(backupProgressFile(home))
 	case "install.status":
 		return readProgress(progressFile)
 	}
