@@ -100,6 +100,21 @@ cups-client
 cups-browsed
 cups-filters
 ipp-usb
+# Printers that need a driver (K3, system/printers.go): Gutenprint (most
+# inkjets), HPLIP's hpcups (HP, without its Python tools), brlaser
+# (Brother lasers), splix (Samsung/Xerox SPL), foo2zjs (ZjStream and
+# other host-based lasers), escpr (Epson inkjets), c2esp (Kodak), ptouch
+# (Brother label printers) and the OpenPrinting PPDs for the rest.
+printer-driver-gutenprint
+printer-driver-hpcups
+printer-driver-brlaser
+printer-driver-splix
+printer-driver-foo2zjs
+printer-driver-escpr
+printer-driver-c2esp
+printer-driver-ptouch
+openprinting-ppds
+foomatic-db-compressed-ppds
 ghostscript
 avahi-daemon
 libnss-mdns

@@ -46,7 +46,15 @@ Saved Wi-Fi networks and their passwords are kept in `/home/.oros-network` (Netw
 
 **Session watchdog.** `oros-session` restarts orOS when its window shows no sign of life: the System extension pings `oros-system` every 10 s once the window has painted a frame, and the time lands in a file in RAM (`$XDG_RUNTIME_DIR/oros-alive-<uid>`). No ping within 60 s of a start, or none for 40 s later, stops the session and starts it again: the first time as it was, from the second time with the GPU off (`--disable-gpu`, also for the Internet window) for the rest of that boot. At most 3 restarts per boot. While orOS's window is on another site (Dropbox's sign-in page, which has no content script) the extension's worker pings instead: the page sends `watchdog.away` when it goes, and `bg.js` pings every 10 s until an orOS page pings again, for 15 minutes at most (before this, a slow Dropbox sign-in was restarted after 40 s, again and again). Each one is a `watchdog:` line in `session.log` and in the Problem report's first section. CI tests it with a fake compositor (`scripts/test-session-watchdog.sh`) and in QEMU with two starts that never ping (`WATCHDOG_TEST=2 scripts/test-boot.sh`); a normal boot test fails if the watchdog had to restart.
 
-**Printing.** Driverless only, no vendor drivers: CUPS with cups-browsed and Avahi finds printers that support IPP Everywhere or AirPrint on the same network, and ipp-usb does the same for such printers on USB (almost every printer sold since about 2015). They show up by themselves in every print dialog (Ctrl+P in any app, or Print in orOS's apps) and in System › **Printers**, which also prints CUPS's test page. Queues are found again at every start, so nothing is stored.
+**Printing.** Driverless printers need nothing. CUPS, with cups-browsed and Avahi, finds printers that support IPP Everywhere or AirPrint on the same network, and ipp-usb does the same for such printers on USB (almost every printer sold since about 2015). They show up by themselves in every print dialog (Ctrl+P in any app, or Print in orOS's apps) and in System › **Printers**. Those queues are found again at every start.
+
+**Other printers (K3, `system/printers.go`).** System › Printers › **Find printers** lists the printers CUPS sees without a queue (`printers.find`, `lpinfo -l -v`), on USB and on the network, each with the driver orOS would use:
+- IPP Everywhere when the printer speaks IPP;
+- otherwise the best match for its device ID among the drivers in the image: Gutenprint, HPLIP's hpcups, brlaser, splix, foo2zjs, escpr, c2esp, ptouch, and the OpenPrinting and Foomatic PPDs.
+
+**Add** makes the queue (`printers.add`). **Add by address** takes an IP address, a host name or an `ipp://`, `ipps://` or `socket://` address. A bare address is tried as IPP Everywhere at `/ipp/print`. The orOS user is in `lpadmin`.
+
+The system resets at every start, so each added queue is kept in `~/oros/data/printers.json` and made again when the session starts (`oros-system printers --restore` from `oros-kiosk`). A queue added this way can be removed again (`printers.remove`), and the panel also prints CUPS's test page. Tests: `system/printers_test.go` covers the `lpinfo` parsing, the choice of driver and the address checks.
 
 **Scanning.** orOS Scan PDF scans from a scanner through orOS Bridge (0.9.0 or newer, below): `Add from scanner` next to the camera. The image has SANE with sane-airscan, so scanners and multifunction printers that scan without a driver (eSCL or WSD: almost every network or USB multifunction printer of recent years; USB ones through ipp-usb) work as they are, as do scanners with a driver in Debian's SANE backends. The user is in the `scanner` and `lp` groups, so the bridge may open them.
 
@@ -165,4 +173,4 @@ Releases attach the same `-sources.txt` and `-packages.txt` (every binary packag
 ## Not done yet
 
 - Hibernation (suspend to disk). Debian's kernel refuses it while Secure Boot is on (lockdown), and a stick has no swap; planned for installed disks with Secure Boot off.
-- Printers that need a vendor driver, and adding a printer by its address. Scanners whose driver is not in Debian (some vendor-only plugins).
+- Printers whose only driver is a vendor's own binary plugin (some Canon, Samsung ULD, HP plugin-only models), and scanners whose driver is not in Debian.

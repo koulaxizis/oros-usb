@@ -87,7 +87,13 @@
       btPasskey: "Type {k} on the keyboard, then press Enter.", btConnect: "Connect", btDisconnect: "Disconnect",
       btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off",
       printers: "Printers", printTest: "Test page", printSent: "Test page sent to {p}.",
-      printNone: "No printers yet. Printers that support AirPrint or IPP Everywhere appear by themselves when they are on the same network or plugged in by USB.",
+      printNone: "No printers yet. Printers that support AirPrint or IPP Everywhere appear by themselves when they are on the same network or plugged in by USB. For any other printer, use Find printers.",
+      printFind: "Find printers", printFinding: "Looking for printers on USB and on the network…",
+      printFoundNone: "No other printers found. Check that the printer is on and plugged in, or on this network, or add it by its address.",
+      printAdd: "Add", printAdding: "Adding {p}…", printAdded: "{p} was added. Print a test page to check it.",
+      printNoDriver: "orOS has no driver for this printer", printUsb: "USB", printNet: "Network",
+      printAddr: "Printer address, e.g. 192.168.1.20", printAddrBtn: "Add by address",
+      printRemove: "Remove", printRemoveAsk: "Remove the printer {p}?",
       printHint: "Print from any app with Ctrl+P.",
       qsReboot: "Restart the computer", qsMore: "Printers, disks, update…", volume: "Volume",
       bridgeCode: "orOS Bridge pairing code: type it in orOS Studio",
@@ -223,7 +229,13 @@
       btPasskey: "Πληκτρολόγησε {k} στο πληκτρολόγιο και πάτα Enter.", btConnect: "Σύνδεση", btDisconnect: "Αποσύνδεση",
       btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό",
       printers: "Εκτυπωτές", printTest: "Δοκιμαστική σελίδα", printSent: "Η δοκιμαστική σελίδα στάλθηκε στον {p}.",
-      printNone: "Δεν υπάρχουν ακόμη εκτυπωτές. Όσοι υποστηρίζουν AirPrint ή IPP Everywhere εμφανίζονται μόνοι τους όταν είναι στο ίδιο δίκτυο ή συνδεθούν με USB.",
+      printNone: "Δεν υπάρχουν ακόμη εκτυπωτές. Όσοι υποστηρίζουν AirPrint ή IPP Everywhere εμφανίζονται μόνοι τους όταν είναι στο ίδιο δίκτυο ή συνδεθούν με USB. Για κάθε άλλον εκτυπωτή, πάτησε Εύρεση εκτυπωτών.",
+      printFind: "Εύρεση εκτυπωτών", printFinding: "Αναζήτηση εκτυπωτών σε USB και στο δίκτυο…",
+      printFoundNone: "Δεν βρέθηκαν άλλοι εκτυπωτές. Έλεγξε ότι ο εκτυπωτής είναι αναμμένος και συνδεδεμένος ή στο ίδιο δίκτυο, ή πρόσθεσέ τον με τη διεύθυνσή του.",
+      printAdd: "Προσθήκη", printAdding: "Προσθήκη του {p}…", printAdded: "Ο {p} προστέθηκε. Τύπωσε μια δοκιμαστική σελίδα για έλεγχο.",
+      printNoDriver: "Το orOS δεν έχει οδηγό για αυτόν τον εκτυπωτή", printUsb: "USB", printNet: "Δίκτυο",
+      printAddr: "Διεύθυνση εκτυπωτή, π.χ. 192.168.1.20", printAddrBtn: "Προσθήκη με διεύθυνση",
+      printRemove: "Αφαίρεση", printRemoveAsk: "Να αφαιρεθεί ο εκτυπωτής {p};",
       printHint: "Εκτύπωση από κάθε εφαρμογή με Ctrl+P.",
       qsReboot: "Επανεκκίνηση του υπολογιστή", qsMore: "Εκτυπωτές, δίσκοι, ενημέρωση…", volume: "Ένταση",
       gamesLib: "Βιβλιοθήκη παιχνιδιών σε άλλο δίσκο", gamesLibHint: "Τα παιχνίδια πιάνουν πολύ χώρο. Διάλεξε δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω: το orOS τον ανοίγει σε κάθε εκκίνηση.",
@@ -2041,21 +2053,56 @@
     box.replaceChildren(head, ...rows, el("div", { class: "row", style: "margin-top:6px" }, find), found, msg);
   }
 
-  // Printers: driverless only (AirPrint / IPP Everywhere), found by
-  // themselves; a test page checks one works.
+  // Printers: driverless ones appear by themselves (AirPrint / IPP
+  // Everywhere); Find printers lists the rest with the driver orOS would
+  // use, and one can be added by its address (printers.go, K3). A test
+  // page checks one works; one added here can be removed.
   async function showPrinters(box) {
     const r = await call({ cmd: "printers.list" });
     if (!box.isConnected) return;
     const msg = el("div", {});
     if (!r.ok) { box.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error }))); return; }
     const list = r.printers || [];
-    if (!list.length) { box.replaceChildren(el("div", { class: "muted" }, t("printNone"))); return; }
-    const rows = list.map((p) => el("div", { class: "disk" }, el("div", { class: "name" }, el("div", { title: p.name.replace(/_/g, " ") }, p.name.replace(/_/g, " "))),
+    const shown = (n) => n.replace(/_/g, " ");
+    const say = (ok, text) => msg.replaceChildren(el("div", { class: ok ? "msg" : "msg err" }, text));
+    const rows = list.map((p) => el("div", { class: "disk" }, el("div", { class: "name" }, el("div", { title: shown(p.name) }, shown(p.name))),
       el("button", { onclick: async () => {
         const s = await call({ cmd: "printers.test", printer: p.name });
-        msg.replaceChildren(el("div", { class: s.ok ? "msg" : "msg err" }, s.ok ? t("printSent", { p: p.name.replace(/_/g, " ") }) : t("error", { e: s.error })));
-      } }, t("printTest"))));
-    box.replaceChildren(...rows, msg, el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("printHint")));
+        say(s.ok, s.ok ? t("printSent", { p: shown(p.name) }) : t("error", { e: s.error }));
+      } }, t("printTest")),
+      p.added ? el("button", { onclick: async () => {
+        if (!confirm(t("printRemoveAsk", { p: shown(p.name) }))) return;
+        const s = await call({ cmd: "printers.remove", printer: p.name });
+        if (!s.ok) { say(false, t("error", { e: s.error })); return; }
+        showPrinters(box);
+      } }, t("printRemove")) : ""));
+    const add = async (req, label) => {
+      say(true, t("printAdding", { p: label }));
+      const s = await call(Object.assign({ cmd: "printers.add" }, req));
+      if (!s.ok) { say(false, t("error", { e: s.error })); return; }
+      await showPrinters(box);
+      box.append(el("div", { class: "msg" }, t("printAdded", { p: shown(s.printer || label) })));
+    };
+    const found = el("div", {});
+    const find = el("button", { onclick: async () => {
+      find.disabled = true;
+      found.replaceChildren(el("div", { class: "muted" }, t("printFinding")));
+      const f = await call({ cmd: "printers.find" });
+      find.disabled = false;
+      if (!f.ok) { found.replaceChildren(el("div", { class: "msg err" }, t("error", { e: f.error }))); return; }
+      const items = f.found || [];
+      if (!items.length) { found.replaceChildren(el("div", { class: "muted" }, t("printFoundNone"))); return; }
+      found.replaceChildren(...items.map((d) => el("div", { class: "disk" },
+        el("div", { class: "name" }, el("div", { title: d.info }, d.info),
+          el("div", { class: "muted", style: "font-size:12px" }, (d.kind === "usb" ? t("printUsb") : t("printNet")) + " · " + (d.driver || t("printNoDriver")))),
+        d.model ? el("button", { onclick: () => add({ uri: d.uri, driver: d.model, info: d.info }, d.info) }, t("printAdd")) : "")));
+    } }, t("printFind"));
+    const addr = el("input", { type: "text", placeholder: t("printAddr"), style: "flex:1;min-width:0" });
+    const byAddr = el("button", { onclick: () => { const a = addr.value.trim(); if (a) add({ address: a }, a); } }, t("printAddrBtn"));
+    box.replaceChildren(...(list.length ? rows : [el("div", { class: "muted" }, t("printNone"))]),
+      el("div", { class: "row", style: "margin-top:6px" }, find), found,
+      el("div", { class: "row", style: "margin-top:6px;gap:6px" }, addr, byAddr), msg,
+      el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("printHint")));
   }
 
   function paintMain() {

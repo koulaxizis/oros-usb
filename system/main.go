@@ -28,6 +28,9 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 2 && os.Args[1] == "printers" && os.Args[2] == "--restore" {
+		os.Exit(printersRestore())
+	}
 	if len(os.Args) > 2 && os.Args[1] == "drive" && os.Args[2] == "--name" {
 		os.Exit(driveNameMain(os.Args[3:]))
 	}
