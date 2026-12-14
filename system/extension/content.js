@@ -343,6 +343,9 @@
     power: "Power", screenOff: "Turn the screen off after", sleepAfter: "Sleep after", never: "Never",
     minutes: "{n} min", hours: "{n} h", powerHint: "Closing the lid also puts the computer to sleep. A playing video keeps the screen on.",
     keyboard: "Keyboard", kbHint: "Choose up to 4 layouts; the first is used at the start.",
+    kbV_intl: "international, dead keys", kbV_dvorak: "Dvorak", kbV_colemak: "Colemak", kbV_polytonic: "polytonic",
+    kbV_simple: "simple", kbV_nodeadkeys: "no dead keys", kbV_neo: "Neo 2", kbV_extd: "extended (WinKeys)",
+    kbV_oss: "alternative", kbV_bepo: "BÉPO", kbV_deadtilde: "dead tilde", kbV_fr: "French", kbV_f: "F", kbV_phonetic: "phonetic",
     kbSwitch: "Switch layout with", kbSw_alt_shift: "Alt+Shift", kbSw_win_space: "Super+Space", kbSw_ctrl_shift: "Ctrl+Shift", kbSw_caps: "Caps Lock",
     kbApply: "Apply (orOS starts again)", kbApplyAsk: "orOS starts again to use the new keyboard. Your work is kept. Continue?",
     kbPending: "Saved. It is used the next time orOS starts.", kbMax: "At most 4 layouts.",
@@ -372,6 +375,9 @@
     power: "Ενέργεια", screenOff: "Σβήσιμο οθόνης μετά από", sleepAfter: "Αναστολή μετά από", never: "Ποτέ",
     minutes: "{n} λεπτά", hours: "{n} ώρες", powerHint: "Και το κλείσιμο του καπακιού βάζει τον υπολογιστή σε αναστολή. Όσο παίζει βίντεο η οθόνη μένει αναμμένη.",
     keyboard: "Πληκτρολόγιο", kbHint: "Διάλεξε έως 4 διατάξεις· η πρώτη ισχύει στην εκκίνηση.",
+    kbV_intl: "διεθνές, με νεκρά πλήκτρα", kbV_dvorak: "Dvorak", kbV_colemak: "Colemak", kbV_polytonic: "πολυτονικό",
+    kbV_simple: "απλό", kbV_nodeadkeys: "χωρίς νεκρά πλήκτρα", kbV_neo: "Neo 2", kbV_extd: "εκτεταμένο (WinKeys)",
+    kbV_oss: "εναλλακτικό", kbV_bepo: "BÉPO", kbV_deadtilde: "νεκρή περισπωμένη", kbV_fr: "γαλλικό", kbV_f: "F", kbV_phonetic: "φωνητικό",
     kbSwitch: "Αλλαγή διάταξης με", kbSw_alt_shift: "Alt+Shift", kbSw_win_space: "Super+Space", kbSw_ctrl_shift: "Ctrl+Shift", kbSw_caps: "Caps Lock",
     kbApply: "Εφαρμογή (το orOS ξαναξεκινά)", kbApplyAsk: "Το orOS θα ξαναξεκινήσει για να χρησιμοποιήσει το νέο πληκτρολόγιο. Η δουλειά σου μένει. Συνέχεια;",
     kbPending: "Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα ξεκινήσει το orOS.", kbMax: "Το πολύ 4 διατάξεις.",
@@ -850,7 +856,12 @@
     const REGION = { us: "US", gb: "GB", gr: "GR", de: "DE", fr: "FR", es: "ES", it: "IT", pt: "PT", nl: "NL", be: "BE", ch: "CH", at: "AT",
       se: "SE", no: "NO", dk: "DK", fi: "FI", pl: "PL", cz: "CZ", sk: "SK", hu: "HU", ro: "RO", bg: "BG", rs: "RS", hr: "HR", si: "SI",
       al: "AL", tr: "TR", ru: "RU", ua: "UA", il: "IL" };
-    const layName = (l) => l === "ara" ? "العربية (ara)" : ((names && REGION[l] && names.of(REGION[l])) || l) + " (" + l + ")";
+    const baseName = (l) => l === "ara" ? "العربية (ara)" : ((names && REGION[l] && names.of(REGION[l])) || l) + " (" + l + ")";
+    // "gr:polytonic" is a variant of gr (K5): its name after the layout's.
+    const layName = (l) => {
+      const [b, v] = l.split(":");
+      return v ? baseName(b) + " · " + (TEXT[lang()]["kbV_" + v] ? t("kbV_" + v) : v) : baseName(b);
+    };
     let chosen = d.layouts.slice();
     const kbList = el("div", { style: "max-height:150px;overflow:auto;margin:6px 0" });
     const paintKb = () => {

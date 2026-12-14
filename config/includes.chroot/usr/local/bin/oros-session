@@ -88,9 +88,10 @@ ARGS="--ozone-platform=wayland --start-maximized --enable-features=$FEATURES --d
 # them only when it starts, so each start of the loop below asks again.
 kb() {
 	XKB_DEFAULT_LAYOUT="$(/opt/oros/oros-system keyboard --layouts 2>/dev/null)"
+	XKB_DEFAULT_VARIANT="$(/opt/oros/oros-system keyboard --variants 2>/dev/null)"
 	XKB_DEFAULT_OPTIONS="$(/opt/oros/oros-system keyboard --options 2>/dev/null)"
-	[ -n "$XKB_DEFAULT_LAYOUT" ] || { XKB_DEFAULT_LAYOUT="us,gr"; XKB_DEFAULT_OPTIONS="grp:alt_shift_toggle"; }
-	export XKB_DEFAULT_LAYOUT XKB_DEFAULT_OPTIONS
+	[ -n "$XKB_DEFAULT_LAYOUT" ] || { XKB_DEFAULT_LAYOUT="us,gr"; XKB_DEFAULT_VARIANT=""; XKB_DEFAULT_OPTIONS="grp:alt_shift_toggle"; }
+	export XKB_DEFAULT_LAYOUT XKB_DEFAULT_VARIANT XKB_DEFAULT_OPTIONS
 }
 # Virtual machines and some old GPUs have no hardware GL.
 export WLR_RENDERER_ALLOW_SOFTWARE=1

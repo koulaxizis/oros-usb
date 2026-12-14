@@ -57,6 +57,23 @@ var (
 	// The layouts the panel offers (XKB names); orOS's own languages first.
 	layoutChoices = []string{"us", "gr", "de", "gb", "fr", "es", "it", "pt", "nl", "be", "ch", "at",
 		"se", "no", "dk", "fi", "pl", "cz", "sk", "hu", "ro", "bg", "rs", "hr", "si", "al", "tr", "ru", "ua", "il", "ara"}
+	// Variants (K5): offered as "layout:variant" entries right after
+	// their layout, e.g. polytonic Greek "gr:polytonic". Names checked in
+	// Debian's xkb-data (/usr/share/X11/xkb/symbols).
+	layoutVariants = map[string][]string{
+		"us": {"intl", "dvorak", "colemak"},
+		"gr": {"polytonic", "simple", "nodeadkeys"},
+		"de": {"nodeadkeys", "neo"},
+		"gb": {"extd", "dvorak"},
+		"fr": {"oss", "bepo"},
+		"es": {"deadtilde"},
+		"pt": {"nodeadkeys"},
+		"ch": {"fr"},
+		"be": {"oss"},
+		"tr": {"f"},
+		"ru": {"phonetic"},
+		"ua": {"phonetic"},
+	}
 	switchOptions = map[string]string{
 		"alt_shift":  "grp:alt_shift_toggle",
 		"win_space":  "grp:win_space_toggle",
@@ -91,12 +108,31 @@ func strIn(v string, list []string) bool {
 	return false
 }
 
-// cleanLayouts keeps known layouts, each once, at most maxLayouts; nil
-// when none is left.
+// allLayouts is what the panel offers: each layout, then its variants.
+func allLayouts() []string {
+	var out []string
+	for _, l := range layoutChoices {
+		out = append(out, l)
+		for _, v := range layoutVariants[l] {
+			out = append(out, l+":"+v)
+		}
+	}
+	return out
+}
+
+// splitLayout parts "gr:polytonic" into its XKB layout and variant.
+func splitLayout(l string) (layout, variant string) {
+	layout, variant, _ = strings.Cut(l, ":")
+	return
+}
+
+// cleanLayouts keeps known layouts and variants, each once, at most
+// maxLayouts; nil when none is left.
 func cleanLayouts(in []string) []string {
 	var out []string
+	all := allLayouts()
 	for _, l := range in {
-		if strIn(l, layoutChoices) && !strIn(l, out) && len(out) < maxLayouts {
+		if strIn(l, all) && !strIn(l, out) && len(out) < maxLayouts {
 			out = append(out, l)
 		}
 	}
@@ -150,8 +186,30 @@ func writeDesk(home string, d deskSettings) error {
 	return os.Rename(tmp, p)
 }
 
-// xkbLayouts and xkbOptions are what oros-session hands labwc.
-func (d deskSettings) xkbLayouts() string { return strings.Join(d.Layouts, ",") }
+// xkbLayouts, xkbVariants and xkbOptions are what oros-session hands
+// labwc ("us,gr" with variants ",polytonic").
+func (d deskSettings) xkbLayouts() string {
+	var out []string
+	for _, l := range d.Layouts {
+		layout, _ := splitLayout(l)
+		out = append(out, layout)
+	}
+	return strings.Join(out, ",")
+}
+
+func (d deskSettings) xkbVariants() string {
+	var out []string
+	has := false
+	for _, l := range d.Layouts {
+		_, v := splitLayout(l)
+		has = has || v != ""
+		out = append(out, v)
+	}
+	if !has {
+		return ""
+	}
+	return strings.Join(out, ",")
+}
 
 func (d deskSettings) xkbOptions() string {
 	if len(d.Layouts) < 2 {
@@ -171,11 +229,12 @@ func deskGet() reply {
 	_, orca := exec.LookPath("orca")
 	return reply{"ok": true, "desk": d,
 		"screenOffChoices": screenOffChoices, "sleepChoices": sleepChoices,
-		"layoutChoices": layoutChoices, "switchChoices": []string{"alt_shift", "win_space", "ctrl_shift", "caps"},
+		"layoutChoices": allLayouts(), "switchChoices": []string{"alt_shift", "win_space", "ctrl_shift", "caps"},
 		// The layouts labwc runs with now (oros-session's environment,
 		// passed on by Chromium); different from the saved ones until the
 		// session starts again.
 		"activeLayouts":   os.Getenv("XKB_DEFAULT_LAYOUT"),
+		"activeVariants":  os.Getenv("XKB_DEFAULT_VARIANT"),
 		"readerAvailable": orca == nil,
 		"readerRunning":   readerRunning(),
 		// Chromium gives the screen reader the page only when it started
@@ -244,7 +303,8 @@ func suspend() reply {
 // ---------- keyboard (oros-session) ----------
 
 // keyboardMain: "oros-system keyboard --layouts" prints "us,gr",
-// "--options" prints "grp:alt_shift_toggle" (or nothing).
+// "--variants" ",polytonic" (or nothing), "--options"
+// "grp:alt_shift_toggle" (or nothing).
 func keyboardMain(args []string) int {
 	home, _ := os.UserHomeDir()
 	d := readDesk(home)
@@ -252,11 +312,15 @@ func keyboardMain(args []string) int {
 		fmt.Println(d.xkbLayouts())
 		return 0
 	}
+	if len(args) == 1 && args[0] == "--variants" {
+		fmt.Println(d.xkbVariants())
+		return 0
+	}
 	if len(args) == 1 && args[0] == "--options" {
 		fmt.Println(d.xkbOptions())
 		return 0
 	}
-	fmt.Fprintln(os.Stderr, "usage: oros-system keyboard --layouts | --options")
+	fmt.Fprintln(os.Stderr, "usage: oros-system keyboard --layouts | --variants | --options")
 	return 2
 }
 
@@ -602,7 +666,7 @@ func selftestDeskMain() int {
 	time.Sleep(40 * time.Second) // let orOS paint first
 
 	d := readDesk(home)
-	if got := os.Getenv("XKB_DEFAULT_LAYOUT"); got != d.xkbLayouts() {
+	if got := os.Getenv("XKB_DEFAULT_LAYOUT"); got != d.xkbLayouts() || os.Getenv("XKB_DEFAULT_VARIANT") != d.xkbVariants() {
 		check("keyboard", fmt.Errorf("labwc runs with %q, saved %q", got, d.xkbLayouts()))
 	} else {
 		check("keyboard "+got+" "+os.Getenv("XKB_DEFAULT_OPTIONS"), nil)
