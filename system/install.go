@@ -349,6 +349,13 @@ func install(o installOpts, step func(string, int)) error {
 	// The browser is running while we copy: its lock files would make the
 	// installed system think the profile is open on another computer.
 	removeBrowserLocks(rw)
+	// orOS Drive on the installed disk is another device: its own name
+	// and a first sync that only adds (DEV-ID, drivename.go).
+	if o.home != "" {
+		if err := driveFreshCopy(filepath.Join(rw, filepath.Base(o.home)), installedDriveName(data)); err != nil {
+			return err
+		}
+	}
 
 	step("finish", 95)
 	_, _ = run("sync")

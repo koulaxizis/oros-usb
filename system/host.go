@@ -57,6 +57,8 @@ type request struct {
 	// Path is a file from Downloads that winplug.status offered
 	// (winplug.add; winplug.go).
 	Path string `json:"path,omitempty"`
+	// Profile is a power profile (power.profile; power.go).
+	Profile string `json:"profile,omitempty"`
 }
 
 type reply map[string]any
@@ -176,6 +178,8 @@ func handle(req request) reply {
 		return driveStatus()
 	case "drive.open":
 		return driveOpen()
+	case "drive.rename":
+		return driveRename()
 	case "reaper.status":
 		return reaperStatus()
 	case "reaper.install":
@@ -245,6 +249,12 @@ func handle(req request) reply {
 		return timeGet()
 	case "time.zone":
 		return timeZone(req.Zone)
+	case "power.profiles":
+		return powerProfiles()
+	case "power.profile":
+		return powerProfileSet(req.Profile)
+	case "power.saver":
+		return powerSaver(req.On)
 	case "brightness.set":
 		return setBrightness(req.Value)
 	case "night.set":
@@ -739,6 +749,12 @@ func webHome() string {
 // storage with the orOS window, as in any browser with orOS in a tab.
 var webBrowser = "/usr/bin/chromium"
 
+// browserFeatures are the Chromium features the orOS window starts with
+// (oros-session FEATURES): the screen through PipeWire, and video decoding
+// and encoding on the graphics card through VA-API (VAAPI-1). The Internet
+// window shares the orOS window's browser, so both lists must match.
+const browserFeatures = "WebRTCPipeWireCapturer,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoEncoder,VaapiVideoDecodeLinuxGL,VaapiVideoEncoder"
+
 // webExtensions are the extensions the orOS window starts with
 // (oros-session ARGS): the System extension, the orOS add-on with its
 // address preset to this stick (scripts/addon.sh) and uBlock Origin Lite
@@ -762,6 +778,7 @@ func webArgs(home, url string) []string {
 		"--ozone-platform=wayland",
 		"--user-data-dir=" + webProfile(home),
 		"--no-first-run",
+		"--enable-features=" + browserFeatures,
 		"--disable-features=Translate",
 		"--enable-logging=stderr",
 		"--new-window",

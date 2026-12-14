@@ -20,6 +20,16 @@ procps
 libgl1-mesa-dri
 libegl1
 mesa-vulkan-drivers
+# Video decoding and encoding on the graphics card (VA-API, VAAPI-1):
+# Intel Broadwell and newer (iHD, non-free for the encoders), older Intel
+# (i965), AMD and nouveau (Mesa); vainfo lists what the card offers.
+intel-media-va-driver-non-free
+i965-va-driver
+mesa-va-drivers
+vainfo
+# Power profiles (power saver, balanced, performance) for the System
+# panel and orOS's Energy saver (system/power.go, POWER-1)
+power-profiles-daemon
 fonts-noto-core
 fonts-noto-color-emoji
 
