@@ -237,6 +237,10 @@ func handle(req request) reply {
 		return startRoot("update", "--yes")
 	case "update.status":
 		return readProgress(updateProgressFile)
+	case "update.auto.get":
+		return sysUpdateGet()
+	case "update.auto.set":
+		return sysUpdateSet(req.On)
 	case "time.get":
 		return timeGet()
 	case "time.zone":
@@ -491,6 +495,11 @@ func status() reply {
 	// Another user than the owner is signed in: the extension hides the
 	// system update and the install (and handle refuses them).
 	res["notOwner"] = !ownerOnly()
+	// A system update waiting for the next start (also one the automatic
+	// update downloaded, updateauto.go): the extension offers a restart.
+	if v := updateReady(updateProgressFile); v != "" {
+		res["updateReady"] = v
+	}
 	// orOS's Storage card (orOS STORE-1): free and total bytes of the
 	// disk that holds the home folder (where orOS keeps its data).
 	if home, err := os.UserHomeDir(); err == nil {

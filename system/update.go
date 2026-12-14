@@ -236,8 +236,12 @@ func updateMain(args []string) int {
 	fl.StringVar(&o.progress, "progress", updateProgressFile, "progress file (JSON)")
 	fl.StringVar(&o.cmdline, "cmdline", "", "kernel options to start the new system with (default: the running ones)")
 	fl.BoolVar(&yes, "yes", false, "update without asking")
+	auto := fl.Bool("auto", false, "the automatic update (oros-update-auto.timer): only when the owner left it on, the network is not metered and a newer release is out; updateauto.go")
 	if err := fl.Parse(args); err != nil {
 		return 2
+	}
+	if *auto {
+		return autoUpdateMain()
 	}
 	// Through sudo (the System button) only the official release, the
 	// running system's partition and the fixed progress file are used.
@@ -249,12 +253,19 @@ func updateMain(args []string) int {
 		return 2
 	}
 	report := progressWriter(o.progress)
-	if err := update(o, func(step string, pct int) { report(progress{Step: step, Percent: pct}) }); err != nil {
+	v, err := updateVersion(o, func(step string, pct int) { report(progress{Step: step, Percent: pct}) })
+	if errors.Is(err, errUpdateBusy) {
+		// The other run reports its own progress; this one leaves it alone.
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	if err != nil {
 		report(progress{Step: "error", Done: true, Error: err.Error()})
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	report(progress{Step: "done", Percent: 100, Done: true})
+	report(progress{Step: "done", Percent: 100, Done: true, Version: v})
+	markStaged(v)
 	return 0
 }
 
@@ -275,6 +286,31 @@ func progressWriter(file string) func(progress) {
 }
 
 func update(o updateOpts, step func(string, int)) error {
+	_, err := updateVersion(o, step)
+	return err
+}
+
+// updateLockFile keeps the System button's update and the automatic one
+// (updateauto.go) from running at the same time.
+var updateLockFile = "/run/oros-update.lock"
+
+// errUpdateBusy: another update is downloading right now.
+var errUpdateBusy = errors.New("another system update is running")
+
+// updateVersion is update, and says which version it put in place.
+func updateVersion(o updateOpts, step func(string, int)) (string, error) {
+	if lf, err := os.OpenFile(updateLockFile, os.O_CREATE|os.O_RDWR, 0o600); err == nil {
+		defer lf.Close()
+		if err := syscall.Flock(int(lf.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+			return "", errUpdateBusy
+		}
+	}
+	var version string
+	err := doUpdate(o, step, &version)
+	return version, err
+}
+
+func doUpdate(o updateOpts, step func(string, int), version *string) error {
 	if o.target == "" {
 		o.target = persistenceTarget()
 	}
@@ -380,6 +416,7 @@ func update(o updateOpts, step func(string, int)) error {
 		return err
 	}
 	syscall.Sync()
+	*version = m.Version
 	return nil
 }
 
