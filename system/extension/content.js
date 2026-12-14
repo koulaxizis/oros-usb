@@ -113,6 +113,7 @@
       printHint: "Print from any app with Ctrl+P.",
       qsReboot: "Restart the computer", qsMore: "Printers, disks, update…", volume: "Volume",
       bridgeCode: "orOS Bridge pairing code: type it in orOS Studio",
+      gt: "Game tools", gtHint: "MangoHud shows frames per second, temperatures and load over a game; gamescope runs a game at a lower resolution scaled up, with a frame limit (in Steam: Properties › Launch options \u201cgamescope -f -- %command%\u201d).", gtInstall: "Install MangoHud and gamescope", gtRunning: "Installing game tools\u2026 {p}%", gtReady: "MangoHud and gamescope are installed.", gtOverlay: "Overlay in every game",
       gamesLib: "Game library on another disk", gamesLibHint: "Games take a lot of space. Choose a disk formatted for Linux (ext4, btrfs or xfs), 16 GB or more: orOS opens it at every start.",
       gamesLibOn: "Games go to {d}, folder {p}. In Steam add it once under Settings › Storage › Add drive; in Heroic or Lutris choose it as the install folder.",
       gamesLibAway: "The game disk {d} is not plugged in.", gamesLibUse: "Use for games", gamesLibOff: "Stop using it for games",
@@ -171,7 +172,7 @@
       nvMokCode: "Code: {c}", nvRestartNow: "Restart now",
       nvNotLoaded: "NVIDIA's driver is installed but the open driver is in use: {w}",
       nvHung: "A start with NVIDIA's driver stopped while the driver was loading, so orOS removed it and uses the computer without it. You can install it again to try once more.",
-      nvOld: "This NVIDIA card needs an older driver that Debian 13 no longer offers. It runs with the open nouveau driver.",
+      nvOld: "This NVIDIA card (Kepler: GeForce 600 and 700) needs NVIDIA's 470 driver, which cannot draw orOS's desktop (it lacks GBM, which Wayland needs; NVIDIA added it in 495). It runs with the open nouveau driver: fine for the desktop, video and older games.",
       nvRemove: "Remove NVIDIA's driver", nvRemoveAsk: "Remove NVIDIA's driver? The open driver is used from the next start.",
       nvNoPersist: "NVIDIA's driver needs a stick with a persistence partition (or orOS installed on the computer).",
       nvUpdate: "This system's NVIDIA driver comes with the next System update, or install it again here.",
@@ -270,6 +271,7 @@
       printRemove: "Αφαίρεση", printRemoveAsk: "Να αφαιρεθεί ο εκτυπωτής {p};",
       printHint: "Εκτύπωση από κάθε εφαρμογή με Ctrl+P.",
       qsReboot: "Επανεκκίνηση του υπολογιστή", qsMore: "Εκτυπωτές, δίσκοι, ενημέρωση…", volume: "Ένταση",
+      gt: "Εργαλεία παιχνιδιών", gtHint: "Το MangoHud δείχνει καρέ ανά δευτερόλεπτο, θερμοκρασίες και φόρτο πάνω από ένα παιχνίδι· το gamescope τρέχει ένα παιχνίδι σε μικρότερη ανάλυση μεγεθυσμένο, με όριο καρέ (στο Steam: Ιδιότητες › Επιλογές εκκίνησης «gamescope -f -- %command%»).", gtInstall: "Εγκατάσταση MangoHud και gamescope", gtRunning: "Εγκατάσταση εργαλείων παιχνιδιών… {p}%", gtReady: "Το MangoHud και το gamescope είναι εγκατεστημένα.", gtOverlay: "Ένδειξη σε κάθε παιχνίδι",
       gamesLib: "Βιβλιοθήκη παιχνιδιών σε άλλο δίσκο", gamesLibHint: "Τα παιχνίδια πιάνουν πολύ χώρο. Διάλεξε δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω: το orOS τον ανοίγει σε κάθε εκκίνηση.",
       gamesLibOn: "Τα παιχνίδια πάνε στον δίσκο {d}, φάκελος {p}. Στο Steam πρόσθεσέ τον μία φορά από Settings › Storage › Add drive· στο Heroic ή στο Lutris διάλεξέ τον ως φάκελο εγκατάστασης.",
       gamesLibAway: "Ο δίσκος παιχνιδιών {d} δεν είναι συνδεδεμένος.", gamesLibUse: "Χρήση για παιχνίδια", gamesLibOff: "Να μη χρησιμοποιείται για παιχνίδια",
@@ -328,7 +330,7 @@
       nvMokCode: "Κωδικός: {c}", nvRestartNow: "Επανεκκίνηση τώρα",
       nvNotLoaded: "Ο οδηγός NVIDIA είναι εγκατεστημένος, αλλά χρησιμοποιείται ο ανοιχτός οδηγός: {w}",
       nvHung: "Μια εκκίνηση με τον οδηγό NVIDIA σταμάτησε όσο φόρτωνε ο οδηγός, γι' αυτό το orOS τον αφαίρεσε και ο υπολογιστής δουλεύει χωρίς αυτόν. Μπορείς να τον εγκαταστήσεις ξανά για να δοκιμάσεις άλλη μία φορά.",
-      nvOld: "Αυτή η κάρτα NVIDIA χρειάζεται παλαιότερο οδηγό που το Debian 13 δεν προσφέρει πια. Δουλεύει με τον ανοιχτό οδηγό nouveau.",
+      nvOld: "Αυτή η κάρτα NVIDIA (Kepler: GeForce 600 και 700) χρειάζεται τον οδηγό 470 της NVIDIA, που δεν μπορεί να σχεδιάσει την επιφάνεια του orOS (του λείπει το GBM που χρειάζεται το Wayland· η NVIDIA το πρόσθεσε στον 495). Δουλεύει με τον ανοιχτό οδηγό nouveau: καλός για την επιφάνεια, τα βίντεο και παλαιότερα παιχνίδια.",
       nvRemove: "Αφαίρεση του οδηγού NVIDIA", nvRemoveAsk: "Να αφαιρεθεί ο οδηγός NVIDIA; Από την επόμενη εκκίνηση χρησιμοποιείται ο ανοιχτός οδηγός.",
       nvNoPersist: "Ο οδηγός NVIDIA χρειάζεται stick με persistence (ή orOS εγκατεστημένο στον υπολογιστή).",
       nvUpdate: "Ο οδηγός NVIDIA αυτού του συστήματος έρχεται με την επόμενη Ενημέρωση συστήματος, ή εγκατάστησέ τον ξανά εδώ.",
@@ -1326,6 +1328,11 @@
       parts.push(pr);
       showProton(pr, owner, st, fail, again);
     }
+    if (apps.some((i) => i.section === "games" && i.installed)) {
+      const gt = el("div", {});
+      parts.push(gt);
+      showGameTools(gt, owner, fail);
+    }
     if (apps.some((i) => i.section === "games") && st.persistent) {
       const lib = el("div", {});
       parts.push(lib);
@@ -1455,6 +1462,43 @@
       if (!r.ok) { boot.checked = !boot.checked; fail(r); }
     } });
     parts.push(el("label", { class: "row", style: "margin-top:6px" }, boot, el("div", { class: "grow" }, t("consoleBoot"))));
+    box.replaceChildren(...parts);
+  }
+
+  // MangoHud and gamescope for the Flatpak games (oros-system gametools.go).
+  async function showGameTools(box, owner, fail) {
+    const g = await call({ cmd: "games.tools" });
+    if (!g.ok || !box.isConnected || !g.apps) return;
+    const parts = [el("div", { style: "margin-top:12px;font-weight:600" }, t("gt")),
+      el("div", { class: "muted", style: "font-size:12px" }, t("gtHint"))];
+    if (g.running) {
+      parts.push(el("div", { class: "msg" }, t("gtRunning", { p: (g.progress || {}).percent || 0 })));
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "games.tools" });
+        if (r.ok && r.running) return;
+        clearInterval(timer);
+        showGameTools(box, owner, fail);
+      }, 2000);
+    } else if (!g.installed) {
+      if (g.last && g.last.error) parts.push(el("div", { class: "msg err" }, t("error", { e: g.last.error })));
+      const go = el("button", { disabled: !owner, onclick: async () => {
+        go.disabled = true;
+        const r = await call({ cmd: "games.toolsInstall" });
+        if (!r.ok) { go.disabled = false; fail(r); return; }
+        showGameTools(box, owner, fail);
+      } }, t("gtInstall"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, go));
+    } else {
+      parts.push(el("div", { class: "muted" }, t("gtReady")));
+      const ov = el("input", { type: "checkbox", checked: !!g.overlay, onchange: async () => {
+        ov.disabled = true;
+        const r = await call({ cmd: "games.overlay", on: ov.checked });
+        ov.disabled = false;
+        if (!r.ok) { ov.checked = !ov.checked; fail(r); }
+      } });
+      parts.push(el("label", { class: "row", style: "margin-top:6px" }, ov, el("div", { class: "grow" }, t("gtOverlay"))));
+    }
     box.replaceChildren(...parts);
   }
 

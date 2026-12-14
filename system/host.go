@@ -435,6 +435,15 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return startInstall(req)
+	case "games.tools":
+		return gameToolsStatus()
+	case "games.toolsInstall":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return gameToolsStart()
+	case "games.overlay":
+		return gameOverlay(req.On)
 	case "dev.status":
 		return devStatus()
 	case "dev.set":
