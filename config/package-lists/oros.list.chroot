@@ -124,6 +124,21 @@ libnss-mdns
 libsane1
 sane-airscan
 
+# Smart cards and signature tokens in Chromium (K4, system/smartcard.go):
+# pcscd and CCID readers, OpenSC's cards, p11-kit's proxy registered in
+# the user's NSS database (certutil, modutil)
+pcscd
+libccid
+opensc
+opensc-pkcs11
+p11-kit
+p11-kit-modules
+libnss3-tools
+# Firmware updates from the LVFS (K4, system/firmware.go)
+fwupd
+# Android phones and tablets in Disks and Files (K4, system/phones.go)
+jmtpfs
+
 # Bluetooth: headphones and speakers (PipeWire), mice and keyboards
 bluez
 libspa-0.2-bluetooth

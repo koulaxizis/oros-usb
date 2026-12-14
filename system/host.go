@@ -288,6 +288,17 @@ func handle(req request) reply {
 		return printersAdd(req.URI, req.Driver, req.Info, req.Address)
 	case "printers.remove":
 		return printersRemove(req.Printer)
+	case "smartcard.list":
+		return smartcardList()
+	case "firmware.status":
+		return firmwareStatus()
+	case "firmware.check":
+		return firmwareCheck()
+	case "firmware.update":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return firmwareUpdate(req.ID)
 	case "web.open":
 		return openWeb(webHome())
 	case "tor.open":

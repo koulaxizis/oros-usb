@@ -33,6 +33,9 @@ fi
 # Studio's Low latency switch (oros-system audio.go): PipeWire's small
 # buffer and the processor at full speed while it is on.
 /opt/oros/oros-system audio --session < /dev/null > /dev/null 2>&1 &
+# Smart cards (smartcard.go): p11-kit's proxy in Chromium's certificate
+# database, before Chromium starts.
+/opt/oros/oros-system smartcard --session < /dev/null >> "$HOME/oros/data/smartcard.log" 2>&1
 # Printers added in the System panel (printers.go): the system forgot
 # them at the restart, so their queues are made again.
 /opt/oros/oros-system printers --restore < /dev/null >> "$HOME/oros/data/printers.log" 2>&1 &

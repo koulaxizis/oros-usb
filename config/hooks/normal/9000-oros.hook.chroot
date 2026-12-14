@@ -26,6 +26,15 @@ locale-gen
 chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/sbin/oros-nouveau
 chmod 0440 /etc/sudoers.d/oros-install
 systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-update-auto.timer
+# Firmware updates (oros-system firmware.go): fwupd never uploads a report
+# about this computer, whatever a prompt is answered (the LVFS remote has
+# no report address).
+for f in /etc/fwupd/remotes.d/lvfs.conf /etc/fwupd/remotes.d/lvfs-testing.conf; do
+	if [ -f "$f" ]; then
+		sed -i -e 's/^ReportURI=.*/ReportURI=/' -e 's/^AutomaticReports=.*/AutomaticReports=false/' -e 's/^AutomaticSecurityReports=.*/AutomaticSecurityReports=false/' "$f"
+	fi
+done
+test -x /usr/bin/fwupdmgr && test -x /usr/bin/jmtpfs && test -x /usr/bin/modutil
 # JACK programs use PipeWire's libjack (/etc/ld.so.conf.d, oros-system
 # audio.go); a build where that path moved must fail here, not in Studio.
 ldconfig
