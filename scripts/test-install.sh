@@ -43,9 +43,13 @@ TABLE
 	START3="$(sfdisk -J "$OUT/disk.img" | jq -r '.partitiontable.partitions[2].start')"
 	dd if=/dev/urandom of="$OUT/disk.img" bs=1M count=64 seek=$((START3*512/1048576)) conv=notrunc status=none
 	before_table="$(sfdisk -J "$OUT/disk.img" | jq -c '.partitiontable.partitions')"
-	before_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
+	# Windows' partitions themselves: from 1 MiB (the GPT entries before
+	# it gain orOS's two partitions) to the end of the Windows partition,
+	# and the recovery partition at 38 GiB.
+	win_hash() { { dd if="$OUT/disk.img" bs=1M skip=1 count=8308 status=none; dd if="$OUT/disk.img" bs=1M skip=38912 count=1024 status=none; } | sha256sum; }
+	before_win="$(win_hash)"
 	"$BIN" install --beside --disk "$OUT/disk.img" --medium "$MNT" --home "$HOMES/oros" --progress "$OUT/install.json" --yes
-	after_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
+	after_win="$(win_hash)"
 	[ "$before_win" = "$after_win" ] || { echo "the Windows partitions changed" >&2; exit 1; }
 	# Every partition that was there is exactly the same (by UUID), none
 	# is gone, and two are new.
