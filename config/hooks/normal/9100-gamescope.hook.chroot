@@ -1,0 +1,22 @@
+#!/bin/sh
+# gamescope for console mode (oros-system console.go, K10): Debian 13 has
+# it only in trixie-backports (contrib). The backports source is added for
+# this one package and taken away again, so nothing else in the image
+# comes from backports. Without it console mode runs Steam in labwc, so a
+# backport that cannot install today does not stop the build; the boot
+# self-test says which one the image has.
+set -e
+SRC=/etc/apt/sources.list.d/oros-backports.sources
+cat > "$SRC" <<'SRC'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie-backports
+Components: main contrib
+SRC
+if apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends -t trixie-backports gamescope; then
+	echo "gamescope $(dpkg-query -W -f '${Version}' gamescope) from trixie-backports"
+else
+	echo "W: gamescope from trixie-backports did not install; console mode uses labwc" >&2
+fi
+rm -f "$SRC"
+apt-get update -q || true

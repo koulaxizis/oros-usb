@@ -154,3 +154,22 @@ func TestAwakeHold(t *testing.T) {
 		t.Fatal("a ping without awake ends the hold")
 	}
 }
+
+// K5: a variant ("gr:polytonic") goes to labwc as its layout plus
+// XKB_DEFAULT_VARIANT; an unknown variant is dropped.
+func TestDeskKeyboardVariants(t *testing.T) {
+	d := deskSettings{Layouts: []string{"us", "gr:polytonic", "gr", "gr:bogus", "de:neo"}, Switch: "alt_shift"}.sanitize()
+	if want := []string{"us", "gr:polytonic", "gr", "de:neo"}; strings.Join(d.Layouts, " ") != strings.Join(want, " ") {
+		t.Fatal(d.Layouts)
+	}
+	if d.xkbLayouts() != "us,gr,gr,de" || d.xkbVariants() != ",polytonic,,neo" {
+		t.Fatal(d.xkbLayouts(), d.xkbVariants())
+	}
+	if (deskSettings{Layouts: []string{"us", "gr"}}).xkbVariants() != "" {
+		t.Fatal("variants without any")
+	}
+	all := allLayouts()
+	if !strIn("gr:polytonic", all) || all[0] != "us" || all[1] != "us:intl" {
+		t.Fatal(all[:3])
+	}
+}

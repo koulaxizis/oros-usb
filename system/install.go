@@ -39,6 +39,9 @@ type installOpts struct {
 	disk, medium, home, progress string
 	// passphrase, when set, keeps the data partition encrypted (crypt.go).
 	passphrase string
+	// beside puts orOS into the disk's free space next to what is there
+	// (Windows), erasing nothing (beside.go).
+	beside bool
 }
 
 // installMain puts orOS on an internal disk the way it runs from the stick:
@@ -56,6 +59,7 @@ func installMain(args []string) int {
 	fl.StringVar(&o.home, "home", "", "home folder to copy onto the disk (optional)")
 	fl.StringVar(&o.progress, "progress", progressFile, "progress file (JSON)")
 	fl.BoolVar(&yes, "yes", false, "erase the disk without asking")
+	fl.BoolVar(&o.beside, "beside", false, "install into the disk's largest free space next to the partitions there (Windows); nothing is erased")
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
@@ -150,6 +154,10 @@ type disk struct {
 	Size  int64  `json:"size"`
 	Model string `json:"model"`
 	Tran  string `json:"tran"`
+	// Beside is the largest free area (bytes) orOS could use next to
+	// what is on a GPT disk; Windows says Windows is there (beside.go).
+	Beside  int64 `json:"beside,omitempty"`
+	Windows bool  `json:"windows,omitempty"`
 }
 
 func installTargets() ([]disk, error) {
@@ -157,7 +165,11 @@ func installTargets() ([]disk, error) {
 	if err != nil {
 		return nil, errors.New(strings.TrimSpace(out))
 	}
-	return pickTargets(out, bootDisk())
+	disks, err := pickTargets(out, bootDisk())
+	if err == nil {
+		addBeside(disks)
+	}
+	return disks, err
 }
 
 func pickTargets(lsblkJSON, boot string) ([]disk, error) {
@@ -221,6 +233,12 @@ func install(o installOpts, step func(string, int)) error {
 		}
 	}
 
+	if o.beside && isDev {
+		if _, err := os.Stat("/sys/firmware/efi"); err != nil {
+			return errors.New("this computer did not start in UEFI mode: orOS cannot add itself to its boot menu")
+		}
+	}
+
 	if o.passphrase != "" {
 		size := st.Size()
 		if isDev {
@@ -244,25 +262,33 @@ func install(o installOpts, step func(string, int)) error {
 	if need := total/(1<<20) + 1024; need > espMiB {
 		espMiB = need
 	}
-	if out, err := run("wipefs", "-a", o.disk); err != nil {
-		return cmdErr("wipefs", out, err)
-	}
-	table, nparts := fmt.Sprintf("label: gpt\nsize=%dMiB, type=U, name=orOS\ntype=L, name=orOS-data\n", espMiB), 2
-	if o.passphrase != "" {
-		table = fmt.Sprintf("label: gpt\nsize=%dMiB, type=U, name=orOS\nsize=%dMiB, type=L, name=orOS-system\ntype=L, name=orOS-data\n", espMiB, sysMiB)
-		nparts = 3
-	}
-	cmd := exec.Command("sfdisk", "--wipe", "always", "--wipe-partitions", "always", o.disk)
-	cmd.Stdin = strings.NewReader(table)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return cmdErr("sfdisk", string(out), err)
-	}
-	parts, err := partitions(o.disk)
-	if err != nil {
-		return err
-	}
-	if len(parts) != nparts {
-		return fmt.Errorf("expected %d partitions, found %d", nparts, len(parts))
+	var parts [][2]int64
+	espNum := 0
+	if o.beside {
+		// Next to Windows: only the free space is used (beside.go).
+		if parts, espNum, err = besidePartitions(o.disk, espMiB, o.passphrase != ""); err != nil {
+			return err
+		}
+	} else {
+		if out, err := run("wipefs", "-a", o.disk); err != nil {
+			return cmdErr("wipefs", out, err)
+		}
+		table, nparts := fmt.Sprintf("label: gpt\nsize=%dMiB, type=U, name=orOS\ntype=L, name=orOS-data\n", espMiB), 2
+		if o.passphrase != "" {
+			table = fmt.Sprintf("label: gpt\nsize=%dMiB, type=U, name=orOS\nsize=%dMiB, type=L, name=orOS-system\ntype=L, name=orOS-data\n", espMiB, sysMiB)
+			nparts = 3
+		}
+		cmd := exec.Command("sfdisk", "--wipe", "always", "--wipe-partitions", "always", o.disk)
+		cmd.Stdin = strings.NewReader(table)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return cmdErr("sfdisk", string(out), err)
+		}
+		if parts, err = partitions(o.disk); err != nil {
+			return err
+		}
+		if len(parts) != nparts {
+			return fmt.Errorf("expected %d partitions, found %d", nparts, len(parts))
+		}
 	}
 	// Loop devices over each partition work the same on a disk and on an
 	// image file, with or without udev.
@@ -319,6 +345,11 @@ func install(o installOpts, step func(string, int)) error {
 	if err := patchBootConfigs(esp); err != nil {
 		return err
 	}
+	if o.beside {
+		if err := addWindowsMenu(esp); err != nil {
+			return err
+		}
+	}
 
 	step("data", 86)
 	data, err := mountTmp(dataDev)
@@ -364,7 +395,17 @@ func install(o installOpts, step func(string, int)) error {
 	if isDev {
 		if _, err := os.Stat("/sys/firmware/efi"); err == nil {
 			rel := strings.TrimPrefix(efi, o.medium)
-			_, _ = run("efibootmgr", "-c", "-d", o.disk, "-p", "1", "-L", "orOS", "-l", strings.ReplaceAll(rel, "/", "\\"))
+			part := "1"
+			if o.beside {
+				part = strconv.Itoa(espNum)
+			}
+			out, err := run("efibootmgr", "-c", "-d", o.disk, "-p", part, "-L", "orOS", "-l", strings.ReplaceAll(rel, "/", "\\"))
+			if err != nil && o.beside {
+				// Next to Windows the computer would only find Windows.
+				return cmdErr("efibootmgr", out, err)
+			}
+		} else if o.beside {
+			return errors.New("this computer did not start in UEFI mode: orOS cannot add itself to its boot menu")
 		}
 	}
 	return nil

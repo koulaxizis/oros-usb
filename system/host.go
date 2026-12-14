@@ -25,7 +25,11 @@ type request struct {
 	On       bool   `json:"on,omitempty"`
 	Value    int    `json:"value,omitempty"`
 	Disk     string `json:"disk,omitempty"`
+	// Dir is a disk to back up to, or a backup to put back (backup.go).
+	Dir      string `json:"dir,omitempty"`
 	KeepData bool   `json:"keepData,omitempty"`
+	// Beside installs into the free space next to Windows (beside.go).
+	Beside bool `json:"beside,omitempty"`
 	// Passphrase encrypts the installed disk's data (install.start).
 	Passphrase string `json:"passphrase,omitempty"`
 	Zone       string `json:"zone,omitempty"`
@@ -66,6 +70,10 @@ type request struct {
 	Path string `json:"path,omitempty"`
 	// Profile is a power profile (power.profile; power.go).
 	Profile string `json:"profile,omitempty"`
+	// Box and Kind name a developer mode Linux box and what it is
+	// (dev.*; dev.go).
+	Box  string `json:"box,omitempty"`
+	Kind string `json:"kind,omitempty"`
 }
 
 type reply map[string]any
@@ -427,6 +435,37 @@ func handle(req request) reply {
 			return reply{"ok": false, "error": "owner only"}
 		}
 		return startInstall(req)
+	case "games.tools":
+		return gameToolsStatus()
+	case "games.toolsInstall":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return gameToolsStart()
+	case "games.overlay":
+		return gameOverlay(req.On)
+	case "dev.status":
+		return devStatus()
+	case "dev.set":
+		return devSet(req.On)
+	case "dev.terminal":
+		return devTerminal(req.Box)
+	case "dev.create":
+		return devCreate(req.Box, req.Kind)
+	case "dev.remove":
+		return devRemoveBox(req.Box)
+	case "backup.list":
+		return backupList()
+	case "backup.start", "backup.restore":
+		return backupStart(req.Cmd == "backup.restore", req.Dir)
+	case "winmove.start":
+		return winMoveStart(req.Dir)
+	case "winmove.status":
+		home, _ := os.UserHomeDir()
+		return readProgress(winMoveProgressFile(home))
+	case "backup.status":
+		home, _ := os.UserHomeDir()
+		return readProgress(backupProgressFile(home))
 	case "install.status":
 		return readProgress(progressFile)
 	}
@@ -639,6 +678,9 @@ func startInstall(req request) reply {
 		return reply{"ok": false, "error": "no disk"}
 	}
 	args := []string{"-n", "/opt/oros/oros-system", "install", "--disk", "/dev/" + req.Disk, "--yes"}
+	if req.Beside {
+		args = append(args, "--beside")
+	}
 	if req.KeepData {
 		home, _ := os.UserHomeDir()
 		args = append(args, "--home", home)

@@ -50,6 +50,7 @@
   <windowRules>
     <windowRule identifier="*" serverDecoration="no"/>
     <windowRule identifier="claude*" serverDecoration="yes"/>
+    <windowRule identifier="oros-terminal" serverDecoration="yes"/>
     <windowRule identifier="chromium" serverDecoration="yes"/>
     <windowRule identifier="chromium-browser" serverDecoration="yes"/>
     <!-- orOS's own window (Chromium's app id for an app window on

@@ -46,6 +46,8 @@
       installText: "orOS will start from this disk without the USB stick. Everything on the disk you choose is erased: other systems, files and settings.",
       noDisks: "No internal disk of 8 GB or more was found.",
       keepData: "Copy my orOS data from this stick", understand: "I understand that everything on this disk will be erased",
+      beside: "Next to Windows on {d} · {g} GB free", besideUnderstand: "I understand that orOS goes into the free space and the computer starts orOS first, with Windows in its menu. If Windows uses BitLocker, I have the recovery key at hand.",
+      besideRoom: "To keep Windows on {d}, make at least 24 GB free in Windows first (Disk Management › Shrink volume), then come back.",
       installNow: "Erase and install", back: "Back", installing: "Installing… do not turn off the computer.",
       installed: "orOS is installed. Shut down, remove the USB stick, then turn the computer on.",
       encrypt: "Encrypt my data with a passphrase",
@@ -93,6 +95,14 @@
       fwUpdate: "Update", fwAsk: "Update {d} to {v}? It can take a few minutes. Keep the computer plugged in and do not unplug the device.",
       fwYes: "Yes, update", fwNo: "Not now", fwBusy: "Updating {d}…", fwDone: "Updated.", fwDoneReboot: "Updated. It takes effect when the computer starts again.",
       fwWait: "Install orOS on the computer first: the stick cannot update this firmware.", fwReboot: "at the next start", fwHint: "Firmware comes signed by the device makers through the LVFS (fwupd.org).",
+      dev: "Developer mode", devHint: "A terminal and Linux boxes for writing code. The system itself stays as it is: programs go into a box (Debian, Ubuntu, Fedora or Arch), where you are the administrator and install with apt, dnf or pacman. Boxes share your home folder and stay with your files.", devTerm: "Terminal", devBoxes: "Linux boxes", devNoBoxes: "No box yet.", devNew: "New box", devName: "Name", devMake: "Make", devOpen: "Open", devRemove: "Remove", devRemoveAsk: "Remove the box \u201c{n}\u201d and everything installed in it? Your home folder stays.", devMaking: "Making \u201c{n}\u201d: the first time it downloads the system, which can take a few minutes\u2026", devMade: "\u201c{n}\u201d is ready. Open starts it (the first start sets it up).", devBadName: "Use small Latin letters, digits and -, starting with a letter.", devExists: "A box with this name exists.", devMissing: "This system has no terminal or boxes yet; a System update brings them.", devOffKeeps: "Turning it off keeps your boxes.",
+      bk: "Backup", bkHint: "Copies your home folder (orOS's data, the apps' settings, your folders) onto a disk you plug in. Caches, Steam games and apps from the catalog are left out: they come back by themselves. To make a new stick with everything, use Install with the new stick as the disk and tick \u201cCopy my orOS data from this stick\u201d.",
+      bkNoDisk: "Plug in a disk or stick and open it in Files to back up here.", bkTo: "Back up to {d}", bkRunning: "Backing up… {p}%",
+      bkDone: "Backup made.", bkNoRoom: "Not enough free space on that disk.", bkRestore: "Put back", bkOld: "Backups found",
+      bkItem: "{d} · {u} · {s}", bkAsk: "Put back this backup? Its files replace the ones of the same name in your home folder when orOS starts again; files it does not have stay. Continue?",
+      bkUnpack: "Preparing the backup… {p}%", bkReady: "Ready. orOS starts again to put the files in place.",
+      wm: "From Windows", wmHint: "Copies Documents, Pictures, Music, Videos, Downloads and Desktop from a Windows disk opened in Files into the same folders here. Nothing on Windows changes and nothing here is overwritten: a file with the same name comes beside it as \u201cname (Windows)\u201d.",
+      wmItem: "{u} on {d}", wmCopy: "Copy", wmRunning: "Copying from Windows… {p}%", wmDone: "Copied {c} files from Windows.", wmSkipped: "{s} could not be read (for example files kept only in OneDrive).",
       printNone: "No printers yet. Printers that support AirPrint or IPP Everywhere appear by themselves when they are on the same network or plugged in by USB. For any other printer, use Find printers.",
       printFind: "Find printers", printFinding: "Looking for printers on USB and on the network…",
       printFoundNone: "No other printers found. Check that the printer is on and plugged in, or on this network, or add it by its address.",
@@ -103,6 +113,7 @@
       printHint: "Print from any app with Ctrl+P.",
       qsReboot: "Restart the computer", qsMore: "Printers, disks, update…", volume: "Volume",
       bridgeCode: "orOS Bridge pairing code: type it in orOS Studio",
+      gt: "Game tools", gtHint: "MangoHud shows frames per second, temperatures and load over a game; gamescope runs a game at a lower resolution scaled up, with a frame limit (in Steam: Properties › Launch options \u201cgamescope -f -- %command%\u201d).", gtInstall: "Install MangoHud and gamescope", gtRunning: "Installing game tools\u2026 {p}%", gtReady: "MangoHud and gamescope are installed.", gtOverlay: "Overlay in every game",
       gamesLib: "Game library on another disk", gamesLibHint: "Games take a lot of space. Choose a disk formatted for Linux (ext4, btrfs or xfs), 16 GB or more: orOS opens it at every start.",
       gamesLibOn: "Games go to {d}, folder {p}. In Steam add it once under Settings › Storage › Add drive; in Heroic or Lutris choose it as the install folder.",
       gamesLibAway: "The game disk {d} is not plugged in.", gamesLibUse: "Use for games", gamesLibOff: "Stop using it for games",
@@ -161,7 +172,7 @@
       nvMokCode: "Code: {c}", nvRestartNow: "Restart now",
       nvNotLoaded: "NVIDIA's driver is installed but the open driver is in use: {w}",
       nvHung: "A start with NVIDIA's driver stopped while the driver was loading, so orOS removed it and uses the computer without it. You can install it again to try once more.",
-      nvOld: "This NVIDIA card needs an older driver that Debian 13 no longer offers. It runs with the open nouveau driver.",
+      nvOld: "This NVIDIA card (Kepler: GeForce 600 and 700) needs NVIDIA's 470 driver, which cannot draw orOS's desktop (it lacks GBM, which Wayland needs; NVIDIA added it in 495). It runs with the open nouveau driver: fine for the desktop, video and older games.",
       nvRemove: "Remove NVIDIA's driver", nvRemoveAsk: "Remove NVIDIA's driver? The open driver is used from the next start.",
       nvNoPersist: "NVIDIA's driver needs a stick with a persistence partition (or orOS installed on the computer).",
       nvUpdate: "This system's NVIDIA driver comes with the next System update, or install it again here.",
@@ -194,6 +205,8 @@
       installText: "Το orOS θα ξεκινά από αυτόν τον δίσκο χωρίς το USB stick. Ό,τι υπάρχει στον δίσκο που θα διαλέξεις σβήνεται: άλλα συστήματα, αρχεία και ρυθμίσεις.",
       noDisks: "Δεν βρέθηκε εσωτερικός δίσκος 8 GB ή μεγαλύτερος.",
       keepData: "Αντιγραφή των δεδομένων μου του orOS από αυτό το stick", understand: "Καταλαβαίνω ότι θα σβηστούν όλα όσα υπάρχουν σε αυτόν τον δίσκο",
+      beside: "Δίπλα στα Windows στο {d} · {g} GB ελεύθερα", besideUnderstand: "Καταλαβαίνω ότι το orOS μπαίνει στον ελεύθερο χώρο και ο υπολογιστής ξεκινά πρώτα το orOS, με τα Windows στο μενού του. Αν τα Windows έχουν BitLocker, έχω πρόχειρο το κλειδί ανάκτησης.",
+      besideRoom: "Για να κρατήσεις τα Windows στο {d}, άδειασε πρώτα τουλάχιστον 24 GB στα Windows (Διαχείριση δίσκων › Συρρίκνωση τόμου) και έλα ξανά.",
       installNow: "Διαγραφή και εγκατάσταση", back: "Πίσω", installing: "Εγκατάσταση… μην κλείσεις τον υπολογιστή.",
       installed: "Το orOS εγκαταστάθηκε. Κλείσε τον υπολογιστή, βγάλε το USB stick και άνοιξέ τον ξανά.",
       encrypt: "Κρυπτογράφηση των δεδομένων μου με κωδικό",
@@ -241,6 +254,14 @@
       fwUpdate: "Ενημέρωση", fwAsk: "Ενημέρωση του {d} στην έκδοση {v}; Μπορεί να πάρει λίγα λεπτά. Κράτα τον υπολογιστή στην πρίζα και μην αποσυνδέσεις τη συσκευή.",
       fwYes: "Ναι, ενημέρωση", fwNo: "Όχι τώρα", fwBusy: "Ενημέρωση του {d}…", fwDone: "Ενημερώθηκε.", fwDoneReboot: "Ενημερώθηκε. Ισχύει από την επόμενη εκκίνηση του υπολογιστή.",
       fwWait: "Εγκατέστησε πρώτα το orOS στον υπολογιστή: από το stick αυτό το υλικολογισμικό δεν ενημερώνεται.", fwReboot: "στην επόμενη εκκίνηση", fwHint: "Το υλικολογισμικό έρχεται υπογεγραμμένο από τους κατασκευαστές μέσω του LVFS (fwupd.org).",
+      dev: "Λειτουργία προγραμματιστή", devHint: "Τερματικό και κουτιά Linux για να γράφεις κώδικα. Το ίδιο το σύστημα μένει ως έχει: τα προγράμματα μπαίνουν σε ένα κουτί (Debian, Ubuntu, Fedora ή Arch), όπου είσαι διαχειριστής και εγκαθιστάς με apt, dnf ή pacman. Τα κουτιά μοιράζονται τον προσωπικό σου φάκελο και μένουν μαζί με τα αρχεία σου.", devTerm: "Τερματικό", devBoxes: "Κουτιά Linux", devNoBoxes: "Κανένα κουτί ακόμα.", devNew: "Νέο κουτί", devName: "Όνομα", devMake: "Δημιουργία", devOpen: "Άνοιγμα", devRemove: "Αφαίρεση", devRemoveAsk: "Να αφαιρεθεί το κουτί «{n}» και ό,τι εγκαταστάθηκε μέσα του; Ο προσωπικός σου φάκελος μένει.", devMaking: "Δημιουργία του «{n}»: την πρώτη φορά κατεβαίνει το σύστημα, που μπορεί να πάρει λίγα λεπτά…", devMade: "Το «{n}» είναι έτοιμο. Το Άνοιγμα το ξεκινά (η πρώτη φορά το στήνει).", devBadName: "Μικρά λατινικά γράμματα, ψηφία και -, με γράμμα στην αρχή.", devExists: "Υπάρχει ήδη κουτί με αυτό το όνομα.", devMissing: "Αυτό το σύστημα δεν έχει ακόμα τερματικό και κουτιά· τα φέρνει μια Ενημέρωση συστήματος.", devOffKeeps: "Όταν το κλείνεις, τα κουτιά σου μένουν.",
+      bk: "Αντίγραφο ασφαλείας", bkHint: "Αντιγράφει τον προσωπικό σου φάκελο (τα δεδομένα του orOS, τις ρυθμίσεις των εφαρμογών, τους φακέλους σου) σε έναν δίσκο που συνδέεις. Οι προσωρινές μνήμες, τα παιχνίδια του Steam και οι εφαρμογές του καταλόγου δεν αντιγράφονται: επιστρέφουν μόνα τους. Για νέο stick με όλα, κάνε Εγκατάσταση με δίσκο το νέο stick και τσέκαρε «Αντιγραφή των δεδομένων μου του orOS από αυτό το stick».",
+      bkNoDisk: "Σύνδεσε έναν δίσκο ή stick και άνοιξέ τον στα Αρχεία για να κρατήσεις αντίγραφο εκεί.", bkTo: "Αντίγραφο στο {d}", bkRunning: "Αντίγραφο ασφαλείας… {p}%",
+      bkDone: "Το αντίγραφο ασφαλείας έγινε.", bkNoRoom: "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτόν τον δίσκο.", bkRestore: "Επαναφορά", bkOld: "Αντίγραφα που βρέθηκαν",
+      bkItem: "{d} · {u} · {s}", bkAsk: "Να γίνει επαναφορά αυτού του αντιγράφου; Τα αρχεία του αντικαθιστούν όσα έχουν το ίδιο όνομα στον προσωπικό σου φάκελο όταν το orOS ξεκινήσει ξανά· όσα δεν έχει μένουν. Συνέχεια;",
+      bkUnpack: "Προετοιμασία του αντιγράφου… {p}%", bkReady: "Έτοιμο. Το orOS ξεκινά ξανά για να μπουν τα αρχεία στη θέση τους.",
+      wm: "Από τα Windows", wmHint: "Αντιγράφει τα Έγγραφα, τις Εικόνες, τη Μουσική, τα Βίντεο, τις Λήψεις και την Επιφάνεια εργασίας από έναν δίσκο Windows που άνοιξες στα Αρχεία στους ίδιους φακέλους εδώ. Στα Windows δεν αλλάζει τίποτα και εδώ δεν αντικαθίσταται τίποτα: ένα αρχείο με το ίδιο όνομα μπαίνει δίπλα ως «όνομα (Windows)».",
+      wmItem: "{u} στο {d}", wmCopy: "Αντιγραφή", wmRunning: "Αντιγραφή από τα Windows… {p}%", wmDone: "Αντιγράφηκαν {c} αρχεία από τα Windows.", wmSkipped: "{s} δεν διαβάστηκαν (για παράδειγμα αρχεία που υπάρχουν μόνο στο OneDrive).",
       printNone: "Δεν υπάρχουν ακόμη εκτυπωτές. Όσοι υποστηρίζουν AirPrint ή IPP Everywhere εμφανίζονται μόνοι τους όταν είναι στο ίδιο δίκτυο ή συνδεθούν με USB. Για κάθε άλλον εκτυπωτή, πάτησε Εύρεση εκτυπωτών.",
       printFind: "Εύρεση εκτυπωτών", printFinding: "Αναζήτηση εκτυπωτών σε USB και στο δίκτυο…",
       printFoundNone: "Δεν βρέθηκαν άλλοι εκτυπωτές. Έλεγξε ότι ο εκτυπωτής είναι αναμμένος και συνδεδεμένος ή στο ίδιο δίκτυο, ή πρόσθεσέ τον με τη διεύθυνσή του.",
@@ -250,6 +271,7 @@
       printRemove: "Αφαίρεση", printRemoveAsk: "Να αφαιρεθεί ο εκτυπωτής {p};",
       printHint: "Εκτύπωση από κάθε εφαρμογή με Ctrl+P.",
       qsReboot: "Επανεκκίνηση του υπολογιστή", qsMore: "Εκτυπωτές, δίσκοι, ενημέρωση…", volume: "Ένταση",
+      gt: "Εργαλεία παιχνιδιών", gtHint: "Το MangoHud δείχνει καρέ ανά δευτερόλεπτο, θερμοκρασίες και φόρτο πάνω από ένα παιχνίδι· το gamescope τρέχει ένα παιχνίδι σε μικρότερη ανάλυση μεγεθυσμένο, με όριο καρέ (στο Steam: Ιδιότητες › Επιλογές εκκίνησης «gamescope -f -- %command%»).", gtInstall: "Εγκατάσταση MangoHud και gamescope", gtRunning: "Εγκατάσταση εργαλείων παιχνιδιών… {p}%", gtReady: "Το MangoHud και το gamescope είναι εγκατεστημένα.", gtOverlay: "Ένδειξη σε κάθε παιχνίδι",
       gamesLib: "Βιβλιοθήκη παιχνιδιών σε άλλο δίσκο", gamesLibHint: "Τα παιχνίδια πιάνουν πολύ χώρο. Διάλεξε δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω: το orOS τον ανοίγει σε κάθε εκκίνηση.",
       gamesLibOn: "Τα παιχνίδια πάνε στον δίσκο {d}, φάκελος {p}. Στο Steam πρόσθεσέ τον μία φορά από Settings › Storage › Add drive· στο Heroic ή στο Lutris διάλεξέ τον ως φάκελο εγκατάστασης.",
       gamesLibAway: "Ο δίσκος παιχνιδιών {d} δεν είναι συνδεδεμένος.", gamesLibUse: "Χρήση για παιχνίδια", gamesLibOff: "Να μη χρησιμοποιείται για παιχνίδια",
@@ -308,7 +330,7 @@
       nvMokCode: "Κωδικός: {c}", nvRestartNow: "Επανεκκίνηση τώρα",
       nvNotLoaded: "Ο οδηγός NVIDIA είναι εγκατεστημένος, αλλά χρησιμοποιείται ο ανοιχτός οδηγός: {w}",
       nvHung: "Μια εκκίνηση με τον οδηγό NVIDIA σταμάτησε όσο φόρτωνε ο οδηγός, γι' αυτό το orOS τον αφαίρεσε και ο υπολογιστής δουλεύει χωρίς αυτόν. Μπορείς να τον εγκαταστήσεις ξανά για να δοκιμάσεις άλλη μία φορά.",
-      nvOld: "Αυτή η κάρτα NVIDIA χρειάζεται παλαιότερο οδηγό που το Debian 13 δεν προσφέρει πια. Δουλεύει με τον ανοιχτό οδηγό nouveau.",
+      nvOld: "Αυτή η κάρτα NVIDIA (Kepler: GeForce 600 και 700) χρειάζεται τον οδηγό 470 της NVIDIA, που δεν μπορεί να σχεδιάσει την επιφάνεια του orOS (του λείπει το GBM που χρειάζεται το Wayland· η NVIDIA το πρόσθεσε στον 495). Δουλεύει με τον ανοιχτό οδηγό nouveau: καλός για την επιφάνεια, τα βίντεο και παλαιότερα παιχνίδια.",
       nvRemove: "Αφαίρεση του οδηγού NVIDIA", nvRemoveAsk: "Να αφαιρεθεί ο οδηγός NVIDIA; Από την επόμενη εκκίνηση χρησιμοποιείται ο ανοιχτός οδηγός.",
       nvNoPersist: "Ο οδηγός NVIDIA χρειάζεται stick με persistence (ή orOS εγκατεστημένο στον υπολογιστή).",
       nvUpdate: "Ο οδηγός NVIDIA αυτού του συστήματος έρχεται με την επόμενη Ενημέρωση συστήματος, ή εγκατάστησέ τον ξανά εδώ.",
@@ -343,6 +365,9 @@
     power: "Power", screenOff: "Turn the screen off after", sleepAfter: "Sleep after", never: "Never",
     minutes: "{n} min", hours: "{n} h", powerHint: "Closing the lid also puts the computer to sleep. A playing video keeps the screen on.",
     keyboard: "Keyboard", kbHint: "Choose up to 4 layouts; the first is used at the start.",
+    kbV_intl: "international, dead keys", kbV_dvorak: "Dvorak", kbV_colemak: "Colemak", kbV_polytonic: "polytonic",
+    kbV_simple: "simple", kbV_nodeadkeys: "no dead keys", kbV_neo: "Neo 2", kbV_extd: "extended (WinKeys)",
+    kbV_oss: "alternative", kbV_bepo: "BÉPO", kbV_deadtilde: "dead tilde", kbV_fr: "French", kbV_f: "F", kbV_phonetic: "phonetic",
     kbSwitch: "Switch layout with", kbSw_alt_shift: "Alt+Shift", kbSw_win_space: "Super+Space", kbSw_ctrl_shift: "Ctrl+Shift", kbSw_caps: "Caps Lock",
     kbApply: "Apply (orOS starts again)", kbApplyAsk: "orOS starts again to use the new keyboard. Your work is kept. Continue?",
     kbPending: "Saved. It is used the next time orOS starts.", kbMax: "At most 4 layouts.",
@@ -372,6 +397,9 @@
     power: "Ενέργεια", screenOff: "Σβήσιμο οθόνης μετά από", sleepAfter: "Αναστολή μετά από", never: "Ποτέ",
     minutes: "{n} λεπτά", hours: "{n} ώρες", powerHint: "Και το κλείσιμο του καπακιού βάζει τον υπολογιστή σε αναστολή. Όσο παίζει βίντεο η οθόνη μένει αναμμένη.",
     keyboard: "Πληκτρολόγιο", kbHint: "Διάλεξε έως 4 διατάξεις· η πρώτη ισχύει στην εκκίνηση.",
+    kbV_intl: "διεθνές, με νεκρά πλήκτρα", kbV_dvorak: "Dvorak", kbV_colemak: "Colemak", kbV_polytonic: "πολυτονικό",
+    kbV_simple: "απλό", kbV_nodeadkeys: "χωρίς νεκρά πλήκτρα", kbV_neo: "Neo 2", kbV_extd: "εκτεταμένο (WinKeys)",
+    kbV_oss: "εναλλακτικό", kbV_bepo: "BÉPO", kbV_deadtilde: "νεκρή περισπωμένη", kbV_fr: "γαλλικό", kbV_f: "F", kbV_phonetic: "φωνητικό",
     kbSwitch: "Αλλαγή διάταξης με", kbSw_alt_shift: "Alt+Shift", kbSw_win_space: "Super+Space", kbSw_ctrl_shift: "Ctrl+Shift", kbSw_caps: "Caps Lock",
     kbApply: "Εφαρμογή (το orOS ξαναξεκινά)", kbApplyAsk: "Το orOS θα ξαναξεκινήσει για να χρησιμοποιήσει το νέο πληκτρολόγιο. Η δουλειά σου μένει. Συνέχεια;",
     kbPending: "Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα ξεκινήσει το orOS.", kbMax: "Το πολύ 4 διατάξεις.",
@@ -754,6 +782,7 @@
     const printBox = el("div", {});
     const cardBox = el("div", {});
     const fwBox = el("div", {});
+    const bkBox = el("div", {});
     const install = el("div", { style: "margin-top:14px" }, el("button", { style: "width:100%", onclick: renderInstall }, t("install")));
     const disksBox = el("div", {});
     const updateBox = el("div", { id: "oros-update-section" });
@@ -766,6 +795,7 @@
     const driveBox = el("div", {});
     const gpuBox = el("div", {});
     const softBox = el("div", {});
+    const devBox = el("div", {});
     const reportMsg = el("div", {});
     const reportBtn = el("button", { style: "width:100%", onclick: async () => {
       reportBtn.disabled = true;
@@ -791,6 +821,7 @@
       // system (oros-system refuses the others too).
       ...(state.notOwner ? [] : [el("h3", {}, t("update")), updateBox, install]),
       ...(state.notOwner ? [] : [el("h3", {}, t("fw")), fwBox]),
+      el("h3", {}, t("bk")), bkBox,
       torBox,
       aiBox,
       claudeBox,
@@ -799,6 +830,7 @@
       driveBox,
       gpuBox,
       softBox,
+      el("h3", {}, t("dev")), devBox,
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
       el("div", { class: "power" },
         el("button", { onclick: () => call({ cmd: "power.sleep" }) }, t("sleep")),
@@ -813,6 +845,7 @@
     showPrinters(printBox);
     showCards(cardBox);
     if (!state.notOwner) showFirmware(fwBox);
+    showBackup(bkBox);
     showUpdate(updateBox);
     showDisks(disksBox);
     showTorBox(torBox);
@@ -824,6 +857,7 @@
     showDrive(driveBox);
     showGPUBox(gpuBox);
     showSoftBox(softBox);
+    showDev(devBox);
   }
 
   // Power, keyboard and the screen reader (orOS USB, oros-system desk.go).
@@ -850,7 +884,12 @@
     const REGION = { us: "US", gb: "GB", gr: "GR", de: "DE", fr: "FR", es: "ES", it: "IT", pt: "PT", nl: "NL", be: "BE", ch: "CH", at: "AT",
       se: "SE", no: "NO", dk: "DK", fi: "FI", pl: "PL", cz: "CZ", sk: "SK", hu: "HU", ro: "RO", bg: "BG", rs: "RS", hr: "HR", si: "SI",
       al: "AL", tr: "TR", ru: "RU", ua: "UA", il: "IL" };
-    const layName = (l) => l === "ara" ? "العربية (ara)" : ((names && REGION[l] && names.of(REGION[l])) || l) + " (" + l + ")";
+    const baseName = (l) => l === "ara" ? "العربية (ara)" : ((names && REGION[l] && names.of(REGION[l])) || l) + " (" + l + ")";
+    // "gr:polytonic" is a variant of gr (K5): its name after the layout's.
+    const layName = (l) => {
+      const [b, v] = l.split(":");
+      return v ? baseName(b) + " · " + (TEXT[lang()]["kbV_" + v] ? t("kbV_" + v) : v) : baseName(b);
+    };
     let chosen = d.layouts.slice();
     const kbList = el("div", { style: "max-height:150px;overflow:auto;margin:6px 0" });
     const paintKb = () => {
@@ -1289,6 +1328,11 @@
       parts.push(pr);
       showProton(pr, owner, st, fail, again);
     }
+    if (apps.some((i) => i.section === "games" && i.installed)) {
+      const gt = el("div", {});
+      parts.push(gt);
+      showGameTools(gt, owner, fail);
+    }
     if (apps.some((i) => i.section === "games") && st.persistent) {
       const lib = el("div", {});
       parts.push(lib);
@@ -1418,6 +1462,43 @@
       if (!r.ok) { boot.checked = !boot.checked; fail(r); }
     } });
     parts.push(el("label", { class: "row", style: "margin-top:6px" }, boot, el("div", { class: "grow" }, t("consoleBoot"))));
+    box.replaceChildren(...parts);
+  }
+
+  // MangoHud and gamescope for the Flatpak games (oros-system gametools.go).
+  async function showGameTools(box, owner, fail) {
+    const g = await call({ cmd: "games.tools" });
+    if (!g.ok || !box.isConnected || !g.apps) return;
+    const parts = [el("div", { style: "margin-top:12px;font-weight:600" }, t("gt")),
+      el("div", { class: "muted", style: "font-size:12px" }, t("gtHint"))];
+    if (g.running) {
+      parts.push(el("div", { class: "msg" }, t("gtRunning", { p: (g.progress || {}).percent || 0 })));
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "games.tools" });
+        if (r.ok && r.running) return;
+        clearInterval(timer);
+        showGameTools(box, owner, fail);
+      }, 2000);
+    } else if (!g.installed) {
+      if (g.last && g.last.error) parts.push(el("div", { class: "msg err" }, t("error", { e: g.last.error })));
+      const go = el("button", { disabled: !owner, onclick: async () => {
+        go.disabled = true;
+        const r = await call({ cmd: "games.toolsInstall" });
+        if (!r.ok) { go.disabled = false; fail(r); return; }
+        showGameTools(box, owner, fail);
+      } }, t("gtInstall"));
+      parts.push(el("div", { class: "row", style: "margin-top:6px" }, go));
+    } else {
+      parts.push(el("div", { class: "muted" }, t("gtReady")));
+      const ov = el("input", { type: "checkbox", checked: !!g.overlay, onchange: async () => {
+        ov.disabled = true;
+        const r = await call({ cmd: "games.overlay", on: ov.checked });
+        ov.disabled = false;
+        if (!r.ok) { ov.checked = !ov.checked; fail(r); }
+      } });
+      parts.push(el("label", { class: "row", style: "margin-top:6px" }, ov, el("div", { class: "grow" }, t("gtOverlay"))));
+    }
     box.replaceChildren(...parts);
   }
 
@@ -2102,6 +2183,167 @@
 
   // Firmware (firmware.go, K4, owner only): checked when asked, one device
   // at a time after a yes; signed LVFS firmware only.
+  // Home backup (backup.go, K6): to a mounted disk, and back through a
+  // restart (the files move into place before orOS starts).
+  async function showBackup(box) {
+    const msg = el("div", {});
+    const err = (e) => msg.replaceChildren(el("div", { class: "msg err" }, e === "no-room" ? t("bkNoRoom") : t("error", { e })));
+    const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
+    const followWin = () => {
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "winmove.status" });
+        const p = r.progress || {};
+        if (r.running) { msg.replaceChildren(el("div", { class: "msg" }, t("wmRunning", { p: p.percent || 0 }))); return; }
+        clearInterval(timer);
+        if (p.error) { err(p.error); return; }
+        const [c, sk] = String(p.version || "0/0").split("/");
+        msg.replaceChildren(el("div", { class: "msg" }, t("wmDone", { c }) + (Number(sk) ? " " + t("wmSkipped", { s: sk }) : "")));
+      }, 1500);
+    };
+    const follow = (restore) => {
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "backup.status" });
+        const p = r.progress || {};
+        if (r.running) { msg.replaceChildren(el("div", { class: "msg" }, t(restore ? "bkUnpack" : "bkRunning", { p: p.percent || 0 }))); return; }
+        clearInterval(timer);
+        if (p.error) { err(p.error); return; }
+        if (restore) {
+          msg.replaceChildren(el("div", { class: "msg" }, t("bkReady")));
+          setTimeout(() => call({ cmd: "session.restart" }), 2500);
+        } else { msg.replaceChildren(el("div", { class: "msg" }, t("bkDone"))); paint(); }
+      }, 1500);
+    };
+    const start = async (cmd, dir) => {
+      msg.replaceChildren();
+      const r = await call({ cmd, dir });
+      if (!r.ok) { err(r.error); return; }
+      follow(cmd === "backup.restore");
+    };
+    const paint = async () => {
+      const r = await call({ cmd: "backup.list" });
+      if (!r.ok || !box.isConnected) return;
+      const parts = [];
+      if (!r.disks.length) parts.push(el("div", { class: "muted" }, t("bkNoDisk")));
+      for (const d of r.disks) parts.push(el("div", { class: "row", style: "margin:4px 0" },
+        el("button", { onclick: () => start("backup.start", d) }, t("bkTo", { d: d.split("/").pop() }))));
+      if (r.backups.length) parts.push(el("div", { class: "muted", style: "margin-top:6px" }, t("bkOld")));
+      for (const b of r.backups) {
+        const when = new Date(b.made).toLocaleString(lang() === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+        parts.push(el("div", { class: "disk" },
+          el("div", { class: "name" }, el("div", {}, t("bkItem", { d: when, u: b.user, s: mb(b.bytes) })),
+            el("div", { class: "muted", style: "font-size:12px" }, b.dir)),
+          el("button", { onclick: () => { if (confirm(t("bkAsk"))) start("backup.restore", b.dir); } }, t("bkRestore"))));
+      }
+      const win = (r.windows || []).map((w) => el("div", { class: "disk" },
+        el("div", { class: "name" }, el("div", {}, t("wmItem", { u: w.user, d: w.disk }))),
+        el("button", { onclick: async () => {
+          msg.replaceChildren();
+          const s = await call({ cmd: "winmove.start", dir: w.dir });
+          if (!s.ok) { err(s.error); return; }
+          followWin();
+        } }, t("wmCopy"))));
+      box.replaceChildren(...parts, el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("bkHint")),
+        ...(win.length ? [el("div", { class: "muted", style: "margin-top:8px" }, t("wm")), ...win,
+          el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("wmHint"))] : []), msg);
+    };
+    await paint();
+    const s = await call({ cmd: "backup.status" });
+    if (s.ok && s.running) follow((s.progress || {}).step === "unpack");
+    const w = await call({ cmd: "winmove.status" });
+    if (w.ok && w.running) followWin();
+  }
+
+  // Developer mode (oros-system dev.go): the terminal and Linux boxes.
+  async function showDev(box) {
+    const msg = el("div", {});
+    const err = (e) => msg.replaceChildren(el("div", { class: "msg err" },
+      e === "bad name" ? t("devBadName") : e === "exists" ? t("devExists") : t("error", { e })));
+    let timer = null;
+    const follow = (name) => {
+      if (timer) return;
+      msg.replaceChildren(el("div", { class: "msg" }, t("devMaking", { n: name })));
+      timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); timer = null; return; }
+        const r = await call({ cmd: "dev.status" });
+        if (r.ok && r.making && !r.making.done) return;
+        clearInterval(timer); timer = null;
+        await paint();
+        const p = (r.ok && r.making) || {};
+        if (p.error) err(p.error);
+        else msg.replaceChildren(el("div", { class: "msg" }, t("devMade", { n: name })));
+      }, 3000);
+    };
+    const paint = async () => {
+      const r = await call({ cmd: "dev.status" });
+      if (!r.ok || !box.isConnected) return r;
+      const sw = el("button", { class: "switch" + (r.on ? " on" : ""), "aria-label": t("dev"), "aria-pressed": r.on ? "true" : "false",
+        onclick: async () => {
+          sw.disabled = true;
+          const s = await call({ cmd: "dev.set", on: !r.on });
+          if (!s.ok) { sw.disabled = false; err(s.error); return; }
+          msg.replaceChildren();
+          paint();
+        } });
+      const parts = [el("div", { class: "row" }, el("span", { class: "grow muted", style: "font-size:12px" }, t("devHint")), sw)];
+      if (!r.on) {
+        parts.push(el("div", { class: "muted", style: "font-size:12px" }, t("devOffKeeps")));
+        box.replaceChildren(...parts, msg);
+        return r;
+      }
+      if (!r.terminal || !r.boxesOK) {
+        parts.push(el("div", { class: "msg err" }, t("devMissing")));
+        box.replaceChildren(...parts, msg);
+        return r;
+      }
+      parts.push(el("div", { class: "row", style: "margin:6px 0" }, el("button", { onclick: async () => {
+        const o = await call({ cmd: "dev.terminal" });
+        if (!o.ok) err(o.error);
+      } }, t("devTerm"))));
+      parts.push(el("div", { class: "muted", style: "margin-top:6px" }, t("devBoxes")));
+      const boxes = r.boxes || [];
+      if (!boxes.length) parts.push(el("div", { class: "muted", style: "font-size:12px" }, t("devNoBoxes")));
+      for (const b of boxes) {
+        const img = String(b.image || "").split("/").pop();
+        parts.push(el("div", { class: "disk" },
+          el("div", { class: "name" }, el("div", {}, b.name), el("div", { class: "muted", style: "font-size:12px" }, img + " · " + (b.state || ""))),
+          el("button", { onclick: async () => {
+            const o = await call({ cmd: "dev.terminal", box: b.name });
+            if (!o.ok) err(o.error);
+          } }, t("devOpen")),
+          el("button", { onclick: async () => {
+            if (!confirm(t("devRemoveAsk", { n: b.name }))) return;
+            const o = await call({ cmd: "dev.remove", box: b.name });
+            if (!o.ok) { err(o.error); return; }
+            paint();
+          } }, t("devRemove"))));
+      }
+      const kinds = r.kinds || [];
+      const label = { debian: "Debian", ubuntu: "Ubuntu", fedora: "Fedora", arch: "Arch Linux" };
+      const kind = el("select", { "aria-label": t("devNew") }, ...kinds.map((k) => el("option", { value: k }, label[k] || k)));
+      const name = el("input", { type: "text", value: kinds[0] || "", maxlength: "31", "aria-label": t("devName"), style: "min-width:0;flex:1", autocapitalize: "off", spellcheck: "false" });
+      let typed = false;
+      name.addEventListener("input", () => { typed = true; });
+      kind.addEventListener("change", () => { if (!typed) name.value = kind.value; });
+      const make = el("button", { class: "primary", onclick: async () => {
+        const n = name.value.trim();
+        if (!/^[a-z][a-z0-9-]{0,30}$/.test(n)) { err("bad name"); return; }
+        make.disabled = true;
+        const o = await call({ cmd: "dev.create", box: n, kind: kind.value });
+        make.disabled = false;
+        if (!o.ok) { err(o.error); return; }
+        follow(n);
+      } }, t("devMake"));
+      parts.push(el("div", { class: "muted", style: "margin-top:8px" }, t("devNew")),
+        el("div", { class: "row", style: "flex-wrap:wrap;gap:6px" }, kind, name, make));
+      box.replaceChildren(...parts, msg);
+      return r;
+    };
+    const r = await paint();
+    if (r && r.ok && r.making && !r.making.done) follow(r.making.step || "");
+  }
+
   async function showFirmware(box) {
     const msg = el("div", {});
     const list = el("div", {});
@@ -2382,13 +2624,21 @@
         el("button", { onclick: renderMain }, t("back")));
       return;
     }
-    let chosen = r.disks[0].name;
-    for (const d of r.disks) {
-      const gb = Math.round(d.size / 1e9);
-      const radio = el("input", { type: "radio", name: "disk", value: d.name, checked: d.name === chosen });
-      radio.addEventListener("change", () => { chosen = d.name; });
-      panel.append(el("label", { class: "chk" }, radio, el("span", {}, (d.model || d.name) + " · " + gb + " GB" + (d.tran ? " · " + d.tran.toUpperCase() : ""))));
-    }
+    // Next to Windows (K8) comes first: it erases nothing.
+    const opts = [];
+    for (const d of r.disks) if (d.beside >= 24e9) opts.push({ name: d.name, beside: true, label: t("beside", { d: d.model || d.name, g: Math.round(d.beside / 1e9) }) });
+    for (const d of r.disks) opts.push({ name: d.name, beside: false,
+      label: (d.model || d.name) + " · " + Math.round(d.size / 1e9) + " GB" + (d.tran ? " · " + d.tran.toUpperCase() : "") });
+    let chosen = opts[0];
+    const sureText = el("span", {});
+    const paintSure = () => { sureText.textContent = t(chosen.beside ? "besideUnderstand" : "understand"); };
+    opts.forEach((o, i) => {
+      const radio = el("input", { type: "radio", name: "disk", value: String(i), checked: o === chosen });
+      radio.addEventListener("change", () => { chosen = o; paintSure(); });
+      panel.append(el("label", { class: "chk" }, radio, el("span", {}, o.label)));
+    });
+    for (const d of r.disks) if (d.windows && !(d.beside >= 24e9)) panel.append(el("div", { class: "muted", style: "font-size:12px" }, t("besideRoom", { d: d.model || d.name })));
+    paintSure();
     const keep = el("input", { type: "checkbox", checked: true });
     const sure = el("input", { type: "checkbox" });
     const go = el("button", { class: "danger", disabled: true }, t("installNow"));
@@ -2420,7 +2670,7 @@
     go.addEventListener("click", async () => {
       if (passError()) return;
       go.disabled = true;
-      const req = { cmd: "install.start", disk: chosen, keepData: keep.checked };
+      const req = { cmd: "install.start", disk: chosen.name, keepData: keep.checked, beside: chosen.beside };
       if (enc.checked) req.passphrase = p1.input.value;
       const s = await call(req);
       p1.input.value = p2.input.value = "";
@@ -2431,7 +2681,7 @@
     showTime(zoneBox, true);
     panel.append(zoneBox, el("label", { class: "chk" }, keep, el("span", {}, t("keepData"))),
       el("label", { class: "chk" }, enc, el("span", {}, t("encrypt"))), encBox,
-      el("label", { class: "chk" }, sure, el("span", {}, t("understand"))),
+      el("label", { class: "chk" }, sure, sureText),
       el("div", { class: "row" }, el("button", { onclick: renderMain }, t("back")), el("span", { class: "grow" }), go));
   }
 

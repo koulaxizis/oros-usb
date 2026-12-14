@@ -226,3 +226,13 @@ mokutil
 # sign in without one. oros-system keyring opens it at every session
 # start with a password of its own (keyring.go), so nobody is asked.
 gnome-keyring
+
+# Developer mode (oros-system dev.go, K9; off until the person turns it
+# on): the foot terminal and Linux boxes (distrobox on rootless podman,
+# with pasta for the boxes' network and the subordinate ids from uidmap).
+foot
+podman
+distrobox
+uidmap
+passt
+fuse-overlayfs

@@ -5,6 +5,12 @@ if ! id oros >/dev/null 2>&1; then
 	useradd --create-home --shell /bin/bash --comment "orOS" oros
 	passwd --lock oros
 fi
+# Subordinate user and group ids for developer mode's rootless podman
+# boxes (oros-system dev.go).
+for f in /etc/subuid /etc/subgid; do
+	touch "$f"
+	grep -q '^oros:' "$f" || echo 'oros:100000:65536' >> "$f"
+done
 for g in audio video input render netdev plugdev systemd-journal bluetooth scanner lp lpadmin; do
 	if getent group "$g" >/dev/null; then usermod -aG "$g" oros; fi
 done

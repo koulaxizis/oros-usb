@@ -23,8 +23,10 @@ package main
 //   - "oros-system update" brings the pack of the new system too
 //     (update.json "nvidia"), when one is installed.
 //
-// Older cards (GeForce 600/700 "Kepler", NVIDIA's 470 branch, which Debian
-// 13 no longer builds) are not in the list: they stay on Mesa's nouveau.
+// Older cards (GeForce 600/700 "Kepler", NVIDIA's 470 branch) are not in
+// the list: they stay on Mesa's nouveau. Debian 13 does carry the 470
+// branch (nvidia-tesla-470), but it has no GBM (NVIDIA added it in 495),
+// which labwc's Wayland needs, so it could not show orOS (K10, 2026-12-14).
 
 import (
 	"crypto/rand"
