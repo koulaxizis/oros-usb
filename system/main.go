@@ -28,6 +28,9 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 2 && os.Args[1] == "drive" && os.Args[2] == "--name" {
+		os.Exit(driveNameMain(os.Args[3:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "install" {
 		os.Exit(installMain(os.Args[2:]))
 	}

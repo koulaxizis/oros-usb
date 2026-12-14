@@ -34,8 +34,11 @@ fi
 # buffer and the processor at full speed while it is on.
 /opt/oros/oros-system audio --session < /dev/null > /dev/null 2>&1 &
 # orOS Drive (drive.go): once it is set up, it mirrors its folders and
-# shows the orOS disk at ~/orOS while the session runs.
+# shows the orOS disk at ~/orOS while the session runs. OROS_DRIVE_DEVICE
+# gives each stick and installed disk its own folder in orOS
+# (drivename.go, DEV-ID) instead of the shared host name "oros".
 if [ -x /opt/oros/drive/linux/orosdrive ] && [ -f "$HOME/.config/orOS Drive/app.json" ]; then
+	OROS_DRIVE_DEVICE="$(/opt/oros/oros-system drive --name 2>/dev/null)" \
 	/opt/oros/drive/linux/orosdrive run --no-tray --background < /dev/null >> "$HOME/oros/data/drive.log" 2>&1 &
 fi
 # Programs from the software center that work in the background once

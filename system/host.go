@@ -178,6 +178,8 @@ func handle(req request) reply {
 		return driveStatus()
 	case "drive.open":
 		return driveOpen()
+	case "drive.rename":
+		return driveRename()
 	case "reaper.status":
 		return reaperStatus()
 	case "reaper.install":

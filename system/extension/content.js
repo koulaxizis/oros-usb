@@ -128,6 +128,9 @@
       rpInstall: "Download REAPER ({s} MB)", rpGetting: "Downloading REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
       rpOpen: "Open REAPER", rpUpdate: "Update REAPER and NULL JSFX", rpRemove: "Remove REAPER",
       rpRemoveAsk: "Remove REAPER? Its settings, projects and NULL JSFX stay.",
+      drShared: "orOS Drive here is called “oros”, like every orOS stick before, so their folders mix in orOS › Drive/oros. This stick's own name is “{n}”.",
+      drRename: "Use “{n}”", drRenameAsk: "Rename orOS Drive here to “{n}”? Its folders then sync into orOS › Drive/{n} (the first sync only adds). Nothing is deleted: the old Drive/oros folder stays in orOS for you to tidy.",
+      drRenamed: "orOS Drive is now “{n}”.",
       drHint: "Your orOS Vault on this stick: mirrored folders, and the whole orOS disk as the folder ~/orOS (Settings › The orOS disk as a folder), so REAPER can open and save projects there, e.g. in Music/Projects. Sign in with the Dropbox orOS syncs with and unlock with your sync passphrase.",
       drSetUp: "Set up orOS Drive", drOpen: "orOS Drive settings", drRunning: "orOS Drive {v} runs.", drStopped: "orOS Drive {v} is set up and starts with orOS.",
       drDisk: "The orOS disk: {p}",
@@ -260,6 +263,9 @@
       rpInstall: "Λήψη του REAPER ({s} MB)", rpGetting: "Λήψη του REAPER… {p}%", rpVersion: "REAPER {v} · NULL JSFX {n}",
       rpOpen: "Άνοιγμα του REAPER", rpUpdate: "Ενημέρωση REAPER και NULL JSFX", rpRemove: "Αφαίρεση του REAPER",
       rpRemoveAsk: "Να αφαιρεθεί το REAPER; Οι ρυθμίσεις, τα projects και τα NULL JSFX μένουν.",
+      drShared: "Το orOS Drive εδώ λέγεται «oros», όπως όλα τα stick του orOS ως τώρα, οπότε οι φάκελοί τους ανακατεύονται στο orOS › Drive/oros. Το δικό του όνομα αυτού του stick είναι «{n}».",
+      drRename: "Χρήση του «{n}»", drRenameAsk: "Να μετονομαστεί το orOS Drive εδώ σε «{n}»; Οι φάκελοί του θα συγχρονίζονται στο orOS › Drive/{n} (ο πρώτος συγχρονισμός μόνο προσθέτει). Τίποτα δεν διαγράφεται: ο παλιός φάκελος Drive/oros μένει στο orOS για να τον τακτοποιήσεις.",
+      drRenamed: "Το orOS Drive λέγεται πλέον «{n}».",
       drHint: "Το orOS Vault σου σε αυτό το stick: φάκελοι σε συγχρονισμό και όλος ο δίσκος του orOS ως φάκελος ~/orOS (Ρυθμίσεις › Ο δίσκος του orOS ως φάκελος), ώστε το REAPER να ανοίγει και να αποθηκεύει projects εκεί, π.χ. στο Μουσική/Projects. Συνδέσου με το Dropbox που συγχρονίζει το orOS και ξεκλείδωσε με τη φράση συγχρονισμού.",
       drSetUp: "Ρύθμιση του orOS Drive", drOpen: "Ρυθμίσεις του orOS Drive", drRunning: "Το orOS Drive {v} τρέχει.", drStopped: "Το orOS Drive {v} είναι ρυθμισμένο και ξεκινά με το orOS.",
       drDisk: "Ο δίσκος του orOS: {p}",
@@ -1883,6 +1889,21 @@
     else {
       if (st.setUp) parts.push(el("div", { style: "margin-top:6px" }, t(st.running ? "drRunning" : "drStopped", { v })));
       if (st.disk) parts.push(el("div", { class: "muted" }, t("drDisk", { p: String(st.disk) })));
+      if (st.sharedName && st.name) {
+        // DEV-ID: set up before each stick had its own name; never
+        // renamed without the person's yes (drivename.go).
+        const n = String(st.name);
+        parts.push(el("div", { class: "msg" }, t("drShared", { n })));
+        const rb = el("button", { style: "width:100%", onclick: async () => {
+          if (!confirm(t("drRenameAsk", { n }))) return;
+          rb.disabled = true;
+          const r = await call({ cmd: "drive.rename" });
+          if (!r.ok) { rb.disabled = false; msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error }))); return; }
+          msg.replaceChildren(el("div", { class: "msg" }, t("drRenamed", { n: String(r.name || n) })));
+          setTimeout(() => showDrive(box), 3000);
+        } }, t("drRename", { n }));
+        parts.push(el("div", { class: "row", style: "margin-top:6px" }, rb));
+      }
       const b = el("button", { style: "width:100%", onclick: async () => {
         b.disabled = true;
         const r = await call({ cmd: "drive.open" });
