@@ -98,6 +98,8 @@
       bkDone: "Backup made.", bkNoRoom: "Not enough free space on that disk.", bkRestore: "Put back", bkOld: "Backups found",
       bkItem: "{d} · {u} · {s}", bkAsk: "Put back this backup? Its files replace the ones of the same name in your home folder when orOS starts again; files it does not have stay. Continue?",
       bkUnpack: "Preparing the backup… {p}%", bkReady: "Ready. orOS starts again to put the files in place.",
+      wm: "From Windows", wmHint: "Copies Documents, Pictures, Music, Videos, Downloads and Desktop from a Windows disk opened in Files into the same folders here. Nothing on Windows changes and nothing here is overwritten: a file with the same name comes beside it as \u201cname (Windows)\u201d.",
+      wmItem: "{u} on {d}", wmCopy: "Copy", wmRunning: "Copying from Windows… {p}%", wmDone: "Copied {c} files from Windows.", wmSkipped: "{s} could not be read (for example files kept only in OneDrive).",
       printNone: "No printers yet. Printers that support AirPrint or IPP Everywhere appear by themselves when they are on the same network or plugged in by USB. For any other printer, use Find printers.",
       printFind: "Find printers", printFinding: "Looking for printers on USB and on the network…",
       printFoundNone: "No other printers found. Check that the printer is on and plugged in, or on this network, or add it by its address.",
@@ -251,6 +253,8 @@
       bkDone: "Το αντίγραφο ασφαλείας έγινε.", bkNoRoom: "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτόν τον δίσκο.", bkRestore: "Επαναφορά", bkOld: "Αντίγραφα που βρέθηκαν",
       bkItem: "{d} · {u} · {s}", bkAsk: "Να γίνει επαναφορά αυτού του αντιγράφου; Τα αρχεία του αντικαθιστούν όσα έχουν το ίδιο όνομα στον προσωπικό σου φάκελο όταν το orOS ξεκινήσει ξανά· όσα δεν έχει μένουν. Συνέχεια;",
       bkUnpack: "Προετοιμασία του αντιγράφου… {p}%", bkReady: "Έτοιμο. Το orOS ξεκινά ξανά για να μπουν τα αρχεία στη θέση τους.",
+      wm: "Από τα Windows", wmHint: "Αντιγράφει τα Έγγραφα, τις Εικόνες, τη Μουσική, τα Βίντεο, τις Λήψεις και την Επιφάνεια εργασίας από έναν δίσκο Windows που άνοιξες στα Αρχεία στους ίδιους φακέλους εδώ. Στα Windows δεν αλλάζει τίποτα και εδώ δεν αντικαθίσταται τίποτα: ένα αρχείο με το ίδιο όνομα μπαίνει δίπλα ως «όνομα (Windows)».",
+      wmItem: "{u} στο {d}", wmCopy: "Αντιγραφή", wmRunning: "Αντιγραφή από τα Windows… {p}%", wmDone: "Αντιγράφηκαν {c} αρχεία από τα Windows.", wmSkipped: "{s} δεν διαβάστηκαν (για παράδειγμα αρχεία που υπάρχουν μόνο στο OneDrive).",
       printNone: "Δεν υπάρχουν ακόμη εκτυπωτές. Όσοι υποστηρίζουν AirPrint ή IPP Everywhere εμφανίζονται μόνοι τους όταν είναι στο ίδιο δίκτυο ή συνδεθούν με USB. Για κάθε άλλον εκτυπωτή, πάτησε Εύρεση εκτυπωτών.",
       printFind: "Εύρεση εκτυπωτών", printFinding: "Αναζήτηση εκτυπωτών σε USB και στο δίκτυο…",
       printFoundNone: "Δεν βρέθηκαν άλλοι εκτυπωτές. Έλεγξε ότι ο εκτυπωτής είναι αναμμένος και συνδεδεμένος ή στο ίδιο δίκτυο, ή πρόσθεσέ τον με τη διεύθυνσή του.",
@@ -2132,6 +2136,18 @@
     const msg = el("div", {});
     const err = (e) => msg.replaceChildren(el("div", { class: "msg err" }, e === "no-room" ? t("bkNoRoom") : t("error", { e })));
     const mb = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
+    const followWin = () => {
+      const timer = poll(async () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        const r = await call({ cmd: "winmove.status" });
+        const p = r.progress || {};
+        if (r.running) { msg.replaceChildren(el("div", { class: "msg" }, t("wmRunning", { p: p.percent || 0 }))); return; }
+        clearInterval(timer);
+        if (p.error) { err(p.error); return; }
+        const [c, sk] = String(p.version || "0/0").split("/");
+        msg.replaceChildren(el("div", { class: "msg" }, t("wmDone", { c }) + (Number(sk) ? " " + t("wmSkipped", { s: sk }) : "")));
+      }, 1500);
+    };
     const follow = (restore) => {
       const timer = poll(async () => {
         if (!box.isConnected) { clearInterval(timer); return; }
@@ -2167,11 +2183,23 @@
             el("div", { class: "muted", style: "font-size:12px" }, b.dir)),
           el("button", { onclick: () => { if (confirm(t("bkAsk"))) start("backup.restore", b.dir); } }, t("bkRestore"))));
       }
-      box.replaceChildren(...parts, msg, el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("bkHint")));
+      const win = (r.windows || []).map((w) => el("div", { class: "disk" },
+        el("div", { class: "name" }, el("div", {}, t("wmItem", { u: w.user, d: w.disk }))),
+        el("button", { onclick: async () => {
+          msg.replaceChildren();
+          const s = await call({ cmd: "winmove.start", dir: w.dir });
+          if (!s.ok) { err(s.error); return; }
+          followWin();
+        } }, t("wmCopy"))));
+      box.replaceChildren(...parts, el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("bkHint")),
+        ...(win.length ? [el("div", { class: "muted", style: "margin-top:8px" }, t("wm")), ...win,
+          el("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, t("wmHint"))] : []), msg);
     };
     await paint();
     const s = await call({ cmd: "backup.status" });
     if (s.ok && s.running) follow((s.progress || {}).step === "unpack");
+    const w = await call({ cmd: "winmove.status" });
+    if (w.ok && w.running) followWin();
   }
 
   async function showFirmware(box) {

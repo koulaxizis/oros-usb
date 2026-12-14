@@ -72,11 +72,7 @@ func backupProgressFile(home string) string {
 }
 
 func writeBackupProgress(home string, p progress) {
-	b, _ := json.Marshal(p)
-	tmp := backupProgressFile(home) + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) == nil {
-		_ = os.Rename(tmp, backupProgressFile(home))
-	}
+	writeProgressFile(backupProgressFile(home), p)
 }
 
 func skipped(rel string) bool {
@@ -551,7 +547,7 @@ func backupList() reply {
 	if found == nil {
 		found = []reply{}
 	}
-	return reply{"ok": true, "disks": disks, "backups": found}
+	return reply{"ok": true, "disks": disks, "backups": found, "windows": winUsers(disks)}
 }
 
 // backupStart runs "backup --to" or "--restore" detached; dir must be one

@@ -433,6 +433,11 @@ func handle(req request) reply {
 		return backupList()
 	case "backup.start", "backup.restore":
 		return backupStart(req.Cmd == "backup.restore", req.Dir)
+	case "winmove.start":
+		return winMoveStart(req.Dir)
+	case "winmove.status":
+		home, _ := os.UserHomeDir()
+		return readProgress(winMoveProgressFile(home))
 	case "backup.status":
 		home, _ := os.UserHomeDir()
 		return readProgress(backupProgressFile(home))
