@@ -97,6 +97,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "disks" {
 		os.Exit(disksMain())
 	}
+	if len(os.Args) > 1 && os.Args[1] == "beside" {
+		os.Exit(besideMain(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "winmove" {
 		os.Exit(winMoveMain(os.Args[2:]))
 	}
@@ -135,6 +138,6 @@ func main() {
 		}
 		return
 	}
-	fmt.Fprintln(os.Stderr, "usage: oros-system install --disk /dev/sdX [--yes] | update [--yes] | mount --dev /dev/sdX1 [--unmount] | disks | time --zone Area/City | time --apply | gpu [--apply] | nvidia [--install|--remove|--boot|--auto] | soft --install|--remove --id ID|--update|--auto|--session | keyring | proton --update | addons --apply | ai --fetch [--model M] | ai --serve | audio --session|--kernel on|off | winplug --fetch|--add FILE|--loader | claude --fetch | backup --to DIR|--restore DIR|--apply | winmove --from DIR | keyboard --layouts|--variants|--options | idle | screen --off|--on | display --apply | reader --enabled|--session | windows --list|--fill|--show APP|--hide APP  (or run by Chromium)")
+	fmt.Fprintln(os.Stderr, "usage: oros-system install --disk /dev/sdX [--yes] | update [--yes] | mount --dev /dev/sdX1 [--unmount] | disks | time --zone Area/City | time --apply | gpu [--apply] | nvidia [--install|--remove|--boot|--auto] | soft --install|--remove --id ID|--update|--auto|--session | keyring | proton --update | addons --apply | ai --fetch [--model M] | ai --serve | audio --session|--kernel on|off | winplug --fetch|--add FILE|--loader | claude --fetch | backup --to DIR|--restore DIR|--apply | winmove --from DIR | beside --list DISK... | keyboard --layouts|--variants|--options | idle | screen --off|--on | display --apply | reader --enabled|--session | windows --list|--fill|--show APP|--hide APP  (or run by Chromium)")
 	os.Exit(2)
 }

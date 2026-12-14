@@ -28,6 +28,8 @@ type request struct {
 	// Dir is a disk to back up to, or a backup to put back (backup.go).
 	Dir      string `json:"dir,omitempty"`
 	KeepData bool   `json:"keepData,omitempty"`
+	// Beside installs into the free space next to Windows (beside.go).
+	Beside bool `json:"beside,omitempty"`
 	// Passphrase encrypts the installed disk's data (install.start).
 	Passphrase string `json:"passphrase,omitempty"`
 	Zone       string `json:"zone,omitempty"`
@@ -653,6 +655,9 @@ func startInstall(req request) reply {
 		return reply{"ok": false, "error": "no disk"}
 	}
 	args := []string{"-n", "/opt/oros/oros-system", "install", "--disk", "/dev/" + req.Disk, "--yes"}
+	if req.Beside {
+		args = append(args, "--beside")
+	}
 	if req.KeepData {
 		home, _ := os.UserHomeDir()
 		args = append(args, "--home", home)

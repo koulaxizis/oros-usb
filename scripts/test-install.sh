@@ -22,7 +22,49 @@ echo kept > "$HOMES/oros/oros/data/install-marker"
 chown -R 1000:1000 "$HOMES/oros"
 
 rm -f "$OUT/disk.img"
-if [ -n "${OROS_TEST_PASSPHRASE:-}" ]; then
+if [ -n "${OROS_TEST_BESIDE:-}" ]; then
+	# K8: a disk like a Windows computer's (EFI, Microsoft reserved, a
+	# Windows partition full of data, recovery at the end) with free
+	# space in the middle; orOS goes there and nothing else changes.
+	truncate -s 40G "$OUT/disk.img"
+	sfdisk -q "$OUT/disk.img" <<'TABLE'
+label: gpt
+size=100MiB, type=U, name="EFI system partition"
+size=16MiB, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, name="Microsoft reserved partition"
+size=8GiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"
+start=38GiB, size=1GiB, type=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC, name="Recovery"
+TABLE
+	WINESP="$(losetup -f --show -o $((2048*512)) --sizelimit $((100*1024*1024)) "$OUT/disk.img")"
+	mkfs.vfat -F 32 -n SYSTEM "$WINESP" >/dev/null
+	WM="$(mktemp -d)"; mount "$WINESP" "$WM"
+	mkdir -p "$WM/EFI/Microsoft/Boot"; echo "not really Windows" > "$WM/EFI/Microsoft/Boot/bootmgfw.efi"
+	umount "$WM"; losetup -d "$WINESP"
+	# The Windows partition: random data, checked after the install.
+	START3="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; p=json.load(sys.stdin)["partitiontable"]["partitions"][2]; print(p["start"])')"
+	dd if=/dev/urandom of="$OUT/disk.img" bs=1M count=64 seek=$((START3*512/1048576)) conv=notrunc status=none
+	before_table="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["partitiontable"]["partitions"]))')"
+	before_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
+	"$BIN" install --beside --disk "$OUT/disk.img" --medium "$MNT" --home "$HOMES/oros" --progress "$OUT/install.json" --yes
+	after_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
+	[ "$before_win" = "$after_win" ] || { echo "the Windows partitions changed" >&2; exit 1; }
+	sfdisk -J "$OUT/disk.img" | python3 -c '
+import json, sys
+before = json.loads(sys.argv[1]); after = json.load(sys.stdin)["partitiontable"]["partitions"]
+old = {p["uuid"]: p for p in before}
+for p in after:
+	if p["uuid"] in old:
+		assert p == old.pop(p["uuid"]), ("changed", p)
+assert not old, ("gone", old)
+assert len(after) == len(before) + 2, after
+print("table ok:", [p.get("name") for p in after])
+' "$before_table"
+	LOOPESP="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; ps=[p for p in json.load(sys.stdin)["partitiontable"]["partitions"] if p.get("name")=="orOS"]; print(ps[0]["start"], ps[0]["size"])')"
+	set -- $LOOPESP
+	OE="$(losetup -f --show -o $(($1*512)) --sizelimit $(($2*512)) "$OUT/disk.img")"
+	OM="$(mktemp -d)"; mount -o ro "$OE" "$OM"
+	grep -q 'menuentry "Windows"' "$OM/boot/grub/grub.cfg" || { echo "no Windows entry in the boot menu" >&2; exit 1; }
+	umount "$OM"; losetup -d "$OE"
+elif [ -n "${OROS_TEST_PASSPHRASE:-}" ]; then
 	# shellcheck source=test-data.sh
 	. "$ROOT/scripts/test-data.sh"
 	test_dm_prepare

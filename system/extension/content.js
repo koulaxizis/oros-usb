@@ -46,6 +46,8 @@
       installText: "orOS will start from this disk without the USB stick. Everything on the disk you choose is erased: other systems, files and settings.",
       noDisks: "No internal disk of 8 GB or more was found.",
       keepData: "Copy my orOS data from this stick", understand: "I understand that everything on this disk will be erased",
+      beside: "Next to Windows on {d} · {g} GB free", besideUnderstand: "I understand that orOS goes into the free space and the computer starts orOS first, with Windows in its menu. If Windows uses BitLocker, I have the recovery key at hand.",
+      besideRoom: "To keep Windows on {d}, make at least 24 GB free in Windows first (Disk Management › Shrink volume), then come back.",
       installNow: "Erase and install", back: "Back", installing: "Installing… do not turn off the computer.",
       installed: "orOS is installed. Shut down, remove the USB stick, then turn the computer on.",
       encrypt: "Encrypt my data with a passphrase",
@@ -201,6 +203,8 @@
       installText: "Το orOS θα ξεκινά από αυτόν τον δίσκο χωρίς το USB stick. Ό,τι υπάρχει στον δίσκο που θα διαλέξεις σβήνεται: άλλα συστήματα, αρχεία και ρυθμίσεις.",
       noDisks: "Δεν βρέθηκε εσωτερικός δίσκος 8 GB ή μεγαλύτερος.",
       keepData: "Αντιγραφή των δεδομένων μου του orOS από αυτό το stick", understand: "Καταλαβαίνω ότι θα σβηστούν όλα όσα υπάρχουν σε αυτόν τον δίσκο",
+      beside: "Δίπλα στα Windows στο {d} · {g} GB ελεύθερα", besideUnderstand: "Καταλαβαίνω ότι το orOS μπαίνει στον ελεύθερο χώρο και ο υπολογιστής ξεκινά πρώτα το orOS, με τα Windows στο μενού του. Αν τα Windows έχουν BitLocker, έχω πρόχειρο το κλειδί ανάκτησης.",
+      besideRoom: "Για να κρατήσεις τα Windows στο {d}, άδειασε πρώτα τουλάχιστον 24 GB στα Windows (Διαχείριση δίσκων › Συρρίκνωση τόμου) και έλα ξανά.",
       installNow: "Διαγραφή και εγκατάσταση", back: "Πίσω", installing: "Εγκατάσταση… μην κλείσεις τον υπολογιστή.",
       installed: "Το orOS εγκαταστάθηκε. Κλείσε τον υπολογιστή, βγάλε το USB stick και άνοιξέ τον ξανά.",
       encrypt: "Κρυπτογράφηση των δεδομένων μου με κωδικό",
@@ -2482,13 +2486,21 @@
         el("button", { onclick: renderMain }, t("back")));
       return;
     }
-    let chosen = r.disks[0].name;
-    for (const d of r.disks) {
-      const gb = Math.round(d.size / 1e9);
-      const radio = el("input", { type: "radio", name: "disk", value: d.name, checked: d.name === chosen });
-      radio.addEventListener("change", () => { chosen = d.name; });
-      panel.append(el("label", { class: "chk" }, radio, el("span", {}, (d.model || d.name) + " · " + gb + " GB" + (d.tran ? " · " + d.tran.toUpperCase() : ""))));
-    }
+    // Next to Windows (K8) comes first: it erases nothing.
+    const opts = [];
+    for (const d of r.disks) if (d.beside >= 24e9) opts.push({ name: d.name, beside: true, label: t("beside", { d: d.model || d.name, g: Math.round(d.beside / 1e9) }) });
+    for (const d of r.disks) opts.push({ name: d.name, beside: false,
+      label: (d.model || d.name) + " · " + Math.round(d.size / 1e9) + " GB" + (d.tran ? " · " + d.tran.toUpperCase() : "") });
+    let chosen = opts[0];
+    const sureText = el("span", {});
+    const paintSure = () => { sureText.textContent = t(chosen.beside ? "besideUnderstand" : "understand"); };
+    opts.forEach((o, i) => {
+      const radio = el("input", { type: "radio", name: "disk", value: String(i), checked: o === chosen });
+      radio.addEventListener("change", () => { chosen = o; paintSure(); });
+      panel.append(el("label", { class: "chk" }, radio, el("span", {}, o.label)));
+    });
+    for (const d of r.disks) if (d.windows && !(d.beside >= 24e9)) panel.append(el("div", { class: "muted", style: "font-size:12px" }, t("besideRoom", { d: d.model || d.name })));
+    paintSure();
     const keep = el("input", { type: "checkbox", checked: true });
     const sure = el("input", { type: "checkbox" });
     const go = el("button", { class: "danger", disabled: true }, t("installNow"));
@@ -2520,7 +2532,7 @@
     go.addEventListener("click", async () => {
       if (passError()) return;
       go.disabled = true;
-      const req = { cmd: "install.start", disk: chosen, keepData: keep.checked };
+      const req = { cmd: "install.start", disk: chosen.name, keepData: keep.checked, beside: chosen.beside };
       if (enc.checked) req.passphrase = p1.input.value;
       const s = await call(req);
       p1.input.value = p2.input.value = "";
@@ -2531,7 +2543,7 @@
     showTime(zoneBox, true);
     panel.append(zoneBox, el("label", { class: "chk" }, keep, el("span", {}, t("keepData"))),
       el("label", { class: "chk" }, enc, el("span", {}, t("encrypt"))), encBox,
-      el("label", { class: "chk" }, sure, el("span", {}, t("understand"))),
+      el("label", { class: "chk" }, sure, sureText),
       el("div", { class: "row" }, el("button", { onclick: renderMain }, t("back")), el("span", { class: "grow" }), go));
   }
 
