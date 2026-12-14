@@ -31,6 +31,13 @@ type request struct {
 	Zone       string `json:"zone,omitempty"`
 	Mac        string `json:"mac,omitempty"`
 	Printer    string `json:"printer,omitempty"`
+	// URI, Driver, Info and Address add a printer (printers.add,
+	// printers.go): a device printers.find listed with its driver, or an
+	// address the person typed.
+	URI     string `json:"uri,omitempty"`
+	Driver  string `json:"driver,omitempty"`
+	Info    string `json:"info,omitempty"`
+	Address string `json:"address,omitempty"`
 	// Web is orOS's own part of a problem report (Settings › System ›
 	// Report a problem, already shown to the person).
 	Web string `json:"web,omitempty"`
@@ -275,6 +282,23 @@ func handle(req request) reply {
 		return printersList()
 	case "printers.test":
 		return printTest(req.Printer)
+	case "printers.find":
+		return printersFind()
+	case "printers.add":
+		return printersAdd(req.URI, req.Driver, req.Info, req.Address)
+	case "printers.remove":
+		return printersRemove(req.Printer)
+	case "smartcard.list":
+		return smartcardList()
+	case "firmware.status":
+		return firmwareStatus()
+	case "firmware.check":
+		return firmwareCheck()
+	case "firmware.update":
+		if !ownerOnly() {
+			return reply{"ok": false, "error": "owner only"}
+		}
+		return firmwareUpdate(req.ID)
 	case "web.open":
 		return openWeb(webHome())
 	case "tor.open":

@@ -100,6 +100,21 @@ cups-client
 cups-browsed
 cups-filters
 ipp-usb
+# Printers that need a driver (K3, system/printers.go): Gutenprint (most
+# inkjets), HPLIP's hpcups (HP, without its Python tools), brlaser
+# (Brother lasers), splix (Samsung/Xerox SPL), foo2zjs (ZjStream and
+# other host-based lasers), escpr (Epson inkjets), c2esp (Kodak), ptouch
+# (Brother label printers) and the OpenPrinting PPDs for the rest.
+printer-driver-gutenprint
+printer-driver-hpcups
+printer-driver-brlaser
+printer-driver-splix
+printer-driver-foo2zjs
+printer-driver-escpr
+printer-driver-c2esp
+printer-driver-ptouch
+openprinting-ppds
+foomatic-db-compressed-ppds
 ghostscript
 avahi-daemon
 libnss-mdns
@@ -108,6 +123,21 @@ libnss-mdns
 # multifunction printers on the network (eSCL, WSD) and on USB (with ipp-usb)
 libsane1
 sane-airscan
+
+# Smart cards and signature tokens in Chromium (K4, system/smartcard.go):
+# pcscd and CCID readers, OpenSC's cards, p11-kit's proxy registered in
+# the user's NSS database (certutil, modutil)
+pcscd
+libccid
+opensc
+opensc-pkcs11
+p11-kit
+p11-kit-modules
+libnss3-tools
+# Firmware updates from the LVFS (K4, system/firmware.go)
+fwupd
+# Android phones and tablets in Disks and Files (K4, system/phones.go)
+jmtpfs
 
 # Bluetooth: headphones and speakers (PipeWire), mice and keyboards
 bluez

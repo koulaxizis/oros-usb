@@ -33,12 +33,21 @@ fi
 # Studio's Low latency switch (oros-system audio.go): PipeWire's small
 # buffer and the processor at full speed while it is on.
 /opt/oros/oros-system audio --session < /dev/null > /dev/null 2>&1 &
+# Smart cards (smartcard.go): p11-kit's proxy in Chromium's certificate
+# database, before Chromium starts.
+/opt/oros/oros-system smartcard --session < /dev/null >> "$HOME/oros/data/smartcard.log" 2>&1
+# Printers added in the System panel (printers.go): the system forgot
+# them at the restart, so their queues are made again.
+/opt/oros/oros-system printers --restore < /dev/null >> "$HOME/oros/data/printers.log" 2>&1 &
 # orOS Drive (drive.go): once it is set up, it mirrors its folders and
 # shows the orOS disk at ~/orOS while the session runs. OROS_DRIVE_DEVICE
 # gives each stick and installed disk its own folder in orOS
 # (drivename.go, DEV-ID) instead of the shared host name "oros".
+# Exported, because orOS can also set Drive up and start it later
+# through the launcher (Files › Local disk, PAIR-D).
+OROS_DRIVE_DEVICE="$(/opt/oros/oros-system drive --name 2>/dev/null)"
+export OROS_DRIVE_DEVICE
 if [ -x /opt/oros/drive/linux/orosdrive ] && [ -f "$HOME/.config/orOS Drive/app.json" ]; then
-	OROS_DRIVE_DEVICE="$(/opt/oros/oros-system drive --name 2>/dev/null)" \
 	/opt/oros/drive/linux/orosdrive run --no-tray --background < /dev/null >> "$HOME/oros/data/drive.log" 2>&1 &
 fi
 # Programs from the software center that work in the background once

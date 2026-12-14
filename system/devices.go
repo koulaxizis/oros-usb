@@ -266,6 +266,7 @@ func errFromOutput(out string) error {
 type printer struct {
 	Name    string `json:"name"`
 	Default bool   `json:"default,omitempty"`
+	Added   bool   `json:"added,omitempty"` // added in the panel (printers.go): it can be removed
 }
 
 // parsePrinters reads "lpstat -e" (one destination per line, network
@@ -295,7 +296,11 @@ func printersList() reply {
 		return fail(err, dests)
 	}
 	def, _ := runFor(5*time.Second, "lpstat", "-d")
-	return reply{"ok": true, "printers": parsePrinters(dests, def)}
+	list := parsePrinters(dests, def)
+	for i := range list {
+		list[i].Added = printerSaved(list[i].Name)
+	}
+	return reply{"ok": true, "printers": list}
 }
 
 // printTest prints CUPS's own test page, to check a printer works.

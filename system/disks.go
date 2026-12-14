@@ -30,6 +30,9 @@ type volume struct {
 	ReadOnly bool   `json:"readonly,omitempty"` // mounted read-only
 	Internal bool   `json:"internal"`
 	UUID     string `json:"uuid,omitempty"`
+	// Phone is an Android phone or tablet over USB (MTP, phones.go):
+	// Path "mtp:<usb port>", no size.
+	Phone bool `json:"phone,omitempty"`
 }
 
 // Filesystems Debian's kernel reads without extra packages.
@@ -81,10 +84,19 @@ func listVolumes() ([]volume, error) {
 	return vs, nil
 }
 
+// listAll is the Disks section's list: the disks, then phones (phones.go).
+func listAll() ([]volume, error) {
+	vs, err := listVolumes()
+	if err != nil {
+		return nil, err
+	}
+	return append(vs, phoneVolumes()...), nil
+}
+
 // disksMain is "oros-system disks": the Disks list as JSON, for the orOS
 // launcher's computer files (Files' "This computer"). No root needed.
 func disksMain() int {
-	vs, err := listVolumes()
+	vs, err := listAll()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error: "+err.Error())
 		return 1
@@ -274,7 +286,7 @@ func holdsWindows(dir string) bool {
 // readOnlyMounts are the mount points mounted read-only now.
 func readOnlyMounts() map[string]bool {
 	set := map[string]bool{}
-	b, _ := os.ReadFile("/proc/mounts")
+	b, _ := os.ReadFile(procMounts)
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
 		if len(f) > 3 && (f[3] == "ro" || strings.HasPrefix(f[3], "ro,")) {
@@ -285,7 +297,7 @@ func readOnlyMounts() map[string]bool {
 }
 
 func isMountpoint(dir string) bool {
-	b, _ := os.ReadFile("/proc/mounts")
+	b, _ := os.ReadFile(procMounts)
 	for _, line := range strings.Split(string(b), "\n") {
 		if f := strings.Fields(line); len(f) > 1 && f[1] == dir {
 			return true
@@ -324,6 +336,9 @@ func mountMain(args []string) int {
 		fmt.Fprintln(os.Stderr, "usage: oros-system mount --dev /dev/sdX1 [--unmount]")
 		return 2
 	}
+	if strings.HasPrefix(*dev, mtpPrefix) {
+		return mountPhoneMain(*dev, *off)
+	}
 	v, err := findVolume(*dev)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error: "+err.Error())
@@ -336,15 +351,39 @@ func mountMain(args []string) int {
 		}
 		return 0
 	}
-	uid, gid := "0", "0"
+	uid, gid := sudoOwner()
+	dir, err := mountVolume(v, uid, gid)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error: "+err.Error())
+		return 1
+	}
+	fmt.Println(dir)
+	return 0
+}
+
+// sudoOwner is the orOS user's uid and gid, who gets the opened files.
+func sudoOwner() (string, string) {
 	name := os.Getenv("SUDO_USER")
 	if name == "" {
 		name = "oros"
 	}
 	if u, err := user.Lookup(name); err == nil {
-		uid, gid = u.Uid, u.Gid
+		return u.Uid, u.Gid
 	}
-	dir, err := mountVolume(v, uid, gid)
+	return "0", "0"
+}
+
+func mountPhoneMain(dev string, off bool) int {
+	if off {
+		if err := unmountPhone(dev); err != nil {
+			fmt.Fprintln(os.Stderr, "Error: "+err.Error())
+			return 1
+		}
+		return 0
+	}
+	_ = unmountPhone("") // stale folders of unplugged phones first
+	uid, gid := sudoOwner()
+	dir, err := mountPhone(dev, uid, gid)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error: "+err.Error())
 		return 1
@@ -362,7 +401,11 @@ func downloadsDir() string {
 }
 
 func disksList() reply {
-	vs, err := listVolumes()
+	if len(stalePhoneMounts()) > 0 {
+		// A phone was unplugged while open: close its folder.
+		_, _ = rootRun("mount", "--dev", mtpPrefix+"gone", "--unmount")
+	}
+	vs, err := listAll()
 	if err != nil {
 		return fail(err, "")
 	}
