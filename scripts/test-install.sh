@@ -40,25 +40,23 @@ TABLE
 	mkdir -p "$WM/EFI/Microsoft/Boot"; echo "not really Windows" > "$WM/EFI/Microsoft/Boot/bootmgfw.efi"
 	umount "$WM"; losetup -d "$WINESP"
 	# The Windows partition: random data, checked after the install.
-	START3="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; p=json.load(sys.stdin)["partitiontable"]["partitions"][2]; print(p["start"])')"
+	START3="$(sfdisk -J "$OUT/disk.img" | jq -r '.partitiontable.partitions[2].start')"
 	dd if=/dev/urandom of="$OUT/disk.img" bs=1M count=64 seek=$((START3*512/1048576)) conv=notrunc status=none
-	before_table="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["partitiontable"]["partitions"]))')"
+	before_table="$(sfdisk -J "$OUT/disk.img" | jq -c '.partitiontable.partitions')"
 	before_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
 	"$BIN" install --beside --disk "$OUT/disk.img" --medium "$MNT" --home "$HOMES/oros" --progress "$OUT/install.json" --yes
 	after_win="$(dd if="$OUT/disk.img" bs=1M count=8292 status=none | sha256sum)"
 	[ "$before_win" = "$after_win" ] || { echo "the Windows partitions changed" >&2; exit 1; }
-	sfdisk -J "$OUT/disk.img" | python3 -c '
-import json, sys
-before = json.loads(sys.argv[1]); after = json.load(sys.stdin)["partitiontable"]["partitions"]
-old = {p["uuid"]: p for p in before}
-for p in after:
-	if p["uuid"] in old:
-		assert p == old.pop(p["uuid"]), ("changed", p)
-assert not old, ("gone", old)
-assert len(after) == len(before) + 2, after
-print("table ok:", [p.get("name") for p in after])
-' "$before_table"
-	LOOPESP="$(sfdisk -J "$OUT/disk.img" | python3 -c 'import json,sys; ps=[p for p in json.load(sys.stdin)["partitiontable"]["partitions"] if p.get("name")=="orOS"]; print(ps[0]["start"], ps[0]["size"])')"
+	# Every partition that was there is exactly the same (by UUID), none
+	# is gone, and two are new.
+	sfdisk -J "$OUT/disk.img" | jq -e --argjson before "$before_table" '
+		.partitiontable.partitions as $after
+		| ($before | map({key: .uuid, value: .}) | from_entries) as $old
+		| ([$after[] | select($old[.uuid] != null) | . == $old[.uuid]] | all)
+		and ([$after[] | select($old[.uuid] != null)] | length) == ($before | length)
+		and ($after | length) == ($before | length) + 2' >/dev/null || { echo "the partition table changed beyond the two new partitions" >&2; exit 1; }
+	echo "table ok: $(sfdisk -J "$OUT/disk.img" | jq -c '[.partitiontable.partitions[].name]')"
+	LOOPESP="$(sfdisk -J "$OUT/disk.img" | jq -r '[.partitiontable.partitions[] | select(.name == "orOS")][0] | "\(.start) \(.size)"')"
 	set -- $LOOPESP
 	OE="$(losetup -f --show -o $(($1*512)) --sizelimit $(($2*512)) "$OUT/disk.img")"
 	OM="$(mktemp -d)"; mount -o ro "$OE" "$OM"
