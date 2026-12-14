@@ -1,0 +1,109 @@
+name: security
+
+# Security releases (orOS USB gap list item 1, Chris 2026-12-14): the
+# monthly build alone left browser and kernel holes open for up to a month.
+# Every day this compares the packages of the latest release with Debian's
+# security archive (scripts/security-check.sh). A newer Chromium or kernel
+# publishes a security release the same day; other security fixes once the
+# latest release is a week old. The release is built from the latest
+# release's own commit (never unreleased work on main) with today's Debian
+# packages, through build.yml, after all of its tests; sticks then fetch
+# it by themselves (oros-system updateauto.go).
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only report, publish nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: security
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends ca-certificates curl jq xz-utils gh git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Compare the latest release with Debian's security archive
+        id: cmp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          rel="$(gh api "repos/$R/releases/latest")"
+          tag="$(jq -r .tag_name <<<"$rel")"
+          published="$(jq -r .published_at <<<"$rel")"
+          pk="$(jq -r '.assets[] | select(.name | endswith("-packages.txt")) | .id' <<<"$rel" | head -1)"
+          [ -n "$pk" ] || { echo "the latest release $tag has no packages list"; exit 1; }
+          gh api -H 'Accept: application/octet-stream' "repos/$R/releases/assets/$pk" > packages.txt
+          for c in main contrib non-free non-free-firmware; do
+            curl -fsSL --retry 3 "https://security.debian.org/debian-security/dists/trixie-security/$c/binary-amd64/Packages.xz" | xz -d > "Packages-$c"
+          done
+          scripts/security-check.sh packages.txt Packages-* > newer.txt
+          echo "Latest release: $tag ($published)"
+          echo "Packages with security fixes since: $(wc -l < newer.txt)"
+          cat newer.txt
+          {
+            echo "### Security check of $tag"
+            echo
+            if [ -s newer.txt ]; then echo '```'; cat newer.txt; echo '```'; else echo "Nothing newer in trixie-security."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          urgent=no
+          if grep -Eq '^(chromium|chromium-common|chromium-sandbox|linux-image-[^[:space:]]*)[[:space:]]' newer.txt; then urgent=yes; fi
+          age=$(( ( $(date -u +%s) - $(date -u -d "$published" +%s) ) / 86400 ))
+          # The base: the latest release without an earlier security suffix.
+          base="${tag%-s[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]}"
+          new="$base-s$(date -u +%Y%m%d)"
+          go=no
+          if [ -s newer.txt ] && { [ "$urgent" = yes ] || [ "$age" -ge 7 ]; }; then go=yes; fi
+          if gh api "repos/$R/git/ref/tags/$new" >/dev/null 2>&1; then echo "$new exists already"; go=no; fi
+          busy=$(gh api "repos/$R/actions/workflows/build.yml/runs?status=in_progress&per_page=1" --jq .total_count)
+          queued=$(gh api "repos/$R/actions/workflows/build.yml/runs?status=queued&per_page=1" --jq .total_count)
+          if [ "$go" = yes ] && [ $((busy + queued)) -gt 0 ]; then echo "a build is running; tomorrow's check tries again"; go=no; fi
+          echo "urgent=$urgent age=${age}d go=$go new=$new"
+          {
+            echo "tag=$tag"
+            echo "new=$new"
+            echo "go=$go"
+          } >> "$GITHUB_OUTPUT"
+      - name: Publish the security release (build.yml on the latest release's commit)
+        if: steps.cmp.outputs.go == 'yes' && inputs.dry != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          TAG: ${{ steps.cmp.outputs.tag }}
+          NEW: ${{ steps.cmp.outputs.new }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$R/commits/$TAG" --jq .sha)"
+          # build.yml takes the tag to create from its input; a dispatch on a
+          # tag ref would take that tag instead, so the build runs on a branch
+          # that points at the release's commit. Only this workflow moves it.
+          b=security-release-base
+          if gh api "repos/$R/git/ref/heads/$b" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$R/git/refs/heads/$b" -f sha="$sha" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$R/git/refs" -f ref="refs/heads/$b" -f sha="$sha" >/dev/null
+          fi
+          gh api -X POST "repos/$R/actions/workflows/build.yml/dispatches" -f ref="$b" -f "inputs[tag]=$NEW"
+          echo "build.yml started for $NEW on $sha ($TAG)" | tee -a "$GITHUB_STEP_SUMMARY"

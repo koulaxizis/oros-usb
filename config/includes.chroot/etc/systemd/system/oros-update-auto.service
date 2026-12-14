@@ -1,0 +1,16 @@
+# Automatic system update (oros-system updateauto.go): downloads a newer
+# orOS USB release (also the security releases of security.yml) into the
+# free slot, exactly as System › System update does; the new system starts
+# at the next start. Off when the owner turned it off, without a
+# persistence partition, on a metered network. Not during the boot tests.
+[Unit]
+Description=orOS automatic system update
+ConditionPathExists=!/home/.oros-selftest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/oros/oros-system update --auto
+Nice=10
+IOSchedulingClass=idle

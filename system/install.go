@@ -29,6 +29,10 @@ type progress struct {
 	Percent int    `json:"percent"`
 	Done    bool   `json:"done"`
 	Error   string `json:"error,omitempty"`
+	// Version and Auto: a system update that finished (update.go), and
+	// whether the automatic one made it (updateauto.go).
+	Version string `json:"version,omitempty"`
+	Auto    bool   `json:"auto,omitempty"`
 }
 
 type installOpts struct {

@@ -45,6 +45,12 @@ jobs:
           apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot \
             chromium python3 fonts-noto-core wlr-randr
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Security check script (security.yml) on a sample
+        run: |
+          printf 'chromium\t156.0.1-1~deb13u1\tchromium\t156.0.1-1~deb13u1\nlibc6:amd64\t2.41-12\tglibc\t2.41-12\nzlib1g\t1:1.3-1\tzlib\t1:1.3-1\n' > /tmp/pk.txt
+          printf 'Package: chromium\nVersion: 156.0.2-1~deb13u1\n\nPackage: libc6\nVersion: 2.41-12+deb13u1\n\nPackage: zlib1g\nVersion: 1:1.2-9\n\nPackage: other\nVersion: 9\n' > /tmp/Packages
+          scripts/security-check.sh /tmp/pk.txt /tmp/Packages | tee /tmp/newer.txt
+          test "$(cut -f1 /tmp/newer.txt | tr '\n' ' ')" = "chromium libc6 "
       - name: Window test (real labwc and Chromium)
         run: |
           (cd system && go build -buildvcs=false -o /tmp/oros-system .)
@@ -87,9 +93,13 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          case "$GITHUB_REF" in
-            refs/tags/v*) TAG="$GITHUB_REF_NAME" ;;
-          esac
+          # A tag given to a manual run wins over the ref it runs on
+          # (security.yml runs this on its own branch with a new tag).
+          if [ -z "$TAG" ]; then
+            case "$GITHUB_REF" in
+              refs/tags/v*) TAG="$GITHUB_REF_NAME" ;;
+            esac
+          fi
           # Monthly builds are betas until orOS USB leaves beta.
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then TAG="v$(date -u +%Y.%m.%d)-beta"; fi
           if [ -n "$TAG" ]; then

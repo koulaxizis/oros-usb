@@ -1,0 +1,11 @@
+# 10 minutes after each start, then every 6 hours (oros-update-auto.service).
+[Unit]
+Description=orOS automatic system update
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

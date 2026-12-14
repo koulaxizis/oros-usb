@@ -61,6 +61,8 @@
       updateAvail: "New system {v} ({mb} MB). Your files and settings stay.", updateNow: "Download and install",
       updating: "Downloading the new system… {p}%", updated: "Done. Restart to start the new system.",
       updateNoPersist: "Updates need a persistence partition on the stick.",
+      updateAuto: "Download new systems by themselves", updateAutoHint: "Security fixes for the browser and the system arrive within a day, not only once a month. Never on a metered connection; the new system starts at the next restart.",
+      updateReady: "A new system ({v}) is ready, with security fixes. It starts at the next restart.",
       error: "Error: {e}", web: "Internet", webTitle: "Open a web browser window (minimize or close it to return to orOS)",
       tor: "Tor", torTitle: "Open Tor Browser for private browsing (close it to return to orOS)",
       torAsk: "The first time, Tor Browser (about 110 MB) is downloaded from torproject.org and checked. Continue?",
@@ -190,6 +192,8 @@
       updateAvail: "Νέο σύστημα {v} ({mb} MB). Τα αρχεία και οι ρυθμίσεις σου μένουν.", updateNow: "Λήψη και εγκατάσταση",
       updating: "Λήψη του νέου συστήματος… {p}%", updated: "Έτοιμο. Κάνε επανεκκίνηση για να ξεκινήσει το νέο σύστημα.",
       updateNoPersist: "Οι ενημερώσεις χρειάζονται διαμέρισμα persistence στο stick.",
+      updateAuto: "Λήψη νέων συστημάτων αυτόματα", updateAutoHint: "Οι διορθώσεις ασφαλείας του browser και του συστήματος έρχονται μέσα σε μία μέρα, όχι μόνο μία φορά τον μήνα. Ποτέ σε σύνδεση με χρέωση ανά MB· το νέο σύστημα ξεκινά στην επόμενη επανεκκίνηση.",
+      updateReady: "Ένα νέο σύστημα ({v}) είναι έτοιμο, με διορθώσεις ασφαλείας. Ξεκινά στην επόμενη επανεκκίνηση.",
       error: "Σφάλμα: {e}", web: "Internet", webTitle: "Άνοιγμα παραθύρου για το διαδίκτυο (ελαχιστοποίησέ το ή κλείσ' το για να γυρίσεις στο orOS)",
       tor: "Tor", torTitle: "Άνοιγμα του Tor Browser για ιδιωτική περιήγηση (κλείσ' το για να γυρίσεις στο orOS)",
       torAsk: "Την πρώτη φορά το Tor Browser (περίπου 110 MB) κατεβαίνει από το torproject.org και ελέγχεται. Συνέχεια;",
@@ -614,9 +618,18 @@
 
   async function refresh() {
     const r = await call({ cmd: "status" });
-    if (r.ok) { state = r; applyPlatform(); aiRefresh(); claudeRefresh(); }
+    if (r.ok) { state = r; applyPlatform(); aiRefresh(); claudeRefresh(); readyNotice(r); }
     paintButton();
     if (panel && view === "main" && main) paintMain();
+  }
+
+  // A new system waits for the next start (the automatic update or System
+  // update): said once per version, with Restart now, for the owner.
+  function readyNotice(r) {
+    const v = r.updateReady;
+    if (!v || r.notOwner || portable()) return;
+    try { if (sessionStorage.getItem("oros-update-ready") === v) return; sessionStorage.setItem("oros-update-ready", v); } catch (e) {}
+    toast(t("updateReady", { v }), { label: t("restart"), fn: () => call({ cmd: "power.reboot" }) });
   }
 
   function close() {
@@ -2044,6 +2057,7 @@
   // persistence partition, then a restart starts it.
   async function showUpdate(box) {
     const st = await call({ cmd: "update.status" });
+    if (!portable()) autoUpdateSwitch(box);
     if (st.ok && st.running) return followUpdate(box);
     if (st.ok && st.progress && st.progress.done && !st.progress.error) {
       box.replaceChildren(el("div", { class: "msg" }, t(portable() ? "appUpdated" : "updated")));
@@ -2051,6 +2065,22 @@
     }
     box.replaceChildren(el("div", { class: "row" }, el("button", { onclick: () => checkUpdate(box) }, t("updateCheck"))));
     if (st.ok && st.progress && st.progress.error) box.append(el("div", { class: "msg err" }, t("error", { e: st.progress.error })));
+  }
+
+  // The automatic system update (oros-system updateauto.go, on unless the
+  // owner turns it off): a switch of its own after the update box, which
+  // the box's own repaints leave in place.
+  async function autoUpdateSwitch(box) {
+    const r = await call({ cmd: "update.auto.get" });
+    if (!r.ok || !box.isConnected || (box.nextSibling && box.nextSibling.id === "oros-update-auto")) return;
+    const cb = el("input", { type: "checkbox", checked: !!r.auto, onchange: async () => {
+      cb.disabled = true;
+      const s = await call({ cmd: "update.auto.set", on: cb.checked });
+      cb.disabled = false;
+      if (!s.ok) { cb.checked = !cb.checked; toast(t("error", { e: s.error })); }
+    } });
+    box.after(el("label", { id: "oros-update-auto", class: "row", style: "margin-top:6px" }, cb,
+      el("div", { class: "grow" }, el("div", {}, t("updateAuto")), el("div", { class: "muted" }, t("updateAutoHint")))));
   }
 
   async function checkUpdate(box) {
