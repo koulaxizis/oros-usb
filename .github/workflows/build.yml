@@ -20,6 +20,14 @@ on:
 permissions:
   contents: write
 
+# A new push to a pull request cancels that pull request's build still
+# running (a build takes over an hour). Pushes to main, tags, the monthly
+# build and dispatches (security releases) each get a group of their own
+# and are never cancelled.
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Debian's golang-go is older than the toolchain pinned in system/go.mod;
 # Go downloads the pinned, checksum-verified toolchain on first use.
 env:
