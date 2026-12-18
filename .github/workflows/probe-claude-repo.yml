@@ -31,8 +31,6 @@ jobs:
           gpg --batch --verify Release.gpg.nc Release.nc || true
           curl -sSI "$B/apt/stable/dists/stable/main/binary-amd64/Packages" | grep -iE '^(HTTP|last-modified|etag)'
           mkdir -p out && cp Release Release.gpg key.asc out/
+          cat out/headers-go.txt || true
+          for f in Release Release.gpg key.asc; do echo "B64BEGIN $f"; base64 -w0 $f; echo; echo "B64END $f"; done
           curl -sS -D out/headers-go.txt -H 'Accept-Encoding: gzip' -o out/Release.gz-maybe "$R/Release"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: claude-repo
-          path: out/
