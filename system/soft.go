@@ -170,10 +170,32 @@ func writeSoftProgress(file string, p softProgress) {
 
 // flatpakInstalled lists the apps flatpak has in the home folder, with
 // their version.
+// flatpakListCache keeps the last list that flatpak gave. "flatpak list"
+// can fail for a moment while another install writes the installation;
+// an empty list then made installed programs, and the sections that
+// follow them, vanish from Settings for one refresh (beta.14 report).
+var flatpakListCache = func() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, "oros", "data", "flatpak-list.txt")
+}
+
 func flatpakInstalled() map[string]string {
+	cache := flatpakListCache()
 	out, err := exec.Command(flatpakBin, "--user", "list", "--app", "--columns=application,version").Output()
 	if err != nil {
+		if b, rerr := os.ReadFile(cache); rerr == nil && cache != "" {
+			return parseFlatpakList(string(b))
+		}
 		return map[string]string{}
+	}
+	if cache != "" {
+		if old, _ := os.ReadFile(cache); string(old) != string(out) {
+			_ = os.WriteFile(cache+".tmp", out, 0o644)
+			_ = os.Rename(cache+".tmp", cache)
+		}
 	}
 	return parseFlatpakList(string(out))
 }
@@ -230,6 +252,9 @@ func softList() reply {
 			}
 		case "addon":
 			r["installed"] = addons[it.ID]
+			// Whether Chromium has it yet: a chosen add-on that never
+			// arrives showed as ticked all the same (beta.14 report).
+			r["present"] = addonPresent(home, it.ID)
 		case "builtin":
 			r["installed"] = builtinInstalled(home, it.ID)
 		}
@@ -350,20 +375,61 @@ func softOpen(id string) reply {
 	if _, ok := flatpakInstalled()[id]; !ok {
 		return reply{"ok": false, "error": "not installed"}
 	}
-	cmd := exec.Command("/bin/sh", "-c", softShell, "oros-soft", flatpakBin, id, selfPath())
+	return startProgram(softShell, "soft-run.log", softOpenWait, flatpakBin, id, selfPath())
+}
+
+// softShell runs a program and gives orOS the screen back when it ends;
+// it writes how the program ended into the log, so a program that cannot
+// start says why (beta.14 report: Steam, itch.io and Proton Mail Bridge
+// "never open", and nothing showed what happened).
+const softShell = `"$1" run "$2"; echo "== exit $?"; "$3" windows --fill; exit 0`
+
+// softOpenWait is how long "Open" waits to see whether a program ends at
+// once (it could not start); one still running then counts as opened.
+var softOpenWait = 8 * time.Second
+
+// startProgram starts shell with args in its own session, its output in
+// the data folder's log, and waits up to wait: a program that ends with
+// an error by then is an error with the log's last lines.
+func startProgram(shell, log string, wait time.Duration, args ...string) reply {
+	cmd := exec.Command("/bin/sh", append([]string{"-c", shell, "oros-run"}, args...)...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
-	if f := logFile("soft-run.log"); f != nil {
+	var logPath string
+	if f := logFile(log); f != nil {
+		logPath = f.Name()
 		cmd.Stdout, cmd.Stderr = f, f
 		defer f.Close()
 	}
 	if err := cmd.Start(); err != nil {
 		return fail(err, "")
 	}
-	go func() { _ = cmd.Wait() }()
+	done := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(wait):
+		return reply{"ok": true, "started": true}
+	}
+	if logPath == "" {
+		return reply{"ok": true, "started": true}
+	}
+	b, _ := os.ReadFile(logPath)
+	out := string(b)
+	if i := strings.LastIndex(out, "== exit "); i >= 0 && !strings.HasPrefix(out[i:], "== exit 0\n") {
+		var keep []string
+		for _, l := range strings.Split(lastLines(out[:i], 6), "\n") {
+			if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "== ") {
+				keep = append(keep, l)
+			}
+		}
+		msg := strings.Join(keep, "\n")
+		if msg == "" {
+			msg = strings.TrimSpace(strings.SplitN(out[i:], "\n", 2)[0])
+		}
+		return reply{"ok": false, "error": msg}
+	}
 	return reply{"ok": true, "started": true}
 }
-
-const softShell = `"$1" run "$2"; "$3" windows --fill; exit 0`
 
 // backgroundApps are the catalog's programs that start with every session
 // once installed, with their arguments: Proton Mail Bridge serves orOS
