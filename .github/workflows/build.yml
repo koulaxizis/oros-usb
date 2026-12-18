@@ -369,8 +369,17 @@ jobs:
             NOTES="$(printf '%s\n\n%s\n\n%s' "$BETA_EN" "$BETA_EL" "$NOTES")" ;;
           esac
           scripts/update-assets.sh "out/orOS-USB-$VERSION.iso" out/update "$VERSION" "out/orOS-USB-$VERSION-nvidia.raw"
+          # Checksums to verify a download (as orOS Portable and Drive):
+          # a .sha256 beside the ISO and the NVIDIA pack
+          # (sha256sum -c orOS-USB-<version>.iso.sha256) and
+          # SHA256SUMS.txt for every file of the release.
+          (cd out && for f in "orOS-USB-$VERSION.iso" "orOS-USB-$VERSION-nvidia.raw"; do sha256sum "$f" > "$f.sha256"; done)
+          (cd out && sha256sum "orOS-USB-$VERSION.iso" "orOS-USB-$VERSION-nvidia.raw" "orOS-USB-$VERSION-sources.txt" "orOS-USB-$VERSION-packages.txt" \
+            && cd update && sha256sum update.json filesystem.squashfs vmlinuz initrd.img) > out/SHA256SUMS.txt
+          cat out/SHA256SUMS.txt
           gh release create "$TAG" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
             "out/orOS-USB-$VERSION.iso" out/update/update.json out/update/filesystem.squashfs out/update/vmlinuz out/update/initrd.img \
             "out/orOS-USB-$VERSION-nvidia.raw" \
             "out/orOS-USB-$VERSION-sources.txt" "out/orOS-USB-$VERSION-packages.txt" \
+            "out/orOS-USB-$VERSION.iso.sha256" "out/orOS-USB-$VERSION-nvidia.raw.sha256" out/SHA256SUMS.txt \
             --title "$TITLE" --notes "$NOTES"
