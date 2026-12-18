@@ -40,8 +40,9 @@ var reportCommands = [][]string{
 	{"nmcli", "general"},
 	{"nmcli", "device"},
 	{"lpstat", "-t"},
-	{"rfkill"},
 	{"bluetoothctl", "show"},
+	// Add-ons chosen in Settings › Software and what Chromium has of them.
+	{"sh", "-c", "cat /etc/chromium/policies/managed/oros-addons.json; ls -l \"$HOME\"/oros/data/profile/Default/Extensions"},
 	{"journalctl", "--list-boots", "--no-pager"},
 	{"journalctl", "-b", "-1", "--no-pager", "-o", "short-monotonic", "-n", "1500"},
 	{"journalctl", "-b", "0", "--no-pager", "-o", "short-monotonic", "-n", "1500"},
@@ -58,6 +59,8 @@ var reportLogs = []struct {
 	{"update.log", 200},
 	{"oros-system.log", 200},
 	{"bridge.log", 100},
+	// The last program opened from Settings › Software (soft.go).
+	{"soft-run.log", 100},
 	{"web.log", 200},
 	{"profile/chrome_debug.log", 400},
 	{"web/chrome_debug.log", 200},
@@ -90,6 +93,9 @@ func writeReport(home, web string) (string, error) {
 	// First, what the session watchdog did (a window that never painted).
 	b.WriteString("\n===== recoveries (session watchdog)\n")
 	b.WriteString(watchdogLines(filepath.Join(data, "session.log")))
+	// Radio switches (the image has no rfkill program).
+	b.WriteString("\n===== radio switches (/sys/class/rfkill)\n")
+	b.WriteString(rfkillReport())
 	for _, c := range reportCommands {
 		fmt.Fprintf(&b, "\n===== %s\n", strings.Join(c, " "))
 		out, err := runFor(20*time.Second, c[0], c[1:]...)

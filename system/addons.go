@@ -160,3 +160,13 @@ func writeAddonPolicy(file string, b []byte) error {
 	}
 	return os.Rename(tmp, file)
 }
+
+// addonPresent: Chromium has unpacked the add-on into the orOS browser
+// profile (Default/Extensions/<id>/<version>).
+func addonPresent(home, id string) bool {
+	if !addonIDRe.MatchString(id) {
+		return false
+	}
+	m, _ := filepath.Glob(filepath.Join(webProfile(home), "Default", "Extensions", id, "*", "manifest.json"))
+	return len(m) > 0
+}
