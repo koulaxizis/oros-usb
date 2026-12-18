@@ -87,7 +87,7 @@
       bt: "Bluetooth", btFind: "Find devices", btSearching: "Searching for 10 seconds… put the device in pairing mode.",
       btNone: "No new devices found. Is the device in pairing mode?", btPair: "Pair", btPairing: "Pairing…",
       btPasskey: "Type {k} on the keyboard, then press Enter.", btConnect: "Connect", btDisconnect: "Disconnect",
-      btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off",
+      btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off", btHard: "Bluetooth is switched off by this computer's wireless key or switch (often Fn and a key with an aeroplane or an antenna). Turn it on there, then here.",
       printers: "Printers", printTest: "Test page", printSent: "Test page sent to {p}.",
       diskPhone: "Phone or tablet", phoneHint: "A phone appears here when it is plugged in, unlocked and set to File transfer.",
       cards: "Card readers", cardIn: "Card inserted", cardOut: "No card", cardHint: "Sites that ask for a certificate offer the card's, and the browser asks for its PIN.",
@@ -117,7 +117,8 @@
       gamesLib: "Game library on another disk", gamesLibHint: "Games take a lot of space. Choose a disk formatted for Linux (ext4, btrfs or xfs), 16 GB or more: orOS opens it at every start.",
       gamesLibOn: "Games go to {d}, folder {p}. In Steam add it once under Settings › Storage › Add drive; in Heroic or Lutris choose it as the install folder.",
       gamesLibAway: "The game disk {d} is not plugged in.", gamesLibUse: "Use for games", gamesLibOff: "Stop using it for games",
-      gamesLibNone: "No disk here can hold games. Disks formatted for Windows (NTFS, exFAT) cannot keep Windows games working: format one as ext4 first.",
+      gamesLibHere: "Games go on the orOS disk, which has {f} GB free. Nothing to do unless you need more room.", gamesLibHereNoFree: "Games go on the orOS disk. Nothing to do unless you need more room.",
+      gamesLibNone: "For more room, plug in a second disk formatted for Linux (ext4, btrfs or xfs), 16 GB or more. Disks formatted for Windows (NTFS, exFAT) cannot keep Windows games working.",
       gamesLibAsk: "Use {d} for games? Nothing on it is erased; orOS adds a Games folder.",
       soft: "Software", softHint: "Programs tried on orOS. They install onto this stick, stay after a restart and update by themselves.",
       console: "Console mode", consoleHint: "Steam's Big Picture alone on the screen, for the television and a controller. To come back to orOS: Power › Exit Steam.",
@@ -132,7 +133,7 @@
       softError: "That did not work: {e}", softNoSpace: "Not enough free space: about {s} GB is needed.",
       softNoPersist: "Programs need a stick with a persistence partition (or orOS installed on the computer): without one they would be gone at shutdown.",
       softOwner: "Only the stick's owner adds or removes programs and add-ons.",
-      softAddonOn: "On", softAddonHint: "The add-on installs in the Internet window in a few seconds and updates by itself; turn it off to remove it.",
+      softAddonOn: "On", softAddonHint: "The add-on installs in the Internet window in a few seconds and updates by itself; turn it off to remove it.", softAddonWaiting: "Not in the Internet window yet. If it is still missing after a restart of orOS, send a problem report.",
       softMore: "More choices", softFree: "Free space: {f} GB",
       proton: "GE-Proton", protonHint: "Proton with extra game fixes, often what a game on an NVIDIA card needs. In Steam pick it once per game: Properties › Compatibility › GE-Proton (orOS); from then on that game always runs the newest one.",
       protonHave: "Installed: {v}", protonNone: "Not installed yet.", protonUpdate: "Update GE-Proton", protonInstall: "Install GE-Proton",
@@ -246,7 +247,7 @@
       bt: "Bluetooth", btFind: "Εύρεση συσκευών", btSearching: "Αναζήτηση για 10 δευτερόλεπτα… βάλε τη συσκευή σε λειτουργία σύζευξης.",
       btNone: "Δεν βρέθηκαν νέες συσκευές. Είναι η συσκευή σε λειτουργία σύζευξης;", btPair: "Σύζευξη", btPairing: "Σύζευξη…",
       btPasskey: "Πληκτρολόγησε {k} στο πληκτρολόγιο και πάτα Enter.", btConnect: "Σύνδεση", btDisconnect: "Αποσύνδεση",
-      btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό",
+      btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό", btHard: "Το Bluetooth το έχει κλείσει το πλήκτρο ή ο διακόπτης ασύρματων του υπολογιστή (συχνά Fn και ένα πλήκτρο με αεροπλάνο ή κεραία). Άνοιξέ το από εκεί και μετά εδώ.",
       printers: "Εκτυπωτές", printTest: "Δοκιμαστική σελίδα", printSent: "Η δοκιμαστική σελίδα στάλθηκε στον {p}.",
       diskPhone: "Κινητό ή tablet", phoneHint: "Ένα κινητό εμφανίζεται εδώ όταν είναι συνδεδεμένο, ξεκλείδωτο και σε Μεταφορά αρχείων.",
       cards: "Αναγνώστες καρτών", cardIn: "Υπάρχει κάρτα", cardOut: "Χωρίς κάρτα", cardHint: "Οι ιστότοποι που ζητούν πιστοποιητικό προτείνουν αυτό της κάρτας και ο browser ζητά το PIN της.",
@@ -275,7 +276,8 @@
       gamesLib: "Βιβλιοθήκη παιχνιδιών σε άλλο δίσκο", gamesLibHint: "Τα παιχνίδια πιάνουν πολύ χώρο. Διάλεξε δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω: το orOS τον ανοίγει σε κάθε εκκίνηση.",
       gamesLibOn: "Τα παιχνίδια πάνε στον δίσκο {d}, φάκελος {p}. Στο Steam πρόσθεσέ τον μία φορά από Settings › Storage › Add drive· στο Heroic ή στο Lutris διάλεξέ τον ως φάκελο εγκατάστασης.",
       gamesLibAway: "Ο δίσκος παιχνιδιών {d} δεν είναι συνδεδεμένος.", gamesLibUse: "Χρήση για παιχνίδια", gamesLibOff: "Να μη χρησιμοποιείται για παιχνίδια",
-      gamesLibNone: "Κανένας δίσκος εδώ δεν μπορεί να κρατήσει παιχνίδια. Οι δίσκοι με μορφή Windows (NTFS, exFAT) δεν κρατούν σωστά τα παιχνίδια των Windows: μορφοποίησε πρώτα έναν ως ext4.",
+      gamesLibHere: "Τα παιχνίδια μπαίνουν στον δίσκο του orOS, που έχει {f} GB ελεύθερα. Δεν χρειάζεται να κάνεις κάτι, εκτός αν θέλεις περισσότερο χώρο.", gamesLibHereNoFree: "Τα παιχνίδια μπαίνουν στον δίσκο του orOS. Δεν χρειάζεται να κάνεις κάτι, εκτός αν θέλεις περισσότερο χώρο.",
+      gamesLibNone: "Για περισσότερο χώρο, σύνδεσε δεύτερο δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω. Οι δίσκοι με μορφή Windows (NTFS, exFAT) δεν κρατούν σωστά τα παιχνίδια των Windows.",
       gamesLibAsk: "Να χρησιμοποιηθεί ο δίσκος {d} για παιχνίδια; Τίποτα δεν σβήνεται· το orOS προσθέτει έναν φάκελο Games.",
       soft: "Λογισμικό", softHint: "Προγράμματα που δοκιμάσαμε στο orOS. Εγκαθίστανται σε αυτό το stick, μένουν μετά από επανεκκίνηση και ενημερώνονται μόνα τους.",
       console: "Λειτουργία κονσόλας", consoleHint: "Το Big Picture του Steam μόνο του στην οθόνη, για την τηλεόραση και χειριστήριο. Για επιστροφή στο orOS: Power › Exit Steam.",
@@ -290,7 +292,7 @@
       softError: "Δεν έγινε: {e}", softNoSpace: "Δεν φτάνει ο ελεύθερος χώρος: χρειάζονται περίπου {s} GB.",
       softNoPersist: "Τα προγράμματα χρειάζονται stick με persistence (ή orOS εγκατεστημένο στον υπολογιστή): χωρίς αυτό θα χάνονταν στο κλείσιμο.",
       softOwner: "Μόνο ο κάτοχος του stick προσθέτει ή αφαιρεί προγράμματα και πρόσθετα.",
-      softAddonOn: "Ενεργό", softAddonHint: "Το πρόσθετο εγκαθίσταται στο παράθυρο Internet σε λίγα δευτερόλεπτα και ενημερώνεται μόνο του· απενεργοποίησέ το για να αφαιρεθεί.",
+      softAddonOn: "Ενεργό", softAddonHint: "Το πρόσθετο εγκαθίσταται στο παράθυρο Internet σε λίγα δευτερόλεπτα και ενημερώνεται μόνο του· απενεργοποίησέ το για να αφαιρεθεί.", softAddonWaiting: "Δεν είναι ακόμα στο παράθυρο Διαδικτύου. Αν λείπει και μετά από επανεκκίνηση του orOS, στείλε αναφορά προβλήματος.",
       softMore: "Περισσότερες επιλογές", softFree: "Ελεύθερος χώρος: {f} GB",
       proton: "GE-Proton", protonHint: "Το Proton με επιπλέον διορθώσεις για παιχνίδια, συχνά αυτό που χρειάζεται ένα παιχνίδι σε κάρτα NVIDIA. Στο Steam το διαλέγεις μία φορά ανά παιχνίδι: Properties › Compatibility › GE-Proton (orOS)· από εκεί και πέρα το παιχνίδι τρέχει πάντα το νεότερο.",
       protonHave: "Εγκατεστημένο: {v}", protonNone: "Δεν έχει εγκατασταθεί ακόμη.", protonUpdate: "Ενημέρωση GE-Proton", protonInstall: "Εγκατάσταση GE-Proton",
@@ -1249,7 +1251,7 @@
   // installs them. orOS's own (local AI, Claude, Tor, NVIDIA) keep their
   // own sections. The page opens this section with the DOM event
   // "oros-soft" ("open").
-  let softTimer = null, softBoxEl = null;
+  let softTimer = null, softBoxEl = null, softSubs = {};
   const nameOf = (it) => (it.name && (it.name[lang()] || it.name.en)) || it.id;
   async function showSoftBox(box) {
     softBoxEl = box;
@@ -1257,6 +1259,13 @@
     if (box !== softBoxEl || !box.isConnected) return;
     if (!st.ok) { box.replaceChildren(); return; }
     const again = () => showSoftBox(box);
+    // The sections below fill themselves a moment later. While something
+    // installs this whole box is drawn again every 1.5 s: new empty
+    // sections each time made the page jump up and down (beta.14 report,
+    // 2026-12-16), so each keeps its element, and what it showed, until
+    // its own answer comes.
+    if (softSubs.box !== box) softSubs = { box };
+    const sub = (k) => softSubs[k] || (softSubs[k] = el("div", {}));
     const parts = [el("h3", { id: "oros-soft-section" }, t("soft")), el("div", { class: "muted" }, t("softHint"))];
     const msg = el("div", {});
     const owner = st.owner !== false && !state.notOwner;
@@ -1319,24 +1328,24 @@
     }
     if (st.running && p.action === "update" && p.id !== "ge-proton") parts.push(progressLine());
     if (apps.some((i) => i.id === "com.valvesoftware.Steam")) {
-      const con = el("div", {});
+      const con = sub("con");
       parts.push(con);
       showConsole(con, owner, fail);
     }
     if (apps.some((i) => i.id === "com.valvesoftware.Steam" && i.installed)) {
-      const pr = el("div", {});
+      const pr = sub("proton");
       parts.push(pr);
       showProton(pr, owner, st, fail, again);
     }
     if (apps.some((i) => i.section === "games" && i.installed)) {
-      const gt = el("div", {});
+      const gt = sub("tools");
       parts.push(gt);
       showGameTools(gt, owner, fail);
     }
     if (apps.some((i) => i.section === "games") && st.persistent) {
-      const lib = el("div", {});
+      const lib = sub("lib");
       parts.push(lib);
-      showGamesLib(lib, owner, msg);
+      showGamesLib(lib, owner, msg, st.freeMB);
     }
     if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("softNoPersist")));
     else if (!owner) parts.push(el("div", { class: "muted" }, t("softOwner")));
@@ -1351,8 +1360,10 @@
           box2.disabled = false;
           if (!r.ok) { box2.checked = !box2.checked; fail(r); }
         } });
-        parts.push(el("label", { class: "row", style: "margin-top:6px" }, box2,
-          el("div", { class: "grow" }, el("div", {}, nameOf(it)), el("div", { class: "muted" }, (it.summary && (it.summary[lang()] || it.summary.en)) || ""))));
+        const info = el("div", { class: "grow" }, el("div", {}, nameOf(it)), el("div", { class: "muted" }, (it.summary && (it.summary[lang()] || it.summary.en)) || ""));
+        // Chosen but not in the Internet window yet: say so, not just a tick.
+        if (it.installed && it.present === false) info.append(el("div", { class: "muted" }, t("softAddonWaiting")));
+        parts.push(el("label", { class: "row", style: "margin-top:6px" }, box2, info));
       }
       parts.push(el("div", { class: "muted", style: "margin-top:4px" }, t("softAddonHint")));
     }
@@ -1503,7 +1514,7 @@
   }
 
   // The game library on another disk (oros-system gamesdisk.go).
-  async function showGamesLib(box, owner, msg) {
+  async function showGamesLib(box, owner, msg, freeMB) {
     const g = await call({ cmd: "games.disk" });
     if (!g.ok || !box.isConnected) return;
     const diskName = (d) => (d.label || d.model || d.path) + " · " + gb(Math.round((d.size || 0) / 1e6)) + " GB";
@@ -1512,7 +1523,7 @@
       b.disabled = true;
       const r = await call({ cmd: "games.diskSet", disk: path });
       if (!r.ok) { b.disabled = false; msg.replaceChildren(el("div", { class: "msg err" }, t("softError", { e: r.error }))); return; }
-      showGamesLib(box, owner, msg);
+      showGamesLib(box, owner, msg, freeMB);
     };
     const chosen = g.chosen;
     if (chosen) {
@@ -1524,10 +1535,16 @@
         parts.push(el("div", { class: "row", style: "margin-top:6px" }, off));
       }
     } else {
-      parts.push(el("div", { class: "muted" }, t("gamesLibHint")));
       const ok = (g.disks || []).filter((d) => !d.why);
-      if (!ok.length) parts.push(el("div", { class: "muted", style: "margin-top:4px" }, t("gamesLibNone")));
-      else if (owner) {
+      // No second disk is the usual case: games then go on the orOS disk
+      // itself, which is fine; only more room needs another one (a
+      // computer whose only disk is orOS read "No disk here can hold
+      // games", beta.14 report).
+      if (!ok.length) {
+        parts.push(el("div", { class: "muted" }, freeMB >= 0 ? t("gamesLibHere", { f: gb(freeMB) }) : t("gamesLibHereNoFree")));
+        parts.push(el("div", { class: "muted", style: "margin-top:4px" }, t("gamesLibNone")));
+      } else parts.push(el("div", { class: "muted" }, t("gamesLibHint")));
+      if (ok.length && owner) {
         for (const d of ok) {
           const b = el("button", { onclick: () => { if (confirm(t("gamesLibAsk", { d: diskName(d) }))) set(d.path, b); } }, t("gamesLibUse"));
           parts.push(el("div", { class: "row", style: "margin-top:6px" }, el("span", { class: "grow" }, diskName(d) + " · " + d.fstype), b));
@@ -2107,6 +2124,9 @@
   // Bluetooth: paired devices with connect / disconnect / forget, and a
   // search that pairs new ones (showing the code a keyboard asks for).
   // Hidden on computers without Bluetooth.
+  // bt.power's errors: "bt-hard" is the computer's own wireless key or
+  // switch (rfkill.go), which only the person can turn back on.
+  function btError(e) { return e === "bt-hard" ? t("btHard") : t("error", { e }); }
   async function showBluetooth(box) {
     const r = await call({ cmd: "bt.list" });
     if (!box.isConnected) return;
@@ -2114,9 +2134,19 @@
     const msg = el("div", {});
     const err = (e) => msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e })));
     const sw = el("button", { class: "switch" + (r.powered ? " on" : ""), "aria-label": t("bt"), "aria-pressed": r.powered ? "true" : "false",
-      onclick: async () => { const s = await call({ cmd: "bt.power", on: !r.powered }); if (!s.ok) err(s.error); showBluetooth(box); } });
+      onclick: async () => {
+        sw.disabled = true;
+        const s = await call({ cmd: "bt.power", on: !r.powered });
+        sw.disabled = false;
+        // An error stays on screen: drawing the panel again would wipe it.
+        if (!s.ok) { err(btError(s.error)); return; }
+        showBluetooth(box);
+      } });
     const head = el("div", { class: "row" }, el("h3", { class: "grow" }, t("bt")), sw);
-    if (!r.powered) { box.replaceChildren(head, el("div", { class: "muted" }, t("btOff")), msg); return; }
+    if (!r.powered) {
+      box.replaceChildren(head, el("div", { class: "muted" }, r.blocked === "hard" ? t("btHard") : t("btOff")), msg);
+      return;
+    }
     const act = async (cmd, mac) => {
       msg.replaceChildren(el("div", { class: "muted" }, "…"));
       const s = await call({ cmd, mac });
@@ -2789,7 +2819,11 @@
     if (bt && bt.ok) {
       const conn = (bt.devices || []).filter((d) => d.connected).map((d) => d.name);
       grid.append(qsPill(ICON.bt, t("bt"), bt.powered ? conn.join(", ") : t("btOff"), !!bt.powered,
-        async () => { await call({ cmd: "bt.power", on: !bt.powered }); qsFill(); }, qsOpenSystem));
+        async () => {
+          const s = await call({ cmd: "bt.power", on: !bt.powered });
+          if (!s.ok) toast(btError(s.error));
+          qsFill();
+        }, qsOpenSystem));
     }
     grid.append(qsPill(ICON.gear, t("system"), t(portable() ? "qsMorePc" : "qsMore"), null, qsOpenSystem, null));
     // orOS puts our buttons first in its own grid (#qs-sys-pills).

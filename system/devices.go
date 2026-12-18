@@ -102,6 +102,11 @@ func btList() reply {
 		return reply{"ok": true, "present": false}
 	}
 	res := reply{"ok": true, "present": true, "powered": powered}
+	if soft, hard := btBlocked(); hard {
+		res["blocked"] = "hard"
+	} else if soft {
+		res["blocked"] = "soft"
+	}
 	out, err := runFor(5*time.Second, "bluetoothctl", "devices", "Paired")
 	if err != nil {
 		return fail(err, cleanBT(out))
@@ -149,6 +154,11 @@ func btPower(on bool) reply {
 	state := "off"
 	if on {
 		state = "on"
+	}
+	if on {
+		if err := btUnblock(); err != nil {
+			return reply{"ok": false, "error": err.Error()}
+		}
 	}
 	out, err := runFor(10*time.Second, "bluetoothctl", "power", state)
 	if err != nil {

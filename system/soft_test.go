@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func repoCatalog(t *testing.T) catalog {
@@ -233,5 +234,65 @@ func TestBackgroundApps(t *testing.T) {
 	}
 	if !strings.Contains(flathubFilter(c), "allow app/ch.protonmail.protonmail-bridge\n") {
 		t.Error("Bridge not allowed by the Flathub filter")
+	}
+}
+
+// TestFlatpakListKeepsTheLastGoodOne: a "flatpak list" that fails while
+// another install runs returns the last list, not an empty one (the
+// Settings page jumped while programs installed, beta.14 report).
+func TestFlatpakListKeepsTheLastGoodOne(t *testing.T) {
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "flatpak")
+	ok := "#!/bin/sh\nprintf 'com.valvesoftware.Steam\\t1.0\\n'\n"
+	if err := os.WriteFile(bin, []byte(ok), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cache := filepath.Join(dir, "flatpak-list.txt")
+	oldBin, oldCache := flatpakBin, flatpakListCache
+	flatpakBin, flatpakListCache = bin, func() string { return cache }
+	t.Cleanup(func() { flatpakBin, flatpakListCache = oldBin, oldCache })
+
+	if m := flatpakInstalled(); m["com.valvesoftware.Steam"] != "1.0" {
+		t.Fatalf("first list: %v", m)
+	}
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if m := flatpakInstalled(); m["com.valvesoftware.Steam"] != "1.0" {
+		t.Fatalf("list while flatpak fails: %v", m)
+	}
+}
+
+// TestProgramThatCannotStartSaysWhy: "Open" on a program that ends at
+// once with an error answers with its last lines; one that keeps running
+// counts as opened (beta.14: three programs "never opened", silently).
+func TestProgramThatCannotStartSaysWhy(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	if err := os.MkdirAll(filepath.Join(home, "oros", "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "bad")
+	if err := os.WriteFile(bad, []byte("#!/bin/sh\necho 'bwrap: No permissions to create new namespace' >&2\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	r := startProgram(softShell, "soft-run.log", 5*time.Second, bad, "com.example.App", "/bin/true")
+	if r["ok"] != false || !strings.Contains(r["error"].(string), "No permissions to create new namespace") {
+		t.Fatalf("bad program: %v", r)
+	}
+	b, _ := os.ReadFile(filepath.Join(home, "oros", "data", "soft-run.log"))
+	if !strings.Contains(string(b), "== exit 1") {
+		t.Fatalf("log:\n%s", b)
+	}
+	slow := filepath.Join(dir, "slow")
+	if err := os.WriteFile(slow, []byte("#!/bin/sh\nsleep 2\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if r := startProgram(softShell, "soft-run.log", 200*time.Millisecond, slow, "com.example.App", "/bin/true"); r["ok"] != true {
+		t.Fatalf("running program: %v", r)
+	}
+	if r := startProgram(softShell, "soft-run.log", 5*time.Second, "/bin/true", "x", "/bin/true"); r["ok"] != true {
+		t.Fatalf("program that ended well: %v", r)
 	}
 }
