@@ -1308,7 +1308,8 @@
         else if (it.installed) {
           action = el("button", { class: "primary", onclick: async () => {
             action.disabled = true;
-            const r = await call({ cmd: "soft.open", id: it.id });
+            const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
+            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
             action.disabled = false;
             if (!r.ok) fail(r);
           } }, t("softOpen"));

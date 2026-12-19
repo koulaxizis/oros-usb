@@ -364,7 +364,7 @@ func softStart(action, id string) reply {
 
 // softOpen is "soft.open": the program runs on labwc like Claude desktop
 // (maximized), and orOS takes the whole screen again when it ends.
-func softOpen(id string) reply {
+func softOpen(id, lang string) reply {
 	c, err := loadCatalog()
 	if err != nil {
 		return fail(err, "")
@@ -375,7 +375,27 @@ func softOpen(id string) reply {
 	if _, ok := flatpakInstalled()[id]; !ok {
 		return reply{"ok": false, "error": "not installed"}
 	}
-	return startProgram(softShell, "soft-run.log", softOpenWait, flatpakBin, id, selfPath())
+	return startProgram(softShell, "soft-run.log", softOpenWait, programEnv(lang), flatpakBin, id, selfPath())
+}
+
+// programLangFile keeps the language orOS last opened a program in, for the
+// programs the session starts by itself (Proton Mail Bridge).
+func programLangFile(home string) string { return filepath.Join(home, "oros", "data", "program-lang") }
+
+// programEnv is the session's environment in orOS's language: the session
+// runs in C.UTF-8, so every Flatpak program showed English (beta.14 live
+// test). An unknown or missing lang uses the last one saved; a locale the
+// image lacks keeps C.UTF-8 (readerEnv).
+func programEnv(lang string) []string {
+	home, _ := os.UserHomeDir()
+	if _, ok := readerLangs[lang]; ok {
+		if home != "" {
+			_ = os.WriteFile(programLangFile(home), []byte(lang+"\n"), 0o600)
+		}
+	} else if b, err := os.ReadFile(programLangFile(home)); err == nil && home != "" {
+		lang = strings.TrimSpace(string(b))
+	}
+	return readerEnv(os.Environ(), lang)
 }
 
 // softShell runs a program and gives orOS the screen back when it ends;
@@ -391,8 +411,9 @@ var softOpenWait = 8 * time.Second
 // startProgram starts shell with args in its own session, its output in
 // the data folder's log, and waits up to wait: a program that ends with
 // an error by then is an error with the log's last lines.
-func startProgram(shell, log string, wait time.Duration, args ...string) reply {
+func startProgram(shell, log string, wait time.Duration, env []string, args ...string) reply {
 	cmd := exec.Command("/bin/sh", append([]string{"-c", shell, "oros-run"}, args...)...)
+	cmd.Env = env
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	var logPath string
 	if f := logFile(log); f != nil {
@@ -470,6 +491,7 @@ func softSession() {
 			continue
 		}
 		cmd := exec.Command(flatpakBin, append([]string{"run", id}, backgroundApps[id]...)...)
+		cmd.Env = programEnv("")
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 		if f := logFile("soft-run.log"); f != nil {
 			cmd.Stdout, cmd.Stderr = f, f

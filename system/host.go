@@ -19,7 +19,9 @@ import (
 )
 
 type request struct {
-	Cmd      string `json:"cmd"`
+	Cmd string `json:"cmd"`
+	// Lang is orOS's language (en, el, de) for the programs it starts.
+	Lang     string `json:"lang,omitempty"`
 	SSID     string `json:"ssid,omitempty"`
 	Password string `json:"password,omitempty"`
 	On       bool   `json:"on,omitempty"`
@@ -391,7 +393,7 @@ func handle(req request) reply {
 	case "soft.list":
 		return softList()
 	case "soft.open":
-		return softOpen(req.ID)
+		return softOpen(req.ID, req.Lang)
 	case "soft.install", "soft.remove", "soft.update", "soft.addon":
 		// Programs and add-ons are the computer's, for everybody on the
 		// stick, like the local AI's models.

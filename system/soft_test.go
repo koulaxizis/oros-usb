@@ -277,7 +277,7 @@ func TestProgramThatCannotStartSaysWhy(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("#!/bin/sh\necho 'bwrap: No permissions to create new namespace' >&2\nexit 1\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	r := startProgram(softShell, "soft-run.log", 5*time.Second, bad, "com.example.App", "/bin/true")
+	r := startProgram(softShell, "soft-run.log", 5*time.Second, nil, bad, "com.example.App", "/bin/true")
 	if r["ok"] != false || !strings.Contains(r["error"].(string), "No permissions to create new namespace") {
 		t.Fatalf("bad program: %v", r)
 	}
@@ -289,10 +289,42 @@ func TestProgramThatCannotStartSaysWhy(t *testing.T) {
 	if err := os.WriteFile(slow, []byte("#!/bin/sh\nsleep 2\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if r := startProgram(softShell, "soft-run.log", 200*time.Millisecond, slow, "com.example.App", "/bin/true"); r["ok"] != true {
+	if r := startProgram(softShell, "soft-run.log", 200*time.Millisecond, nil, slow, "com.example.App", "/bin/true"); r["ok"] != true {
 		t.Fatalf("running program: %v", r)
 	}
-	if r := startProgram(softShell, "soft-run.log", 5*time.Second, "/bin/true", "x", "/bin/true"); r["ok"] != true {
+	if r := startProgram(softShell, "soft-run.log", 5*time.Second, nil, "/bin/true", "x", "/bin/true"); r["ok"] != true {
 		t.Fatalf("program that ended well: %v", r)
+	}
+}
+
+// Programs open in orOS's language (the session itself stays C.UTF-8);
+// the session's own programs use the last language orOS opened one in.
+func TestProgramsOpenInOrOSLanguage(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("LANG", "C.UTF-8")
+	must(t, os.MkdirAll(filepath.Join(home, "oros", "data"), 0o700))
+	old := localeExists
+	defer func() { localeExists = old }()
+	localeExists = func(string) bool { return true }
+	has := func(env []string, want string) bool {
+		for _, e := range env {
+			if e == want {
+				return true
+			}
+		}
+		return false
+	}
+	if env := programEnv(""); !has(env, "LANG=C.UTF-8") {
+		t.Fatal("no language yet: the session's own")
+	}
+	if env := programEnv("el"); !has(env, "LANG=el_GR.UTF-8") || has(env, "LANG=C.UTF-8") {
+		t.Fatalf("el: %v", env)
+	}
+	if env := programEnv(""); !has(env, "LANG=el_GR.UTF-8") {
+		t.Fatal("the session's programs keep the last language")
+	}
+	if env := programEnv("xx"); !has(env, "LANG=el_GR.UTF-8") {
+		t.Fatal("an unknown language changes nothing")
 	}
 }
