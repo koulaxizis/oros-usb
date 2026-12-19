@@ -3165,7 +3165,19 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-saver"] });
     if (saverWas === "1") call({ cmd: "power.saver", on: true });
   }
-  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
+  // Programs' notifications (oros-system notify.go) go to orOS's own
+  // notification centre (notifications.js listens and marks the page);
+  // an orOS without it gets a pop-up from here.
+  const notices = (l) => {
+    for (const n of Array.isArray(l) ? l : []) {
+      if (document.documentElement.getAttribute("data-oros-desk-notify") === "1") {
+        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || "") }) }));
+      } else {
+        toast([n.app, n.summary].filter(Boolean).join(": "));
+      }
+    }
+  };
+  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); notices(r.notices); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
   window.addEventListener("pagehide", () => {

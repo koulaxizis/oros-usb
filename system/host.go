@@ -492,6 +492,10 @@ func ping(awake bool) reply {
 	if _, err := os.Stat(blankFile()); err == nil {
 		res["blank"] = true
 	}
+	// programs' notifications for orOS (notify.go)
+	if l := takeNotices(); len(l) > 0 {
+		res["notices"] = l
+	}
 	p := os.Getenv("OROS_ALIVE")
 	if p == "" {
 		return res

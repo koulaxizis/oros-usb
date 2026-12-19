@@ -377,6 +377,8 @@ func idleMain() int {
 	screens := ""
 	// games and videos that ask the screen to stay on (games.go)
 	holds := serveScreenSaver()
+	// programs' notifications into orOS (notify.go)
+	serveNotifications()
 	heldBy := ""
 	for {
 		if k := outputsKey(); k != "" && k != screens {
