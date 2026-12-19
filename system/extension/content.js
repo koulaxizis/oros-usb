@@ -3328,9 +3328,13 @@
   // Internet window covers orOS.
   // The ping also carries orOS's Keep awake (Quick settings sets
   // <html data-oros-awake="1">): oros-system holds swayidle while pings
-  // say so (desk.go awakeHeld), and lets go 45 s after they stop. A
-  // change is sent at once.
+  // say so (desk.go awakeHeld), and lets go 150 s after they stop. A
+  // change is sent at once. "job" (orOS P5: <html data-oros-awake-job>,
+  // a Studio render, a Photo Lab batch, a long sync) asks only that the
+  // computer does not sleep; the screen may still go dark. orOS Portable
+  // holds both with orOS in the background too (launcher awake.go).
   const awake = () => document.documentElement.getAttribute("data-oros-awake") === "1";
+  const job = () => document.documentElement.getAttribute("data-oros-awake-job") === "1";
   // orOS's Energy saver (Quick settings; <html data-oros-saver>, "1" or
   // "0") switches the power profile too (power.go). Only real changes are
   // sent, so the person's own profile stays until the saver turns on.
@@ -3346,7 +3350,7 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-saver"] });
     if (saverWas === "1") call({ cmd: "power.saver", on: true });
   }
-  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
+  const ping = () => call({ cmd: "ping", awake: awake(), job: job() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
   window.addEventListener("pagehide", () => {
@@ -3355,9 +3359,10 @@
   requestAnimationFrame(() => requestAnimationFrame(() => {
     ping();
     setInterval(ping, 10000);
-    let was = awake();
-    new MutationObserver(() => { if (awake() !== was) { was = awake(); ping(); } })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake"] });
+    const want = () => (awake() ? "a" : "") + (job() ? "j" : "");
+    let was = want();
+    new MutationObserver(() => { if (want() !== was) { was = want(); ping(); } })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake", "data-oros-awake-job"] });
   }));
 
   // orOS's light or dark for the browser around it, so the Internet

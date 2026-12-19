@@ -58,6 +58,9 @@ type request struct {
 	// Awake comes with the watchdog's ping: orOS's Keep awake is on
 	// (<html data-oros-awake="1">, Quick settings), so swayidle waits.
 	Awake bool `json:"awake,omitempty"`
+	// Job: a long orOS job runs (<html data-oros-awake-job="1">), so the
+	// computer must not sleep; the screen may go dark (awakejob.go).
+	Job bool `json:"job,omitempty"`
 	// App and Title name a window, Page is the orOS page's own title
 	// (windows.*; windows.go).
 	App   string `json:"app,omitempty"`
@@ -125,7 +128,7 @@ func handle(req request) reply {
 	}
 	switch req.Cmd {
 	case "ping":
-		return ping(req.Awake)
+		return ping(req.Awake, req.Job)
 	case "bridge.code":
 		return reply{"ok": true, "code": bridgeCode()}
 	case "theme.set":
@@ -483,8 +486,9 @@ func handle(req request) reply {
 // its page still runs. OROS_ALIVE (set by oros-session, passed on by
 // Chromium) names a file in RAM, so the stick is not written every few
 // seconds.
-func ping(awake bool) reply {
+func ping(awake, job bool) reply {
 	awakeMark(awake)
+	jobMark(job && !awake)
 	res := reply{"ok": true}
 	if c := bridgeCode(); c != "" {
 		res["bridgeCode"] = c
