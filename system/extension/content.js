@@ -2291,6 +2291,8 @@
     let last = "";
     async function load() {
       if (!box.isConnected) { clearInterval(timer); return; }
+      // not while orOS is out of sight (another window in front)
+      if (document.hidden && last) return;
       const r = await call({ cmd: "disks.list" });
       const key = JSON.stringify(r);
       if (key === last) return;
@@ -2411,6 +2413,8 @@
     let last = "";
     async function load() {
       if (!box.isConnected) { clearInterval(timer); return; }
+      // not while orOS is out of sight (another window in front)
+      if (document.hidden && last) return;
       const r = await call({ cmd: "smartcard.list" });
       const key = JSON.stringify(r);
       if (key === last) return;
