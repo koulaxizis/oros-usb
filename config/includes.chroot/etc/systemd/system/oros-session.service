@@ -32,7 +32,12 @@ Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user
 LimitRTPRIO=95
 LimitMEMLOCK=infinity
 ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
-ExecStart=/usr/local/bin/oros-session
+# pam_systemd (systemd 257) gives every user session the ambient
+# capability CAP_WAKE_ALARM; bubblewrap then refuses to run ("Unexpected
+# capabilities but not setuid"), so no Flatpak program could start
+# (beta.14 report: Steam, itch.io, Proton Mail Bridge never opened). The
+# session needs no capability: drop the ambient set before it starts.
+ExecStart=/usr/bin/setpriv --ambient-caps -all /usr/local/bin/oros-session
 Restart=always
 RestartSec=2
 

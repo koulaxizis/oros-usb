@@ -141,6 +141,9 @@ jmtpfs
 
 # Bluetooth: headphones and speakers (PipeWire), mice and keyboards
 bluez
+# Battery level and power events for Chromium, WirePlumber and orOS
+# (missing before: org.freedesktop.UPower errors in every log).
+upower
 libspa-0.2-bluetooth
 bluez-firmware
 
