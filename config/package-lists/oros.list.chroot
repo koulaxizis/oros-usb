@@ -32,6 +32,9 @@ vainfo
 power-profiles-daemon
 fonts-noto-core
 fonts-noto-color-emoji
+# Chinese, Japanese and Korean (live test 2026-12-19: shown as boxes;
+# Sans and Serif, regular and bold, about 100 MB)
+fonts-noto-cjk
 
 # Tor button: X apps (Tor Browser) inside labwc, and what checks and
 # unpacks the Tor Browser download (oros-system tor)

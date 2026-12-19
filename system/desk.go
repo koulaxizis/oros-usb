@@ -389,6 +389,8 @@ func idleMain() int {
 	jobsDone := make(chan struct{})
 	defer close(jobsDone)
 	go holdJobs(jobsDone)
+	// a USB stick put in says so in orOS (sticks.go)
+	go watchSticks(jobsDone)
 	heldBy := ""
 	for {
 		if k := outputsKey(); k != "" && k != screens {
