@@ -377,6 +377,10 @@ func idleMain() int {
 	screens := ""
 	// games and videos that ask the screen to stay on (games.go)
 	holds := serveScreenSaver()
+	// orOS's long jobs: no sleep while they run (awakejob.go)
+	jobsDone := make(chan struct{})
+	defer close(jobsDone)
+	go holdJobs(jobsDone)
 	heldBy := ""
 	for {
 		if k := outputsKey(); k != "" && k != screens {
@@ -494,9 +498,11 @@ func blankFile() string { return runtimeFile("oros-blank") }
 // never starts held.
 func awakeFile() string { return runtimeFile("oros-awake-" + strconv.Itoa(os.Getuid())) }
 
-// awakeFresh: pings come every 10 s; a hold not renewed for 45 s (orOS
-// closed or stuck) lets the screen go off and the computer sleep again.
-const awakeFresh = 45 * time.Second
+// awakeFresh: pings come every 10 s, or once a minute from a page the
+// browser has throttled in the background; a hold not renewed for
+// 150 s (orOS closed or stuck) lets the screen go off and the computer
+// sleep again. Turning Keep awake off ends it at once.
+const awakeFresh = 150 * time.Second
 
 func awakeMark(on bool) {
 	if !on {

@@ -620,6 +620,7 @@
     // "Updates from orOS" below).
     if (portable() ? has("update") : !state.notOwner) document.documentElement.setAttribute("data-oros-sys-update", "1");
     else document.documentElement.removeAttribute("data-oros-sys-update");
+    powerAtSync();
     if (!portable()) return;
     document.documentElement.removeAttribute("data-oros-kiosk");
     if (has("wifi")) document.documentElement.setAttribute("data-oros-qs-sys", "1");
@@ -627,6 +628,76 @@
     if (webBtn) webBtn.hidden = !has("web");
     if (torBtn) torBtn.hidden = !has("tor");
   }
+  // Shut down later (orOS PWR-AT, Soffitta tool 1 = orOS proposal P1):
+  // orOS's Quick settings › Power › Later… draws the form, the countdown
+  // and the notice a minute before; this part only passes them to the
+  // host, which keeps the timer even with orOS closed (powerat.go here,
+  // launcher/powerat.go in orOS Portable).
+  //   <html data-oros-power-at-caps="off reboot sleep [hibernate]">
+  //     while the host can keep a timer (the actions this computer has);
+  //   <html data-oros-power-at="<end, ms> <action>"> while one runs;
+  //   orOS fires "oros-power-at" with a string: "set <action> <seconds>",
+  //     "cancel" or "get", and hears "oros-power-at-done" ("ok" / "err").
+  // Only those strings pass; the host checks the action and the seconds
+  // (60..86400) again.
+  const POWER_AT_ACTIONS = ["off", "reboot", "sleep", "hibernate"];
+  function powerAtPaint(r) {
+    const de = document.documentElement;
+    if (!r || !r.ok || !Array.isArray(r.actions)) return false;
+    const acts = r.actions.filter((a) => POWER_AT_ACTIONS.includes(a));
+    if (acts.length) de.setAttribute("data-oros-power-at-caps", acts.join(" "));
+    else de.removeAttribute("data-oros-power-at-caps");
+    if (POWER_AT_ACTIONS.includes(r.action) && Number.isSafeInteger(r.at) && r.at > 0) de.setAttribute("data-oros-power-at", r.at + " " + r.action);
+    else de.removeAttribute("data-oros-power-at");
+    return true;
+  }
+  function powerAtSync() {
+    if (!has("powerAt")) return;
+    call({ cmd: "power.timer" }).then(powerAtPaint);
+  }
+  document.addEventListener("oros-power-at", async (e) => {
+    const d = typeof e.detail === "string" ? e.detail : "";
+    const m = /^set (off|reboot|sleep|hibernate) (\d{2,5})$/.exec(d);
+    let r;
+    if (m) r = await call({ cmd: "power.at", kind: m[1], value: Number(m[2]) });
+    else if (d === "cancel") r = await call({ cmd: "power.cancel" });
+    else if (d === "get") r = await call({ cmd: "power.timer" });
+    else return;
+    const done = powerAtPaint(r);
+    document.dispatchEvent(new CustomEvent("oros-power-at-done", { detail: done ? "ok" : "err" }));
+  });
+
+  // Free up space (orOS P2, Files › Space): orOS fires "oros-clean" with a
+  // JSON string { op: "cats" | "scan" | "run", cats: [ids], id } and
+  // hears "oros-clean-done" with a JSON string { id, ok, cats: [{ id,
+  // files, bytes, skipped, busy }] }. Only the fixed category ids pass;
+  // the host builds every path itself (oros-system / launcher clean.go)
+  // and removes only what its last scan listed. No file names come back.
+  const CLEAN_CATS = ["temp", "thumbs", "trash", "crash", "shader", "browser"];
+  const CLEAN_BUSY = ["firefox", "chrome", "chromium", "edge"];
+  const cleanNum = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  document.addEventListener("oros-clean", async (e) => {
+    let q;
+    try { q = JSON.parse(typeof e.detail === "string" ? e.detail : ""); } catch (err) { return; }
+    if (!q || typeof q !== "object") return;
+    const id = typeof q.id === "string" && /^[\w-]{1,40}$/.test(q.id) ? q.id : "";
+    const cats = Array.isArray(q.cats) ? [...new Set(q.cats.filter((c) => CLEAN_CATS.includes(c)))] : [];
+    let r;
+    if (q.op === "cats") r = await call({ cmd: "clean.cats" });
+    else if ((q.op === "scan" || q.op === "run") && cats.length) r = await call({ cmd: "clean." + q.op, cats });
+    else return;
+    const out = { id, ok: !!(r && r.ok) };
+    if (out.ok && q.op === "cats") out.cats = (Array.isArray(r.cats) ? r.cats : []).filter((c) => CLEAN_CATS.includes(c));
+    else if (out.ok) {
+      out.cats = (Array.isArray(r.cats) ? r.cats : []).filter((c) => c && CLEAN_CATS.includes(c.id)).map((c) => ({
+        id: c.id, files: cleanNum(c.files), bytes: cleanNum(c.bytes), skipped: cleanNum(c.skipped),
+        busy: Array.isArray(c.busy) ? c.busy.filter((b) => CLEAN_BUSY.includes(b)) : [],
+        error: c.error ? "unavailable" : ""
+      }));
+    } else out.error = r && r.error === "scan first" ? "scan first" : "failed";
+    document.dispatchEvent(new CustomEvent("oros-clean-done", { detail: JSON.stringify(out) }));
+  });
+
   // A power command on a computer that is not orOS's own asks first: the
   // first click turns the button into "…? Click again", which stays for
   // five seconds.
@@ -3033,7 +3104,7 @@
   }
   document.addEventListener("oros-qs", (e) => {
     qsStep();
-    if (e.detail === "open") qsFill();
+    if (e.detail === "open") { qsFill(); powerAtSync(); }
   });
 
   // orOS's lock screen (orOS LOCKPOW-1): Sleep, Restart and Shut down at
@@ -3288,9 +3359,13 @@
   // Internet window covers orOS.
   // The ping also carries orOS's Keep awake (Quick settings sets
   // <html data-oros-awake="1">): oros-system holds swayidle while pings
-  // say so (desk.go awakeHeld), and lets go 45 s after they stop. A
-  // change is sent at once.
+  // say so (desk.go awakeHeld), and lets go 150 s after they stop. A
+  // change is sent at once. "job" (orOS P5: <html data-oros-awake-job>,
+  // a Studio render, a Photo Lab batch, a long sync) asks only that the
+  // computer does not sleep; the screen may still go dark. orOS Portable
+  // holds both with orOS in the background too (launcher awake.go).
   const awake = () => document.documentElement.getAttribute("data-oros-awake") === "1";
+  const job = () => document.documentElement.getAttribute("data-oros-awake-job") === "1";
   // orOS's Energy saver (Quick settings; <html data-oros-saver>, "1" or
   // "0") switches the power profile too (power.go). Only real changes are
   // sent, so the person's own profile stays until the saver turns on.
@@ -3306,7 +3381,7 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-saver"] });
     if (saverWas === "1") call({ cmd: "power.saver", on: true });
   }
-  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
+  const ping = () => call({ cmd: "ping", awake: awake(), job: job() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
   window.addEventListener("pagehide", () => {
@@ -3315,9 +3390,10 @@
   requestAnimationFrame(() => requestAnimationFrame(() => {
     ping();
     setInterval(ping, 10000);
-    let was = awake();
-    new MutationObserver(() => { if (awake() !== was) { was = awake(); ping(); } })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake"] });
+    const want = () => (awake() ? "a" : "") + (job() ? "j" : "");
+    let was = want();
+    new MutationObserver(() => { if (want() !== was) { was = want(); ping(); } })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake", "data-oros-awake-job"] });
   }));
 
   // orOS's light or dark for the browser around it, so the Internet
