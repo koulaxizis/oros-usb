@@ -377,10 +377,20 @@ func idleMain() int {
 	screens := ""
 	// games and videos that ask the screen to stay on (games.go)
 	holds := serveScreenSaver()
+	// programs' notifications into orOS (notify.go)
+	serveNotifications()
+	// the programs' tray icons (tray.go)
+	serveTray()
+	// files that phones send over Bluetooth (obex.go)
+	serveObex()
+	// the power profile the person chose (power.go)
+	powerRestore()
 	// orOS's long jobs: no sleep while they run (awakejob.go)
 	jobsDone := make(chan struct{})
 	defer close(jobsDone)
 	go holdJobs(jobsDone)
+	// a USB stick put in says so in orOS (sticks.go)
+	go watchSticks(jobsDone)
 	heldBy := ""
 	for {
 		if k := outputsKey(); k != "" && k != screens {

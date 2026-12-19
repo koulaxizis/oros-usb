@@ -85,6 +85,10 @@
       timeSynced: "The clock is set from the internet.", timeNotSynced: "The clock is set from the internet once you are online.",
       timeZoneInstall: "Time zone of this computer",
       bt: "Bluetooth", btFind: "Find devices", btSearching: "Searching for 10 seconds… put the device in pairing mode.",
+      btVisibleNow: "This computer is visible as «{n}» for 3 minutes, so you can also pair from the phone.",
+      btAskCode: "{d} wants to pair. Pair only if it shows the same code: {k}", btAskPlain: "{d} wants to pair with this computer.",
+      btRefuse: "Refuse",
+      btFileAsk: "{d} wants to send you «{f}» ({s}). It goes to Downloads.", btAccept: "Accept", btDecline: "Decline",
       btNone: "No new devices found. Is the device in pairing mode?", btPair: "Pair", btPairing: "Pairing…",
       btPasskey: "Type {k} on the keyboard, then press Enter.", btConnect: "Connect", btDisconnect: "Disconnect",
       btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off", btHard: "Bluetooth is switched off by this computer's wireless key or switch (often Fn and a key with an aeroplane or an antenna). Turn it on there, then here.",
@@ -137,6 +141,7 @@
       softGames: "Games and game stores", softApps: "Programs",
       softBridgeHint: "Open it once and sign in to Proton. Then add your Proton address in orOS Mail with the password Bridge shows (Mailbox details). Bridge starts by itself with orOS.",
       softAddons: "Add-ons for the Internet window",
+      aimgSection: "Downloaded programs (AppImage)", aimgHint: "AppImage programs in Downloads or on the Desktop open here with one click.", aimgNone: "No AppImage in Downloads or on the Desktop.", aimgAsk: "Open {n}? It is a program from the internet: open it only if you trust where it came from.",
       softInstall: "Install", softOpen: "Open", softRemove: "Remove {n}", softUpdate: "Update all now",
       softGetting: "Installing {n}… {p}%", softRemoving: "Removing {n}…", softUpdating: "Updating… {p}%",
       softAsk: "{n} is downloaded from Flathub (about {s} GB with what it needs) and installed onto this stick. Continue?",
@@ -256,6 +261,10 @@
       timeSynced: "Η ώρα ρυθμίζεται από το διαδίκτυο.", timeNotSynced: "Η ώρα θα ρυθμιστεί από το διαδίκτυο μόλις συνδεθείς.",
       timeZoneInstall: "Ζώνη ώρας αυτού του υπολογιστή",
       bt: "Bluetooth", btFind: "Εύρεση συσκευών", btSearching: "Αναζήτηση για 10 δευτερόλεπτα… βάλε τη συσκευή σε λειτουργία σύζευξης.",
+      btVisibleNow: "Ο υπολογιστής φαίνεται ως «{n}» για 3 λεπτά, οπότε μπορείς να κάνεις σύζευξη και από το κινητό.",
+      btAskCode: "Το {d} ζητά σύζευξη. Προχώρα μόνο αν δείχνει τον ίδιο κωδικό: {k}", btAskPlain: "Το {d} ζητά σύζευξη με αυτόν τον υπολογιστή.",
+      btRefuse: "Απόρριψη",
+      btFileAsk: "Το {d} θέλει να σου στείλει «{f}» ({s}). Θα μπει στις Λήψεις.", btAccept: "Αποδοχή", btDecline: "Απόρριψη",
       btNone: "Δεν βρέθηκαν νέες συσκευές. Είναι η συσκευή σε λειτουργία σύζευξης;", btPair: "Σύζευξη", btPairing: "Σύζευξη…",
       btPasskey: "Πληκτρολόγησε {k} στο πληκτρολόγιο και πάτα Enter.", btConnect: "Σύνδεση", btDisconnect: "Αποσύνδεση",
       btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό", btHard: "Το Bluetooth το έχει κλείσει το πλήκτρο ή ο διακόπτης ασύρματων του υπολογιστή (συχνά Fn και ένα πλήκτρο με αεροπλάνο ή κεραία). Άνοιξέ το από εκεί και μετά εδώ.",
@@ -307,6 +316,7 @@
       softGames: "Παιχνίδια και καταστήματα παιχνιδιών", softApps: "Προγράμματα",
       softBridgeHint: "Άνοιξέ το μία φορά και συνδέσου στην Proton. Μετά πρόσθεσε τη διεύθυνση Proton στο orOS Mail με τον κωδικό που δείχνει το Bridge (Mailbox details). Το Bridge ξεκινά μόνο του με το orOS.",
       softAddons: "Πρόσθετα για το παράθυρο Internet",
+      aimgSection: "Προγράμματα που κατέβασες (AppImage)", aimgHint: "Τα προγράμματα AppImage στις Λήψεις ή στην Επιφάνεια εργασίας ανοίγουν από εδώ με ένα κλικ.", aimgNone: "Δεν υπάρχει AppImage στις Λήψεις ή στην Επιφάνεια εργασίας.", aimgAsk: "Να ανοίξει το {n}; Είναι πρόγραμμα από το internet: άνοιξέ το μόνο αν εμπιστεύεσαι την πηγή του.",
       softInstall: "Εγκατάσταση", softOpen: "Άνοιγμα", softRemove: "Αφαίρεση: {n}", softUpdate: "Ενημέρωση όλων τώρα",
       softGetting: "Εγκατάσταση {n}… {p}%", softRemoving: "Αφαίρεση {n}…", softUpdating: "Ενημέρωση… {p}%",
       softAsk: "Το {n} κατεβαίνει από το Flathub (περίπου {s} GB μαζί με ό,τι χρειάζεται) και εγκαθίσταται σε αυτό το stick. Συνέχεια;",
@@ -405,7 +415,7 @@
     dispRes: "Resolution", dispScale: "Size", dispHint: "Ctrl+Alt+Shift+D switches between these.", dispNow: "Screens: {m}",
     dispOne: "One screen. Plug in another to duplicate or extend.",
     shotSaved: "Screenshot saved in Pictures › Screenshots", shotOpen: "Open", shotFail: "No screenshot: {e}",
-    winShow: "Show {n}", winMin: "minimized", winBar: "Open windows",
+    winShow: "Show {n}", winMin: "minimized", winBar: "Open windows", trayBar: "Programs in the background", trayMenu: "Menu of {n}",
   });
   Object.assign(TEXT.el, {
     bridgeCode: "Κωδικός σύζευξης του orOS Bridge: πληκτρολόγησέ τον στο orOS Studio",
@@ -437,12 +447,12 @@
     dispRes: "Ανάλυση", dispScale: "Μέγεθος", dispHint: "Με Ctrl+Alt+Shift+D αλλάζεις ανάμεσά τους.", dispNow: "Οθόνες: {m}",
     dispOne: "Μία οθόνη. Σύνδεσε άλλη για διπλασιασμό ή επέκταση.",
     shotSaved: "Το στιγμιότυπο αποθηκεύτηκε στις Εικόνες › Στιγμιότυπα", shotOpen: "Άνοιγμα", shotFail: "Δεν έγινε στιγμιότυπο: {e}",
-    winShow: "Εμφάνιση: {n}", winMin: "ελαχιστοποιημένο", winBar: "Ανοιχτά παράθυρα",
+    winShow: "Εμφάνιση: {n}", winMin: "ελαχιστοποιημένο", winBar: "Ανοιχτά παράθυρα", trayBar: "Προγράμματα στο παρασκήνιο", trayMenu: "Μενού: {n}",
   });
   const lang = () => ((localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2) === "el" ? "el" : "en");
   const t = (k, v) => {
     let s = TEXT[lang()][k] || TEXT.en[k] || k;
-    for (const [a, b] of Object.entries(v || {})) s = s.replace("{" + a + "}", b);
+    for (const [a, b] of Object.entries(v || {})) s = s.replace("{" + a + "}", () => String(b));
     return s;
   };
 
@@ -1416,7 +1426,8 @@
         else if (it.installed) {
           action = el("button", { class: "primary", onclick: async () => {
             action.disabled = true;
-            const r = await call({ cmd: "soft.open", id: it.id });
+            const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
+            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
             action.disabled = false;
             if (!r.ok) fail(r);
           } }, t("softOpen"));
@@ -1455,6 +1466,9 @@
       parts.push(lib);
       showGamesLib(lib, owner, msg, st.freeMB);
     }
+    const ai = sub("appimage");
+    parts.push(ai);
+    showAppImages(ai);
     if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("softNoPersist")));
     else if (!owner) parts.push(el("div", { class: "muted" }, t("softOwner")));
 
@@ -2117,6 +2131,37 @@
     else if (e.detail === "status") claudeRefresh();
   });
 
+  // AppImage programs from Downloads or the Desktop (oros-system
+  // appimage.go): a click asks once per file, then starts it.
+  async function showAppImages(box) {
+    const st = await call({ cmd: "appimage.list" });
+    if (!box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const files = st.files || [];
+    const msg = el("div", {});
+    const parts = [el("div", { style: "margin-top:12px;font-weight:600" }, t("aimgSection")), el("div", { class: "muted" }, files.length ? t("aimgHint") : t("aimgNone"))];
+    let ok = [];
+    try { ok = JSON.parse(localStorage.getItem("oros-appimage-ok") || "[]"); } catch (e) { ok = []; }
+    for (const f of files) {
+      const b = el("button", { onclick: async () => {
+        if (!ok.includes(f.path)) {
+          if (!confirm(t("aimgAsk", { n: f.name }))) return;
+          ok.push(f.path);
+          localStorage.setItem("oros-appimage-ok", JSON.stringify(ok.slice(-100)));
+        }
+        b.disabled = true;
+        msg.replaceChildren();
+        const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
+        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+        b.disabled = false;
+        if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+      } }, t("softOpen"));
+      parts.push(el("div", { class: "row", style: "margin-top:4px" }, el("span", { class: "grow" }, f.name + " · " + f.mb + " MB"), b));
+    }
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
+
   // Windows plugins for Studio (oros-system winplug.go): Wine and yabridge
   // in one click, then a plugin's installer or file from Downloads.
   let wpTimer = null, wpBoxEl = null, wpMsg = "";
@@ -2325,6 +2370,8 @@
     let last = "";
     async function load() {
       if (!box.isConnected) { clearInterval(timer); return; }
+      // not while orOS is out of sight (another window in front)
+      if (document.hidden && last) return;
       const r = await call({ cmd: "disks.list" });
       const key = JSON.stringify(r);
       if (key === last) return;
@@ -2409,8 +2456,40 @@
       el("button", { onclick: () => act("bt.forget", d.mac) }, t("btForget"))));
     if (!rows.length) rows.push(el("div", { class: "muted" }, t("btNoPaired")));
     const found = el("div", {});
+    // BT-VIS: while finding, the computer is visible too and a pairing the
+    // phone starts waits here for a yes (btvisible.go).
+    const incoming = el("div", {});
+    const visible = async () => {
+      const v = await call({ cmd: "bt.visible" });
+      if (!v.ok) return;
+      const note = el("div", { class: "muted", style: "font-size:12px" }, t("btVisibleNow", { n: v.name || "orOS" }));
+      incoming.replaceChildren(note);
+      let shown = "", paired = null;
+      const timer = poll(async () => {
+        if (!incoming.isConnected || Date.now() / 1000 > v.until + 60) { clearInterval(timer); return; }
+        const a = await call({ cmd: "bt.ask" });
+        if (!a.ok) return;
+        if (paired === null) paired = a.paired || "";
+        if (a.paired && a.paired !== paired) { clearInterval(timer); showBluetooth(box); return; }
+        const ask = a.ask;
+        if (!ask) {
+          if (shown) { shown = ""; incoming.replaceChildren(a.visible ? note : ""); }
+          if (!a.visible) clearInterval(timer);
+          return;
+        }
+        if (ask.id === shown) return;
+        shown = ask.id;
+        const answer = (yes) => { incoming.replaceChildren(el("div", { class: "muted" }, "…")); call({ cmd: "bt.answer", id: ask.id, on: yes }); };
+        incoming.replaceChildren(el("div", { class: "msg" },
+          el("div", {}, ask.passkey ? t("btAskCode", { d: ask.name, k: ask.passkey }) : t("btAskPlain", { d: ask.name })),
+          el("div", { class: "row", style: "margin-top:6px" },
+            el("button", { class: "primary", onclick: () => answer(true) }, t("btPair")),
+            el("button", { onclick: () => answer(false) }, t("btRefuse")))));
+      }, 1500);
+    };
     const find = el("button", { onclick: async () => {
       find.disabled = true;
+      visible();
       found.replaceChildren(el("div", { class: "muted" }, t("btSearching")));
       const s = await call({ cmd: "bt.scan" });
       find.disabled = false;
@@ -2436,7 +2515,7 @@
         act("bt.connect", d.mac);
       }, 1000);
     };
-    box.replaceChildren(head, ...rows, el("div", { class: "row", style: "margin-top:6px" }, find), found, msg);
+    box.replaceChildren(head, ...rows, el("div", { class: "row", style: "margin-top:6px" }, find), incoming, found, msg);
   }
 
   // Card readers (smartcard.go, K4): shown only when one is plugged in;
@@ -2445,6 +2524,8 @@
     let last = "";
     async function load() {
       if (!box.isConnected) { clearInterval(timer); return; }
+      // not while orOS is out of sight (another window in front)
+      if (document.hidden && last) return;
       const r = await call({ cmd: "smartcard.list" });
       const key = JSON.stringify(r);
       if (key === last) return;
@@ -3216,11 +3297,12 @@
   async function winRefresh() {
     if (!winBox || winOff || !state.ok || portable() || document.hidden) return;
     const page = document.title;
-    const r = await call({ cmd: "windows.list", page });
+    const r = await call({ cmd: "windows.list", page, trayRev });
     if (!r.ok) {
       if (r.none) { winOff = true; winBox.replaceChildren(); }
       return;
     }
+    if (typeof r.trayRev === "string") trayShow(r.trayRev, r.tray);
     if (r.tiled && !r.claude) call({ cmd: "windows.fill", page });
     const list = Array.isArray(r.windows) ? r.windows : [];
     const key = lang() + JSON.stringify(list.map((w) => [w.app, w.title, w.min]));
@@ -3247,6 +3329,70 @@
     }));
   }
 
+  // Tray icons of the programs (oros-system tray.go: Proton Mail Bridge,
+  // Steam…): windows.list carries the list when it changed. A click is
+  // the program's own click; a program that is only a menu, or a right
+  // click, opens its menu, drawn here as text.
+  let trayBox = null, trayRev = "", trayPop = null;
+  const trayIconOK = (s) => typeof s === "string" && /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(s);
+  function trayShow(rev, list) {
+    trayRev = rev;
+    if (!trayBox) return;
+    trayBox.replaceChildren(...(Array.isArray(list) ? list : []).map((it) => {
+      const name = String(it.title || "");
+      const b = el("button", { type: "button", class: "oros-tray-btn",
+        style: "display:inline-flex;align-items:center;background:none;border:0;padding:4px 5px;cursor:pointer;color:inherit;font:inherit;" + (it.attention ? "outline:2px solid #d4af37;border-radius:6px" : ""),
+        onclick: async (e) => {
+          e.stopPropagation();
+          const r = await call({ cmd: "tray.activate", id: String(it.id) });
+          if (r.ok && r.menu) trayMenu(b, it);
+        },
+        oncontextmenu: (e) => { e.preventDefault(); e.stopPropagation(); trayMenu(b, it); } });
+      if (trayIconOK(it.icon)) {
+        const img = document.createElement("img");
+        img.src = it.icon;
+        img.alt = "";
+        img.width = 18;
+        img.height = 18;
+        b.append(img);
+      } else {
+        b.append(el("span", { style: "max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, name || "?"));
+      }
+      b.title = name;
+      b.setAttribute("aria-label", name);
+      return b;
+    }));
+  }
+  function trayClose() {
+    if (trayPop) trayPop.remove();
+    trayPop = null;
+    document.removeEventListener("click", trayClose, true);
+  }
+  async function trayMenu(anchor, it) {
+    trayClose();
+    const r = await call({ cmd: "tray.menu", id: String(it.id) });
+    if (!r.ok || !Array.isArray(r.items) || !r.items.length) return;
+    const rect = anchor.getBoundingClientRect();
+    trayPop = el("div", { role: "menu", "aria-label": t("trayMenu", { n: String(it.title || "") }),
+      style: "position:fixed;z-index:2147483002;top:" + Math.round(rect.bottom + 4) + "px;left:8px;min-width:180px;max-width:min(320px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:#1f1d1a;color:#e8e4dc;border:1px solid #3a352d;border-radius:10px;padding:4px;font:14px/1.4 system-ui,'Noto Sans',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)" });
+    for (const m of r.items) {
+      if (m.separator) { trayPop.append(el("div", { style: "border-top:1px solid #3a352d;margin:4px 0" })); continue; }
+      const label = (m.checked === true ? "✓ " : "") + String(m.label || "");
+      const row = el("button", { type: "button", role: "menuitem", disabled: m.enabled === false,
+        style: "display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:6px 10px;padding-left:" + (10 + 14 * (Number(m.depth) || 0)) + "px;border-radius:6px;cursor:pointer;opacity:" + (m.enabled === false ? ".5" : "1"),
+        onclick: async (e) => {
+          e.stopPropagation();
+          trayClose();
+          await call({ cmd: "tray.event", id: String(it.id), value: Number(m.id) || 0 });
+        } }, label);
+      trayPop.append(row);
+    }
+    document.documentElement.append(trayPop);
+    // under the icon, inside the screen
+    trayPop.style.left = Math.round(Math.max(8, Math.min(rect.left, window.innerWidth - trayPop.offsetWidth - 8))) + "px";
+    setTimeout(() => document.addEventListener("click", trayClose, true), 0);
+  }
+
   function mount() {
     const bar = document.querySelector("#oros-bar .bar-right");
     if (!bar || btn) return !!btn;
@@ -3263,7 +3409,8 @@
       html: ICON.onion + "<span>" + t("tor") + "</span>", title: t("torTitle"),
       onclick: (e) => { e.stopPropagation(); openTor(); } });
     winBox = el("span", { id: "oros-win-bar", role: "group", "aria-label": t("winBar"), style: "display:inline-flex;align-items:center;gap:2px;min-width:0;margin-right:4px" });
-    bar.append(winBox, webBtn, torBtn, btn);
+    trayBox = el("span", { id: "oros-tray-bar", role: "group", "aria-label": t("trayBar"), style: "display:inline-flex;align-items:center;gap:0;margin-right:4px" });
+    bar.append(winBox, trayBox, webBtn, torBtn, btn);
     call({ cmd: "tor.status" }).then((st) => { if (st.ok && st.running) followTor(false); });
     applyPlatform();
     paintButton();
@@ -3381,7 +3528,49 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-saver"] });
     if (saverWas === "1") call({ cmd: "power.saver", on: true });
   }
-  const ping = () => call({ cmd: "ping", awake: awake(), job: job() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); } });
+  // Programs' notifications (oros-system notify.go) go to orOS's own
+  // notification centre (notifications.js listens and marks the page);
+  // an orOS without it gets a pop-up from here.
+  const notices = (l) => {
+    for (const n of Array.isArray(l) ? l : []) {
+      if (document.documentElement.getAttribute("data-oros-desk-notify") === "1") {
+        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || "") }) }));
+      } else {
+        toast([n.app, n.summary].filter(Boolean).join(": "));
+      }
+    }
+  };
+  // A file a phone sends over Bluetooth waits for a yes (oros-system
+  // obex.go); the question stays until it is answered or goes away.
+  let fileBox = null, fileAsked = "";
+  const btFileAsk = (a) => {
+    if (!a || !a.id) {
+      if (fileBox) { fileBox.remove(); fileBox = null; fileAsked = ""; }
+      return;
+    }
+    if (a.id === fileAsked) return;
+    fileAsked = a.id;
+    if (!fileBox) {
+      fileBox = document.createElement("div");
+      const sh = fileBox.attachShadow({ mode: "open" });
+      sh.append(el("style", {}, `.t { position: fixed; right: 16px; bottom: 24px; z-index: 2147483001; width: min(380px, calc(100vw - 32px));
+        box-sizing: border-box; background: #1f1d1a; color: #e8e4dc; border: 1px solid #3a352d; border-radius: 12px; padding: 12px 14px;
+        font: 14px/1.4 system-ui, "Noto Sans", sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.5); overflow-wrap: anywhere; }
+        .r { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+        button { font: inherit; background: #3a352d; color: #e8e4dc; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+        button.p { background: #d4af37; color: #1b1a18; font-weight: 600; }`),
+        el("div", { class: "t", role: "alertdialog" }));
+    }
+    const size = Number(a.size) || 0;
+    const s = size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : size >= 1e6 ? (size / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(size / 1e3)) + " KB";
+    const answer = (yes) => { call({ cmd: "obex.answer", id: String(a.id), on: yes }); fileBox.remove(); };
+    fileBox.shadowRoot.querySelector(".t").replaceChildren(
+      el("div", {}, t("btFileAsk", { d: String(a.device || "?"), f: String(a.name || "?"), s })),
+      el("div", { class: "r" }, el("button", { onclick: () => answer(false) }, t("btDecline")),
+        el("button", { class: "p", onclick: () => answer(true) }, t("btAccept"))));
+    document.documentElement.append(fileBox);
+  };
+  const ping = () => call({ cmd: "ping", awake: awake(), job: job() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); notices(r.notices); btFileAsk(r.btFile); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
   window.addEventListener("pagehide", () => {

@@ -1,0 +1,8 @@
+# The screen's brightness for orOS (System panel slider, Fn keys,
+# brightnessctl run by oros-system): the "video" group (the oros user is
+# in it) may write it. brightnessctl otherwise goes through logind, which
+# refuses a program outside the seat's session; Chromium moves itself and
+# everything it starts into a scope of its own, so the slider answered
+# "Permission denied" (live test 2026-12-19, Lenovo ideapad).
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight*", RUN+="/bin/chgrp video /sys/class/leds/%k/brightness", RUN+="/bin/chmod g+w /sys/class/leds/%k/brightness"

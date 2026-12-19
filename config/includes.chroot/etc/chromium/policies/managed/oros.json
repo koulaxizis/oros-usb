@@ -8,6 +8,8 @@
   "DnsOverHttpsTemplates": "https://dns.quad9.net/dns-query",
   "TranslateEnabled": false,
   "SpellCheckServiceEnabled": false,
+  "SpellcheckEnabled": true,
+  "SpellcheckLanguage": ["el", "de"],
   "UrlKeyedAnonymizedDataCollectionEnabled": false,
   "DefaultBrowserSettingEnabled": false,
   "BackgroundModeEnabled": false,

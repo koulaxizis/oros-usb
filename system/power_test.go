@@ -96,3 +96,33 @@ func TestBrowserFeaturesMatchSession(t *testing.T) {
 		t.Fatal("webArgs lacks the features")
 	}
 }
+
+// The person's profile comes back at every start (the live system forgets
+// power-profiles-daemon's own state).
+func TestPowerProfileComesBackAtStart(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	cur := "balanced"
+	var sets []string
+	old := powerCtl
+	defer func() { powerCtl = old }()
+	powerCtl = func(args ...string) (string, error) {
+		if args[0] == "get" {
+			return cur + "\n", nil
+		}
+		sets = append(sets, args[1])
+		cur = args[1]
+		return "", nil
+	}
+	powerRestore() // nothing chosen yet
+	if len(sets) != 0 {
+		t.Fatalf("set %v", sets)
+	}
+	if err := writePowerSettings(powerSettings{Profile: "performance"}); err != nil {
+		t.Fatal(err)
+	}
+	powerRestore()
+	powerRestore() // already there: no second set
+	if strings.Join(sets, ",") != "performance" {
+		t.Fatalf("set %v", sets)
+	}
+}
