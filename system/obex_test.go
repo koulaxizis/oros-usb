@@ -119,17 +119,17 @@ func TestFileGoesToThePhone(t *testing.T) {
 	file := filepath.Join(dir, "photo.jpg")
 	must(t, os.WriteFile(file, []byte(strings.Repeat("x", 4000)), 0o600))
 
-	if _, err := btSendStart("44:CB:AD:83:7E:2F", dir); err == nil {
+	if _, err := btSendStart("44:CB:AD:83:7E:2F", dir, false); err == nil {
 		t.Fatal("a folder was sent")
 	}
-	if _, err := btSendStart("00:11:22:33:44:55", file); err == nil || !strings.Contains(err.Error(), "not paired") {
+	if _, err := btSendStart("00:11:22:33:44:55", file, false); err == nil || !strings.Contains(err.Error(), "not paired") {
 		t.Fatalf("an unpaired device: %v", err)
 	}
-	if _, err := btSendStart("44:CB:AD:83:7E:2F;rm", file); err == nil {
+	if _, err := btSendStart("44:CB:AD:83:7E:2F;rm", file, false); err == nil {
 		t.Fatal("a bad address passed")
 	}
 
-	if code := btSendRun("a1", "44:CB:AD:83:7E:2F", file); code != 0 {
+	if code := btSendRun("a1", "44:CB:AD:83:7E:2F", file, false); code != 0 {
 		t.Fatalf("send: %d %+v", code, btSends())
 	}
 	if f.dest != "44:CB:AD:83:7E:2F" || f.file != file || !f.removed {
@@ -140,11 +140,31 @@ func TestFileGoesToThePhone(t *testing.T) {
 		t.Fatalf("sends %+v", l)
 	}
 
+	if _, err := os.Stat(file); err != nil {
+		t.Fatal("a file of the computer was removed")
+	}
+
+	// A copy from the orOS disk goes, then it is removed with its folder.
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	held := filepath.Join(btOutDir(), "s1", "notes.pdf")
+	must(t, os.MkdirAll(filepath.Dir(held), 0o700))
+	must(t, os.WriteFile(held, []byte("pdf"), 0o600))
+	if code := btSendRun("a0", "44:CB:AD:83:7E:2F", held, true); code != 0 {
+		t.Fatalf("send of a copy: %d", code)
+	}
+	if _, err := os.Stat(filepath.Dir(held)); err == nil {
+		t.Fatal("the copy stayed")
+	}
+	removeSent(file) // outside its folder: nothing happens
+	if _, err := os.Stat(file); err != nil {
+		t.Fatal("removeSent reached outside its folder")
+	}
+
 	f.refuse = true
-	if code := btSendRun("a2", "44:CB:AD:83:7E:2F", file); code == 0 {
+	if code := btSendRun("a2", "44:CB:AD:83:7E:2F", file, false); code == 0 {
 		t.Fatal("a refused send counted as sent")
 	}
-	if l := btSends(); len(l) != 2 || l[0].ID != "a2" || l[0].Status != "failed" {
+	if l := btSends(); len(l) != 3 || l[0].ID != "a2" || l[0].Status != "failed" {
 		t.Fatalf("sends %+v", l)
 	}
 }

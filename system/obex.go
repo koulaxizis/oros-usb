@@ -143,8 +143,30 @@ func sendable(mac, path string) (name string, size int64, err error) {
 	return name, st.Size(), nil
 }
 
-// btSendStart checks the send and starts its helper.
-func btSendStart(mac, path string) (string, error) {
+// btOutDir is where the orOS launcher keeps a file of the orOS disk until
+// its send ends (oros-portable btfiles.go); only files there are removed.
+func btOutDir() string {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "oros-bt-out")
+}
+
+// removeSent removes a handed-over file and its own folder, only inside
+// btOutDir.
+func removeSent(path string) {
+	base := btOutDir()
+	dir := filepath.Dir(filepath.Clean(path))
+	if base == "" || filepath.Dir(dir) != base {
+		return
+	}
+	_ = os.RemoveAll(dir)
+}
+
+// btSendStart checks the send and starts its helper; remove: the file is
+// a copy for this send only (removeSent when it ends).
+func btSendStart(mac, path string, remove bool) (string, error) {
 	path = filepath.Clean(path)
 	device, size, err := sendable(mac, path)
 	if err != nil {
@@ -156,7 +178,11 @@ func btSendStart(mac, path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cmd := exec.Command(self, "bt-send", id, mac, path)
+	args := []string{"bt-send", id, mac, path}
+	if remove {
+		args = append(args, "remove")
+	}
+	cmd := exec.Command(self, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
 		writeSend(btSend{ID: id, Name: filepath.Base(path), Device: device, Size: size, Status: "failed", Error: err.Error()})
@@ -167,7 +193,10 @@ func btSendStart(mac, path string) (string, error) {
 }
 
 // btSendRun is the helper: one file, one session, then it ends.
-func btSendRun(id, mac, path string) int {
+func btSendRun(id, mac, path string, remove bool) int {
+	if remove {
+		defer removeSent(path)
+	}
 	s := btSend{ID: id, Name: filepath.Base(path), Status: "waiting"}
 	failed := func(err error) int {
 		s.Status, s.Error = "failed", cut(err.Error(), 200)
@@ -285,11 +314,19 @@ func btMain(args []string) int {
 		fs := flag.NewFlagSet("bt send", flag.ContinueOnError)
 		mac := fs.String("mac", "", "")
 		path := fs.String("path", "", "")
+		remove := fs.Bool("remove", false, "")
 		if fs.Parse(args[1:]) != nil {
 			return 2
 		}
-		id, err := btSendStart(*mac, *path)
+		if *remove && filepath.Dir(filepath.Dir(filepath.Clean(*path))) != btOutDir() {
+			fmt.Fprintln(os.Stderr, "Error: no file")
+			return 1
+		}
+		id, err := btSendStart(*mac, *path, *remove)
 		if err != nil {
+			if *remove {
+				removeSent(*path)
+			}
 			fmt.Fprintln(os.Stderr, "Error: "+err.Error())
 			return 1
 		}
