@@ -76,7 +76,46 @@ function awayStart() {
   chrome.alarms.create("oros-away", { periodInMinutes: 0.5 });
   awayRun();
 }
+// A crashed orOS page (renderer over its memory limit, Chris 2026-12-19:
+// "the whole Chromium froze") sends no pings, so oros-session restarted
+// labwc three times and the page stayed dead. Every 30 s each orOS tab is
+// asked whether its content script is there: a tab with no receiving end
+// (crashed) is reloaded at once, one that does not answer within 10 s
+// twice in a row (hung) too. Before the reload a ping keeps the watchdog
+// from restarting the desktop meanwhile. At most 3 reloads in 10 minutes,
+// so a page that crashes again at once is not reloaded forever.
+const RESCUE_MAX = 3, RESCUE_SPAN = 10 * 60 * 1000;
+chrome.alarms.create("oros-rescue", { periodInMinutes: 0.5 });
+function hereOrNot(tabId) {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve("hung"), 10000);
+    chrome.tabs.sendMessage(tabId, { cmd: "oros-here" }, (res) => {
+      clearTimeout(t);
+      resolve(chrome.runtime.lastError || !res ? "gone" : "here");
+    });
+  });
+}
+async function rescue() {
+  const tabs = await chrome.tabs.query({ url: "http://localhost:47800/*" });
+  const s = await chrome.storage.session.get(["hung", "reloads"]);
+  const hung = s.hung || {}, now = Date.now();
+  let reloads = (s.reloads || []).filter((t) => now - t < RESCUE_SPAN);
+  const next = {};
+  for (const tab of tabs) {
+    if (tab.status !== "complete" || tab.discarded) continue;
+    const state = await hereOrNot(tab.id);
+    if (state === "here") continue;
+    if (state === "hung" && !hung[tab.id]) { next[tab.id] = 1; continue; }
+    if (reloads.length >= RESCUE_MAX) continue;
+    reloads.push(now);
+    native({ cmd: "ping", awake: false });
+    chrome.tabs.reload(tab.id);
+  }
+  await chrome.storage.session.set({ hung: next, reloads });
+}
+
 chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name === "oros-rescue") return rescue();
   if (a.name !== "oros-away") return;
   const s = await chrome.storage.session.get("awayUntil");
   awayUntil = s.awayUntil || 0;

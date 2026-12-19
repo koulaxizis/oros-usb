@@ -19,10 +19,14 @@ if [ -x /opt/oros/oros-bridge ]; then
 fi
 # The portals started by D-Bus (xdg-desktop-portal-wlr shares the screen
 # for orOS Screen Capture and Screen recording, QS-REC-1) need this
-# labwc's Wayland; a watchdog restart brings a new one.
+# labwc's Wayland; a watchdog restart brings a new one. The GTK portal
+# (file chooser, print, settings) dies with the old labwc ("Broken pipe")
+# and stayed failed until the next boot (live test 2026-12-19): its failure
+# is forgotten, so D-Bus starts it again the next time a program asks.
 if command -v dbus-update-activation-environment >/dev/null; then
 	dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP < /dev/null > /dev/null 2>&1
-	systemctl --user try-restart xdg-desktop-portal-wlr.service < /dev/null > /dev/null 2>&1
+	systemctl --user reset-failed xdg-desktop-portal-gtk.service xdg-desktop-portal-wlr.service xdg-desktop-portal.service < /dev/null > /dev/null 2>&1
+	systemctl --user try-restart xdg-desktop-portal-wlr.service xdg-desktop-portal-gtk.service < /dev/null > /dev/null 2>&1
 fi
 # Inside labwc too (they need its Wayland): the screen going off and sleep
 # when nobody uses the computer (swayidle with the System panel's times),
