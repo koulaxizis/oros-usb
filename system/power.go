@@ -150,3 +150,22 @@ func powerSaver(on bool) reply {
 	}
 	return reply{"ok": true, "current": want}
 }
+
+// powerRestore puts the person's choice back when the session starts:
+// power-profiles-daemon keeps its state under /var, which a live system
+// forgets, so every start was Balanced again (beta.14 live test). orOS's
+// Energy saver, when on, switches to power-saver right after (the System
+// extension calls power.saver when the page loads).
+func powerRestore() {
+	want := readPowerSettings().Profile
+	if want == "" {
+		return
+	}
+	out, err := powerCtl("get")
+	if err != nil || strings.TrimSpace(out) == want {
+		return
+	}
+	if out, err := powerCtl("set", want); err != nil {
+		logf("power: %v", cmdErr("powerprofilesctl", out, err))
+	}
+}

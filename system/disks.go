@@ -164,6 +164,14 @@ func pickVolumes(lsblkJSON string, system map[string]bool) ([]volume, error) {
 		if label == "persistence" || label == diskLabel || label == sysLabel {
 			continue
 		}
+		// orOS's own boot partition (FAT "OROS": the stick's, or an
+		// installed system's ESP with GRUB and the system images): never a
+		// disk to browse or put games on (beta.14 live test listed it;
+		// deleting a file there stops the computer from starting). The
+		// NTFS "OROS" of a combo stick (orOS Portable) stays.
+		if strings.EqualFold(label, espLabel) && fs == "vfat" {
+			continue
+		}
 		if strings.HasPrefix(b.Name, "zram") || strings.HasPrefix(b.Name, "loop") {
 			continue
 		}

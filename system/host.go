@@ -19,7 +19,11 @@ import (
 )
 
 type request struct {
-	Cmd      string `json:"cmd"`
+	Cmd string `json:"cmd"`
+	// TrayRev is the tray list the page has (windows.list, tray.go).
+	TrayRev string `json:"trayRev,omitempty"`
+	// Lang is orOS's language (en, el, de) for the programs it starts.
+	Lang     string `json:"lang,omitempty"`
 	SSID     string `json:"ssid,omitempty"`
 	Password string `json:"password,omitempty"`
 	On       bool   `json:"on,omitempty"`
@@ -284,6 +288,14 @@ func handle(req request) reply {
 		return btPair(req.Mac)
 	case "bt.pairStatus":
 		return btPairStatus()
+	case "bt.visible":
+		return btVisible()
+	case "bt.ask":
+		return btAskNow()
+	case "bt.answer":
+		return btAnswer(req.ID, req.On)
+	case "obex.answer":
+		return obexAnswer(req.ID, req.On)
 	case "bt.connect", "bt.disconnect", "bt.forget":
 		return btDo(strings.TrimPrefix(req.Cmd, "bt."), req.Mac)
 	case "printers.list":
@@ -390,8 +402,12 @@ func handle(req request) reply {
 		return protonStart()
 	case "soft.list":
 		return softList()
+	case "appimage.list":
+		return appImageList()
+	case "appimage.open":
+		return appImageOpen(req.Path, req.Lang)
 	case "soft.open":
-		return softOpen(req.ID)
+		return softOpen(req.ID, req.Lang)
 	case "soft.install", "soft.remove", "soft.update", "soft.addon":
 		// Programs and add-ons are the computer's, for everybody on the
 		// stick, like the local AI's models.
@@ -404,6 +420,8 @@ func handle(req request) reply {
 		return softStart(strings.TrimPrefix(req.Cmd, "soft."), req.ID)
 	case "windows.list", "windows.show", "windows.hide", "windows.fill":
 		return windowsHost(req)
+	case "tray.activate", "tray.menu", "tray.event":
+		return trayCmd(req)
 	case "claude.status":
 		return claudeStatus()
 	case "claude.install":
@@ -485,6 +503,14 @@ func ping(awake bool) reply {
 	// The screen went off where labwc cannot turn it off (desk.go).
 	if _, err := os.Stat(blankFile()); err == nil {
 		res["blank"] = true
+	}
+	// programs' notifications for orOS (notify.go)
+	if l := takeNotices(); len(l) > 0 {
+		res["notices"] = l
+	}
+	// a file a phone sends, waiting for a yes (obex.go)
+	if a := obexAskNow(); a != nil {
+		res["btFile"] = a
 	}
 	p := os.Getenv("OROS_ALIVE")
 	if p == "" {

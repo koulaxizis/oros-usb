@@ -139,8 +139,13 @@ fwupd
 # Android phones and tablets in Disks and Files (K4, system/phones.go)
 jmtpfs
 
-# Bluetooth: headphones and speakers (PipeWire), mice and keyboards
+# Bluetooth: headphones and speakers (PipeWire), mice and keyboards;
+# bluez-obexd sends and receives files (system/obex.go)
 bluez
+bluez-obexd
+# Battery level and power events for Chromium, WirePlumber and orOS
+# (missing before: org.freedesktop.UPower errors in every log).
+upower
 libspa-0.2-bluetooth
 bluez-firmware
 

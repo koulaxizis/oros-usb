@@ -151,7 +151,12 @@ func windowsHost(req request) reply {
 		}
 		c, _ := loadCatalog()
 		_, tiled := orosTiled(list, req.Page)
-		return reply{"ok": true, "windows": winEntries(list, req.Page, c), "tiled": tiled, "claude": claudeOnScreen(list)}
+		res := reply{"ok": true, "windows": winEntries(list, req.Page, c), "tiled": tiled, "claude": claudeOnScreen(list)}
+		// the programs' tray icons (tray.go), when they changed
+		if rev, tray := trayForPage(); rev != req.TrayRev {
+			res["trayRev"], res["tray"] = rev, tray
+		}
+		return res
 	case "windows.show", "windows.hide":
 		found := false
 		_, err := wlDo(func(list []toplevel) []wlReq {

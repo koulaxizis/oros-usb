@@ -1,0 +1,48 @@
+#!/bin/sh
+# orOS: one machine-id for the life of the stick (or the installed disk).
+# The image's /etc/machine-id is empty, so systemd made a new id at every
+# start: the kept system log (/home/.oros-journal, Storage=persistent) got
+# a new folder each time and `journalctl --list-boots` showed only the
+# current start (beta.14 live test: 23 folders), and programs that key
+# their state on the id saw a new computer every day.
+#
+# live-boot has mounted the root (with the persistence partition's /home,
+# "/home union") under $rootmnt by now; the id is kept in
+# /home/.oros-machine-id and written into the root's /etc before systemd
+# starts. Without persistence nothing is kept (the system forgets
+# everything anyway). The CI boot test reads OROS-MACHINE-ID lines on the
+# serial console.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+
+CMDLINE="$(cat /proc/cmdline)"
+case " $CMDLINE " in *" nopersistence "*) exit 0 ;; esac
+case " $CMDLINE " in *" persistence "*) ;; *) exit 0 ;; esac
+[ -n "$rootmnt" ] && [ -d "$rootmnt/home" ] && [ -d "$rootmnt/etc" ] || exit 0
+
+serial() {
+	case " $CMDLINE " in
+		*" console=ttyS0"*) [ -c /dev/ttyS0 ] && echo "OROS-MACHINE-ID: $1" > /dev/ttyS0 2>/dev/null ;;
+	esac
+	return 0
+}
+valid() { printf '%s' "$1" | grep -qE '^[0-9a-f]{32}$'; }
+
+# the persistence partition must really be there: a /home that is only
+# the image's own (in memory) keeps nothing
+grep -q " $rootmnt/home " /proc/mounts 2>/dev/null || grep -q "/run/live/persistence" /proc/mounts 2>/dev/null || exit 0
+
+KEEP="$rootmnt/home/.oros-machine-id"
+id="$(head -c 64 "$KEEP" 2>/dev/null | tr -d '\n ')"
+if valid "$id"; then
+	serial "kept"
+else
+	id="$(head -c 64 "$rootmnt/etc/machine-id" 2>/dev/null | tr -d '\n ')"
+	valid "$id" || id="$(tr -d '-' < /proc/sys/kernel/random/uuid)"
+	valid "$id" || exit 0
+	printf '%s\n' "$id" > "$KEEP.new" && chmod 0444 "$KEEP.new" && mv -f "$KEEP.new" "$KEEP" || exit 0
+	serial "new"
+fi
+printf '%s\n' "$id" > "$rootmnt/etc/machine-id" 2>/dev/null && chmod 0444 "$rootmnt/etc/machine-id" 2>/dev/null
+exit 0

@@ -31,7 +31,7 @@ locale-gen
 # copied without the bit; sudo ignores rule files with loose permissions.
 chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/sbin/oros-nouveau
 chmod 0440 /etc/sudoers.d/oros-install
-systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-update-auto.timer
+systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-rfkill.service oros-update-auto.timer
 # Firmware updates (oros-system firmware.go): fwupd never uploads a report
 # about this computer, whatever a prompt is answered (the LVFS remote has
 # no report address).
@@ -60,7 +60,7 @@ for f in bullet capslock entry keyboard keymap-render lock; do
 done
 # Encrypted data: cryptsetup always goes into the initramfs (there is no
 # /etc/crypttab; oros-unlock finds the partition by its LUKS2 label).
-chmod 0755 /etc/initramfs-tools/hooks/oros-nouveau /etc/initramfs-tools/hooks/oros-unlock /etc/initramfs-tools/scripts/live-realpremount/oros-unlock
+chmod 0755 /etc/initramfs-tools/hooks/oros-nouveau /etc/initramfs-tools/hooks/oros-unlock /etc/initramfs-tools/scripts/live-realpremount/oros-unlock /etc/initramfs-tools/scripts/live-bottom/oros-machine-id
 mkdir -p /etc/cryptsetup-initramfs
 grep -qx 'CRYPTSETUP=y' /etc/cryptsetup-initramfs/conf-hook 2>/dev/null ||
 	echo 'CRYPTSETUP=y' >> /etc/cryptsetup-initramfs/conf-hook

@@ -812,3 +812,22 @@ func TestNightArgs(t *testing.T) {
 		t.Fatal("clamped to 1000 K")
 	}
 }
+
+// orOS's own FAT "OROS" boot partition is never offered as a disk (beta.14
+// live test listed it in Disks and the game library); a combo stick's NTFS
+// "OROS" (orOS Portable) still is.
+func TestBootPartitionIsNotADisk(t *testing.T) {
+	j := `{"blockdevices":[
+	{"name":"sdc","path":"/dev/sdc","pkname":null,"type":"disk","size":64000000000,"fstype":null,"label":null,"mountpoint":null,"rm":true,"hotplug":true,"tran":"usb","model":"Stick"},
+	{"name":"sdc1","path":"/dev/sdc1","pkname":"sdc","type":"part","size":4294967296,"fstype":"vfat","label":"OROS","mountpoint":null,"rm":true,"hotplug":true,"tran":null,"model":null},
+	{"name":"sdc2","path":"/dev/sdc2","pkname":"sdc","type":"part","size":8000000000,"fstype":"ntfs","label":"OROS","mountpoint":null,"rm":true,"hotplug":true,"tran":null,"model":null},
+	{"name":"sdc3","path":"/dev/sdc3","pkname":"sdc","type":"part","size":8000000000,"fstype":"vfat","label":"oros","mountpoint":null,"rm":true,"hotplug":true,"tran":null,"model":null}
+	]}`
+	vs, err := pickVolumes(j, map[string]bool{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(vs) != 1 || vs[0].Path != "/dev/sdc2" {
+		t.Fatalf("got %+v", vs)
+	}
+}

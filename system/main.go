@@ -37,6 +37,15 @@ func main() {
 	if len(os.Args) > 2 && os.Args[1] == "drive" && os.Args[2] == "--name" {
 		os.Exit(driveNameMain(os.Args[3:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "bt" {
+		os.Exit(btMain(os.Args[2:]))
+	}
+	if len(os.Args) > 4 && os.Args[1] == "bt-send" {
+		os.Exit(btSendRun(os.Args[2], os.Args[3], os.Args[4], len(os.Args) > 5 && os.Args[5] == "remove"))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "bt-visible" {
+		os.Exit(btVisibleMain(btVisibleFor))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "gametools" {
 		os.Exit(gameToolsMain(os.Args[2:]))
 	}
