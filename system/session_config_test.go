@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -40,5 +41,37 @@ printf '%s\n' "$CHROMIUM_FLAGS" "$@"`
 	}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+// The image's spell-check dictionaries land in the profile that starts
+// (its --user-data-dir), and one the profile has already stays as it is.
+func TestDictionariesGoIntoTheProfile(t *testing.T) {
+	sh, err := exec.LookPath("sh")
+	if err != nil {
+		t.Skip("no sh")
+	}
+	dir := t.TempDir()
+	dicts, prof := filepath.Join(dir, "dicts"), filepath.Join(dir, "my profile")
+	must(t, os.MkdirAll(dicts, 0o755))
+	must(t, os.MkdirAll(filepath.Join(prof, "Dictionaries"), 0o755))
+	must(t, os.WriteFile(filepath.Join(dicts, "el-GR-3-0.bdic"), []byte("BDic el"), 0o644))
+	must(t, os.WriteFile(filepath.Join(dicts, "de-DE-3-1.bdic"), []byte("BDic de"), 0o644))
+	must(t, os.WriteFile(filepath.Join(prof, "Dictionaries", "de-DE-3-1.bdic"), []byte("mine"), 0o644))
+	script := `set -- --app=x "--user-data-dir=` + prof + `"
+. ../config/includes.chroot/etc/chromium.d/zz-oros
+printf '%s\n' "$@"`
+	cmd := exec.Command(sh, "-c", script)
+	cmd.Env = append(os.Environ(), "OROS_DICTS="+dicts, "HOME="+dir)
+	out, err := cmd.CombinedOutput()
+	must(t, err)
+	if got := strings.TrimSpace(string(out)); got != "--app=x\n--user-data-dir="+prof {
+		t.Fatalf("arguments changed: %q", got)
+	}
+	if b, _ := os.ReadFile(filepath.Join(prof, "Dictionaries", "el-GR-3-0.bdic")); string(b) != "BDic el" {
+		t.Fatalf("el: %q", b)
+	}
+	if b, _ := os.ReadFile(filepath.Join(prof, "Dictionaries", "de-DE-3-1.bdic")); string(b) != "mine" {
+		t.Fatalf("de replaced: %q", b)
 	}
 }
