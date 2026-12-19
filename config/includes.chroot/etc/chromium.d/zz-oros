@@ -1,10 +1,14 @@
 # Sourced by /usr/bin/chromium after Debian's default-flags (files run in
 # name order), with the program's arguments as "$@".
 #
-# Debian's --disable-background-networking stops every forced add-on of
-# the managed policy (ExtensionInstallForcelist) from installing: Chromium
-# never fetches it (failure_reason 24; beta.14 report: Proton VPN never
-# appeared). orOS asks for those add-ons itself, so the flag goes.
+# --disable-background-networking stops every forced add-on of the managed
+# policy (ExtensionInstallForcelist) from installing: Chromium never
+# fetches it (failure_reason 24; beta.14 report: Proton VPN never
+# appeared). orOS Portable's launcher passed it (oros-portable #76 keeps it
+# off when add-ons are forced); this drops it whoever passes it.
+#
+# Debian's extensions file adds an empty --load-extension= (its folder
+# /usr/share/chromium/extensions does not exist here); it goes too.
 #
 # Chromium reads only the last --disable-features: Debian's list and
 # orOS's own (oros-session, oros-system webArgs) are joined into one.
@@ -12,7 +16,7 @@ oros_off=""
 oros_flags=""
 for oros_a in $CHROMIUM_FLAGS; do
 	case "$oros_a" in
-	--disable-background-networking) ;;
+	--disable-background-networking | --load-extension=) ;;
 	--disable-features=*) oros_off="$oros_off,${oros_a#--disable-features=}" ;;
 	*) oros_flags="$oros_flags $oros_a" ;;
 	esac

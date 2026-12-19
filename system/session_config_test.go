@@ -27,7 +27,7 @@ func TestChromiumFlagsLetForcedAddOnsInstall(t *testing.T) {
 	if err != nil {
 		t.Skip("no sh")
 	}
-	script := `CHROMIUM_FLAGS="--disk-cache-dir=/x --disable-background-networking --disable-features=MediaRouter,OptimizationHints"
+	script := `CHROMIUM_FLAGS="--disk-cache-dir=/x --load-extension= --disable-background-networking --disable-features=MediaRouter,OptimizationHints"
 set -- --ozone-platform=wayland "--app=a b" --disable-features=Translate --load-extension=/e1,/e2
 . ../config/includes.chroot/etc/chromium.d/zz-oros
 printf '%s\n' "$CHROMIUM_FLAGS" "$@"`
