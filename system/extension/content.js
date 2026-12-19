@@ -620,6 +620,7 @@
     // "Updates from orOS" below).
     if (portable() ? has("update") : !state.notOwner) document.documentElement.setAttribute("data-oros-sys-update", "1");
     else document.documentElement.removeAttribute("data-oros-sys-update");
+    powerAtSync();
     if (!portable()) return;
     document.documentElement.removeAttribute("data-oros-kiosk");
     if (has("wifi")) document.documentElement.setAttribute("data-oros-qs-sys", "1");
@@ -627,6 +628,45 @@
     if (webBtn) webBtn.hidden = !has("web");
     if (torBtn) torBtn.hidden = !has("tor");
   }
+  // Shut down later (orOS PWR-AT, Soffitta tool 1 = orOS proposal P1):
+  // orOS's Quick settings › Power › Later… draws the form, the countdown
+  // and the notice a minute before; this part only passes them to the
+  // host, which keeps the timer even with orOS closed (powerat.go here,
+  // launcher/powerat.go in orOS Portable).
+  //   <html data-oros-power-at-caps="off reboot sleep [hibernate]">
+  //     while the host can keep a timer (the actions this computer has);
+  //   <html data-oros-power-at="<end, ms> <action>"> while one runs;
+  //   orOS fires "oros-power-at" with a string: "set <action> <seconds>",
+  //     "cancel" or "get", and hears "oros-power-at-done" ("ok" / "err").
+  // Only those strings pass; the host checks the action and the seconds
+  // (60..86400) again.
+  const POWER_AT_ACTIONS = ["off", "reboot", "sleep", "hibernate"];
+  function powerAtPaint(r) {
+    const de = document.documentElement;
+    if (!r || !r.ok || !Array.isArray(r.actions)) return false;
+    const acts = r.actions.filter((a) => POWER_AT_ACTIONS.includes(a));
+    if (acts.length) de.setAttribute("data-oros-power-at-caps", acts.join(" "));
+    else de.removeAttribute("data-oros-power-at-caps");
+    if (POWER_AT_ACTIONS.includes(r.action) && Number.isSafeInteger(r.at) && r.at > 0) de.setAttribute("data-oros-power-at", r.at + " " + r.action);
+    else de.removeAttribute("data-oros-power-at");
+    return true;
+  }
+  function powerAtSync() {
+    if (!has("powerAt")) return;
+    call({ cmd: "power.timer" }).then(powerAtPaint);
+  }
+  document.addEventListener("oros-power-at", async (e) => {
+    const d = typeof e.detail === "string" ? e.detail : "";
+    const m = /^set (off|reboot|sleep|hibernate) (\d{2,5})$/.exec(d);
+    let r;
+    if (m) r = await call({ cmd: "power.at", kind: m[1], value: Number(m[2]) });
+    else if (d === "cancel") r = await call({ cmd: "power.cancel" });
+    else if (d === "get") r = await call({ cmd: "power.timer" });
+    else return;
+    const done = powerAtPaint(r);
+    document.dispatchEvent(new CustomEvent("oros-power-at-done", { detail: done ? "ok" : "err" }));
+  });
+
   // A power command on a computer that is not orOS's own asks first: the
   // first click turns the button into "…? Click again", which stays for
   // five seconds.
@@ -3033,7 +3073,7 @@
   }
   document.addEventListener("oros-qs", (e) => {
     qsStep();
-    if (e.detail === "open") qsFill();
+    if (e.detail === "open") { qsFill(); powerAtSync(); }
   });
 
   // orOS's lock screen (orOS LOCKPOW-1): Sleep, Restart and Shut down at

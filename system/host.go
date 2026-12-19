@@ -71,7 +71,7 @@ type request struct {
 	// Profile is a power profile (power.profile; power.go).
 	Profile string `json:"profile,omitempty"`
 	// Box and Kind name a developer mode Linux box and what it is
-	// (dev.*; dev.go).
+	// (dev.*; dev.go). Kind is also power.at's action (powerat.go).
 	Box  string `json:"box,omitempty"`
 	Kind string `json:"kind,omitempty"`
 }
@@ -235,6 +235,13 @@ func handle(req request) reply {
 		return reply{"ok": true}
 	case "power.sleep":
 		return suspend()
+	case "power.at":
+		// Shut down later (powerat.go): an action from a fixed set and seconds.
+		return powerAtSchedule(req.Kind, req.Value)
+	case "power.cancel":
+		return powerAtCancel()
+	case "power.timer":
+		return powerAtStatus()
 	case "desk.get":
 		return deskGet()
 	case "desk.set":
