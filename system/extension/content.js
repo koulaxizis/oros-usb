@@ -88,6 +88,7 @@
       btVisibleNow: "This computer is visible as «{n}» for 3 minutes, so you can also pair from the phone.",
       btAskCode: "{d} wants to pair. Pair only if it shows the same code: {k}", btAskPlain: "{d} wants to pair with this computer.",
       btRefuse: "Refuse",
+      btFileAsk: "{d} wants to send you «{f}» ({s}). It goes to Downloads.", btAccept: "Accept", btDecline: "Decline",
       btNone: "No new devices found. Is the device in pairing mode?", btPair: "Pair", btPairing: "Pairing…",
       btPasskey: "Type {k} on the keyboard, then press Enter.", btConnect: "Connect", btDisconnect: "Disconnect",
       btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off", btHard: "Bluetooth is switched off by this computer's wireless key or switch (often Fn and a key with an aeroplane or an antenna). Turn it on there, then here.",
@@ -263,6 +264,7 @@
       btVisibleNow: "Ο υπολογιστής φαίνεται ως «{n}» για 3 λεπτά, οπότε μπορείς να κάνεις σύζευξη και από το κινητό.",
       btAskCode: "Το {d} ζητά σύζευξη. Προχώρα μόνο αν δείχνει τον ίδιο κωδικό: {k}", btAskPlain: "Το {d} ζητά σύζευξη με αυτόν τον υπολογιστή.",
       btRefuse: "Απόρριψη",
+      btFileAsk: "Το {d} θέλει να σου στείλει «{f}» ({s}). Θα μπει στις Λήψεις.", btAccept: "Αποδοχή", btDecline: "Απόρριψη",
       btNone: "Δεν βρέθηκαν νέες συσκευές. Είναι η συσκευή σε λειτουργία σύζευξης;", btPair: "Σύζευξη", btPairing: "Σύζευξη…",
       btPasskey: "Πληκτρολόγησε {k} στο πληκτρολόγιο και πάτα Enter.", btConnect: "Σύνδεση", btDisconnect: "Αποσύνδεση",
       btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό", btHard: "Το Bluetooth το έχει κλείσει το πλήκτρο ή ο διακόπτης ασύρματων του υπολογιστή (συχνά Fn και ένα πλήκτρο με αεροπλάνο ή κεραία). Άνοιξέ το από εκεί και μετά εδώ.",
@@ -450,7 +452,7 @@
   const lang = () => ((localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2) === "el" ? "el" : "en");
   const t = (k, v) => {
     let s = TEXT[lang()][k] || TEXT.en[k] || k;
-    for (const [a, b] of Object.entries(v || {})) s = s.replace("{" + a + "}", b);
+    for (const [a, b] of Object.entries(v || {})) s = s.replace("{" + a + "}", () => String(b));
     return s;
   };
 
@@ -3463,7 +3465,37 @@
       }
     }
   };
-  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); notices(r.notices); } });
+  // A file a phone sends over Bluetooth waits for a yes (oros-system
+  // obex.go); the question stays until it is answered or goes away.
+  let fileBox = null, fileAsked = "";
+  const btFileAsk = (a) => {
+    if (!a || !a.id) {
+      if (fileBox) { fileBox.remove(); fileBox = null; fileAsked = ""; }
+      return;
+    }
+    if (a.id === fileAsked) return;
+    fileAsked = a.id;
+    if (!fileBox) {
+      fileBox = document.createElement("div");
+      const sh = fileBox.attachShadow({ mode: "open" });
+      sh.append(el("style", {}, `.t { position: fixed; right: 16px; bottom: 24px; z-index: 2147483001; width: min(380px, calc(100vw - 32px));
+        box-sizing: border-box; background: #1f1d1a; color: #e8e4dc; border: 1px solid #3a352d; border-radius: 12px; padding: 12px 14px;
+        font: 14px/1.4 system-ui, "Noto Sans", sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.5); overflow-wrap: anywhere; }
+        .r { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+        button { font: inherit; background: #3a352d; color: #e8e4dc; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+        button.p { background: #d4af37; color: #1b1a18; font-weight: 600; }`),
+        el("div", { class: "t", role: "alertdialog" }));
+    }
+    const size = Number(a.size) || 0;
+    const s = size >= 1e9 ? (size / 1e9).toFixed(1) + " GB" : size >= 1e6 ? (size / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(size / 1e3)) + " KB";
+    const answer = (yes) => { call({ cmd: "obex.answer", id: String(a.id), on: yes }); fileBox.remove(); };
+    fileBox.shadowRoot.querySelector(".t").replaceChildren(
+      el("div", {}, t("btFileAsk", { d: String(a.device || "?"), f: String(a.name || "?"), s })),
+      el("div", { class: "r" }, el("button", { onclick: () => answer(false) }, t("btDecline")),
+        el("button", { class: "p", onclick: () => answer(true) }, t("btAccept"))));
+    document.documentElement.append(fileBox);
+  };
+  const ping = () => call({ cmd: "ping", awake: awake() }).then((r) => { if (r.ok) { bridgeCode(r.bridgeCode); blank(!!r.blank); notices(r.notices); btFileAsk(r.btFile); } });
   // Leaving for another site (Dropbox's sign-in): the extension's worker
   // pings meanwhile (bg.js "watchdog.away").
   window.addEventListener("pagehide", () => {

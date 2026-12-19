@@ -294,6 +294,8 @@ func handle(req request) reply {
 		return btAskNow()
 	case "bt.answer":
 		return btAnswer(req.ID, req.On)
+	case "obex.answer":
+		return obexAnswer(req.ID, req.On)
 	case "bt.connect", "bt.disconnect", "bt.forget":
 		return btDo(strings.TrimPrefix(req.Cmd, "bt."), req.Mac)
 	case "printers.list":
@@ -505,6 +507,10 @@ func ping(awake bool) reply {
 	// programs' notifications for orOS (notify.go)
 	if l := takeNotices(); len(l) > 0 {
 		res["notices"] = l
+	}
+	// a file a phone sends, waiting for a yes (obex.go)
+	if a := obexAskNow(); a != nil {
+		res["btFile"] = a
 	}
 	p := os.Getenv("OROS_ALIVE")
 	if p == "" {
