@@ -667,6 +667,37 @@
     document.dispatchEvent(new CustomEvent("oros-power-at-done", { detail: done ? "ok" : "err" }));
   });
 
+  // Free up space (orOS P2, Files › Space): orOS fires "oros-clean" with a
+  // JSON string { op: "cats" | "scan" | "run", cats: [ids], id } and
+  // hears "oros-clean-done" with a JSON string { id, ok, cats: [{ id,
+  // files, bytes, skipped, busy }] }. Only the fixed category ids pass;
+  // the host builds every path itself (oros-system / launcher clean.go)
+  // and removes only what its last scan listed. No file names come back.
+  const CLEAN_CATS = ["temp", "thumbs", "trash", "crash", "shader", "browser"];
+  const CLEAN_BUSY = ["firefox", "chrome", "chromium", "edge"];
+  const cleanNum = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  document.addEventListener("oros-clean", async (e) => {
+    let q;
+    try { q = JSON.parse(typeof e.detail === "string" ? e.detail : ""); } catch (err) { return; }
+    if (!q || typeof q !== "object") return;
+    const id = typeof q.id === "string" && /^[\w-]{1,40}$/.test(q.id) ? q.id : "";
+    const cats = Array.isArray(q.cats) ? [...new Set(q.cats.filter((c) => CLEAN_CATS.includes(c)))] : [];
+    let r;
+    if (q.op === "cats") r = await call({ cmd: "clean.cats" });
+    else if ((q.op === "scan" || q.op === "run") && cats.length) r = await call({ cmd: "clean." + q.op, cats });
+    else return;
+    const out = { id, ok: !!(r && r.ok) };
+    if (out.ok && q.op === "cats") out.cats = (Array.isArray(r.cats) ? r.cats : []).filter((c) => CLEAN_CATS.includes(c));
+    else if (out.ok) {
+      out.cats = (Array.isArray(r.cats) ? r.cats : []).filter((c) => c && CLEAN_CATS.includes(c.id)).map((c) => ({
+        id: c.id, files: cleanNum(c.files), bytes: cleanNum(c.bytes), skipped: cleanNum(c.skipped),
+        busy: Array.isArray(c.busy) ? c.busy.filter((b) => CLEAN_BUSY.includes(b)) : [],
+        error: c.error ? "unavailable" : ""
+      }));
+    } else out.error = r && r.error === "scan first" ? "scan first" : "failed";
+    document.dispatchEvent(new CustomEvent("oros-clean-done", { detail: JSON.stringify(out) }));
+  });
+
   // A power command on a computer that is not orOS's own asks first: the
   // first click turns the button into "…? Click again", which stays for
   // five seconds.

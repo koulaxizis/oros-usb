@@ -61,6 +61,9 @@ type request struct {
 	// Job: a long orOS job runs (<html data-oros-awake-job="1">), so the
 	// computer must not sleep; the screen may go dark (awakejob.go).
 	Job bool `json:"job,omitempty"`
+	// Cats are Free up space category ids (clean.go); every path is
+	// built here.
+	Cats []string `json:"cats,omitempty"`
 	// App and Title name a window, Page is the orOS page's own title
 	// (windows.*; windows.go).
 	App   string `json:"app,omitempty"`
@@ -245,6 +248,17 @@ func handle(req request) reply {
 		return powerAtCancel()
 	case "power.timer":
 		return powerAtStatus()
+	case "clean.cats":
+		// Free up space (clean.go): what this computer offers.
+		return reply{"ok": true, "cats": cleanAvailable()}
+	case "clean.scan", "clean.run":
+		if len(req.Cats) == 0 || len(req.Cats) > len(cleanOrder) {
+			return fail(errors.New("no categories"), "")
+		}
+		if req.Cmd == "clean.scan" {
+			return cleanScan(req.Cats)
+		}
+		return cleanRun(req.Cats)
 	case "desk.get":
 		return deskGet()
 	case "desk.set":
