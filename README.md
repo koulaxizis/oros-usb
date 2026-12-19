@@ -14,7 +14,7 @@ A bootable USB image that starts straight into [orOS](https://useoros.online). M
 
 ## Using it
 
-1. Write the ISO to a stick: on Windows with [Rufus](https://rufus.ie) (set "Persistent partition size" to keep your data), elsewhere with balenaEtcher or `dd`.
+1. Write the ISO to a stick: on Windows with [Rufus](https://rufus.ie) (set "Persistent partition size" to keep your data), elsewhere with balenaEtcher or `dd`. Each release has a `.sha256` beside the ISO and the NVIDIA pack, and `SHA256SUMS.txt` for all its files: check the download first with `sha256sum -c orOS-USB-<version>.iso.sha256` on Linux, or `Get-FileHash` in PowerShell on Windows (the same code as in the `.sha256` file).
 2. Without Rufus persistence, run `sudo scripts/add-persistence.sh /dev/sdX` to add a `persistence` partition in the rest of the stick. Without one, orOS still runs, but forgets everything on shutdown. `sudo scripts/add-persistence.sh --encrypt /dev/sdX` keeps that data encrypted with a passphrase, asked on the boot screen at every start: [Encrypted data](ENCRYPTION.md) (EN/EL).
 3. Boot from the stick. orOS opens full screen. In the computer's boot menu the stick may appear under another name: Acer computers, for example, call every non-Windows USB stick "Linpus lite". That is the computer's label, not a different system; after installing, the entry reads "orOS".
 
