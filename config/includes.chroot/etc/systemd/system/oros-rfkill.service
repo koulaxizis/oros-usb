@@ -1,0 +1,20 @@
+# systemd-rfkill keeps the Bluetooth and Wi-Fi switches (blocked or not)
+# in /var/lib/systemd/rfkill, which the live system forgets: some laptops
+# (Lenovo ideapad, beta.14 live test) then started with Bluetooth blocked
+# every time. Bind /home/.oros-rfkill there before systemd-rfkill puts the
+# switches back, so a radio turned on in orOS stays on after a restart.
+[Unit]
+Description=Keep orOS's radio switches
+DefaultDependencies=no
+RequiresMountsFor=/home
+Before=systemd-rfkill.service
+ConditionPathIsMountPoint=!/var/lib/systemd/rfkill
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/mkdir -p -m 0700 /home/.oros-rfkill /var/lib/systemd/rfkill
+ExecStart=/bin/mount --bind /home/.oros-rfkill /var/lib/systemd/rfkill
+
+[Install]
+WantedBy=systemd-rfkill.service sysinit.target
