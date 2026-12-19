@@ -379,6 +379,8 @@ func idleMain() int {
 	holds := serveScreenSaver()
 	// programs' notifications into orOS (notify.go)
 	serveNotifications()
+	// the programs' tray icons (tray.go)
+	serveTray()
 	// the power profile the person chose (power.go)
 	powerRestore()
 	heldBy := ""

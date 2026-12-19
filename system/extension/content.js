@@ -407,7 +407,7 @@
     dispRes: "Resolution", dispScale: "Size", dispHint: "Ctrl+Alt+Shift+D switches between these.", dispNow: "Screens: {m}",
     dispOne: "One screen. Plug in another to duplicate or extend.",
     shotSaved: "Screenshot saved in Pictures › Screenshots", shotOpen: "Open", shotFail: "No screenshot: {e}",
-    winShow: "Show {n}", winMin: "minimized", winBar: "Open windows",
+    winShow: "Show {n}", winMin: "minimized", winBar: "Open windows", trayBar: "Programs in the background", trayMenu: "Menu of {n}",
   });
   Object.assign(TEXT.el, {
     bridgeCode: "Κωδικός σύζευξης του orOS Bridge: πληκτρολόγησέ τον στο orOS Studio",
@@ -439,7 +439,7 @@
     dispRes: "Ανάλυση", dispScale: "Μέγεθος", dispHint: "Με Ctrl+Alt+Shift+D αλλάζεις ανάμεσά τους.", dispNow: "Οθόνες: {m}",
     dispOne: "Μία οθόνη. Σύνδεσε άλλη για διπλασιασμό ή επέκταση.",
     shotSaved: "Το στιγμιότυπο αποθηκεύτηκε στις Εικόνες › Στιγμιότυπα", shotOpen: "Άνοιγμα", shotFail: "Δεν έγινε στιγμιότυπο: {e}",
-    winShow: "Εμφάνιση: {n}", winMin: "ελαχιστοποιημένο", winBar: "Ανοιχτά παράθυρα",
+    winShow: "Εμφάνιση: {n}", winMin: "ελαχιστοποιημένο", winBar: "Ανοιχτά παράθυρα", trayBar: "Προγράμματα στο παρασκήνιο", trayMenu: "Μενού: {n}",
   });
   const lang = () => ((localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2) === "el" ? "el" : "en");
   const t = (k, v) => {
@@ -3182,11 +3182,12 @@
   async function winRefresh() {
     if (!winBox || winOff || !state.ok || portable() || document.hidden) return;
     const page = document.title;
-    const r = await call({ cmd: "windows.list", page });
+    const r = await call({ cmd: "windows.list", page, trayRev });
     if (!r.ok) {
       if (r.none) { winOff = true; winBox.replaceChildren(); }
       return;
     }
+    if (typeof r.trayRev === "string") trayShow(r.trayRev, r.tray);
     if (r.tiled && !r.claude) call({ cmd: "windows.fill", page });
     const list = Array.isArray(r.windows) ? r.windows : [];
     const key = lang() + JSON.stringify(list.map((w) => [w.app, w.title, w.min]));
@@ -3213,6 +3214,70 @@
     }));
   }
 
+  // Tray icons of the programs (oros-system tray.go: Proton Mail Bridge,
+  // Steam…): windows.list carries the list when it changed. A click is
+  // the program's own click; a program that is only a menu, or a right
+  // click, opens its menu, drawn here as text.
+  let trayBox = null, trayRev = "", trayPop = null;
+  const trayIconOK = (s) => typeof s === "string" && /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(s);
+  function trayShow(rev, list) {
+    trayRev = rev;
+    if (!trayBox) return;
+    trayBox.replaceChildren(...(Array.isArray(list) ? list : []).map((it) => {
+      const name = String(it.title || "");
+      const b = el("button", { type: "button", class: "oros-tray-btn",
+        style: "display:inline-flex;align-items:center;background:none;border:0;padding:4px 5px;cursor:pointer;color:inherit;font:inherit;" + (it.attention ? "outline:2px solid #d4af37;border-radius:6px" : ""),
+        onclick: async (e) => {
+          e.stopPropagation();
+          const r = await call({ cmd: "tray.activate", id: String(it.id) });
+          if (r.ok && r.menu) trayMenu(b, it);
+        },
+        oncontextmenu: (e) => { e.preventDefault(); e.stopPropagation(); trayMenu(b, it); } });
+      if (trayIconOK(it.icon)) {
+        const img = document.createElement("img");
+        img.src = it.icon;
+        img.alt = "";
+        img.width = 18;
+        img.height = 18;
+        b.append(img);
+      } else {
+        b.append(el("span", { style: "max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, name || "?"));
+      }
+      b.title = name;
+      b.setAttribute("aria-label", name);
+      return b;
+    }));
+  }
+  function trayClose() {
+    if (trayPop) trayPop.remove();
+    trayPop = null;
+    document.removeEventListener("click", trayClose, true);
+  }
+  async function trayMenu(anchor, it) {
+    trayClose();
+    const r = await call({ cmd: "tray.menu", id: String(it.id) });
+    if (!r.ok || !Array.isArray(r.items) || !r.items.length) return;
+    const rect = anchor.getBoundingClientRect();
+    trayPop = el("div", { role: "menu", "aria-label": t("trayMenu", { n: String(it.title || "") }),
+      style: "position:fixed;z-index:2147483002;top:" + Math.round(rect.bottom + 4) + "px;left:8px;min-width:180px;max-width:min(320px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:#1f1d1a;color:#e8e4dc;border:1px solid #3a352d;border-radius:10px;padding:4px;font:14px/1.4 system-ui,'Noto Sans',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)" });
+    for (const m of r.items) {
+      if (m.separator) { trayPop.append(el("div", { style: "border-top:1px solid #3a352d;margin:4px 0" })); continue; }
+      const label = (m.checked === true ? "✓ " : "") + String(m.label || "");
+      const row = el("button", { type: "button", role: "menuitem", disabled: m.enabled === false,
+        style: "display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:6px 10px;padding-left:" + (10 + 14 * (Number(m.depth) || 0)) + "px;border-radius:6px;cursor:pointer;opacity:" + (m.enabled === false ? ".5" : "1"),
+        onclick: async (e) => {
+          e.stopPropagation();
+          trayClose();
+          await call({ cmd: "tray.event", id: String(it.id), value: Number(m.id) || 0 });
+        } }, label);
+      trayPop.append(row);
+    }
+    document.documentElement.append(trayPop);
+    // under the icon, inside the screen
+    trayPop.style.left = Math.round(Math.max(8, Math.min(rect.left, window.innerWidth - trayPop.offsetWidth - 8))) + "px";
+    setTimeout(() => document.addEventListener("click", trayClose, true), 0);
+  }
+
   function mount() {
     const bar = document.querySelector("#oros-bar .bar-right");
     if (!bar || btn) return !!btn;
@@ -3229,7 +3294,8 @@
       html: ICON.onion + "<span>" + t("tor") + "</span>", title: t("torTitle"),
       onclick: (e) => { e.stopPropagation(); openTor(); } });
     winBox = el("span", { id: "oros-win-bar", role: "group", "aria-label": t("winBar"), style: "display:inline-flex;align-items:center;gap:2px;min-width:0;margin-right:4px" });
-    bar.append(winBox, webBtn, torBtn, btn);
+    trayBox = el("span", { id: "oros-tray-bar", role: "group", "aria-label": t("trayBar"), style: "display:inline-flex;align-items:center;gap:0;margin-right:4px" });
+    bar.append(winBox, trayBox, webBtn, torBtn, btn);
     call({ cmd: "tor.status" }).then((st) => { if (st.ok && st.running) followTor(false); });
     applyPlatform();
     paintButton();

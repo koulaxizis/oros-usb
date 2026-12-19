@@ -20,6 +20,8 @@ import (
 
 type request struct {
 	Cmd string `json:"cmd"`
+	// TrayRev is the tray list the page has (windows.list, tray.go).
+	TrayRev string `json:"trayRev,omitempty"`
 	// Lang is orOS's language (en, el, de) for the programs it starts.
 	Lang     string `json:"lang,omitempty"`
 	SSID     string `json:"ssid,omitempty"`
@@ -410,6 +412,8 @@ func handle(req request) reply {
 		return softStart(strings.TrimPrefix(req.Cmd, "soft."), req.ID)
 	case "windows.list", "windows.show", "windows.hide", "windows.fill":
 		return windowsHost(req)
+	case "tray.activate", "tray.menu", "tray.event":
+		return trayCmd(req)
 	case "claude.status":
 		return claudeStatus()
 	case "claude.install":
