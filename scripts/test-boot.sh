@@ -290,6 +290,22 @@ fi
 # self-test encrypted, locked and opened a folder in the vault folder.
 # An ext3 stick (Rufus) has no vault: the helper must say so.
 grep -a 'OROS-FSCRYPT' "$OUT/serial.log" || true
+# One machine-id for the life of the stick (initramfs live-bottom
+# oros-machine-id): kept in the home folder, and the system log's folder
+# is named by it, so the next start writes into the same one.
+grep -a 'OROS-MACHINE-ID' "$OUT/serial.log" || true
+MIDF="$(find "$MNT" -maxdepth 3 -name .oros-machine-id | head -1)"
+if [ -z "$MIDF" ] || ! grep -qE '^[0-9a-f]{32}$' "$MIDF"; then
+	echo "FAIL: the machine-id is not kept on the persistence partition" >&2
+	OK=0
+else
+	MID="$(cat "$MIDF")"
+	JD="$(find "$MNT" -maxdepth 3 -type d -name .oros-journal | head -1)"
+	if [ -n "$JD" ] && [ ! -d "$JD/$MID" ]; then
+		echo "FAIL: the system log is not in the kept machine-id's folder ($(ls "$JD" | tr '\n' ' '))" >&2
+		OK=0
+	fi
+fi
 VAULTF="$(find "$MNT" -maxdepth 5 -name .oros-selftest-vault | head -1)"
 [ -z "$VAULTF" ] || { echo "== encrypted users self-test"; cat "$VAULTF"; }
 if [ -z "$VAULTF" ]; then

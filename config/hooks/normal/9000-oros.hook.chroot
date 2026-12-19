@@ -60,7 +60,7 @@ for f in bullet capslock entry keyboard keymap-render lock; do
 done
 # Encrypted data: cryptsetup always goes into the initramfs (there is no
 # /etc/crypttab; oros-unlock finds the partition by its LUKS2 label).
-chmod 0755 /etc/initramfs-tools/hooks/oros-nouveau /etc/initramfs-tools/hooks/oros-unlock /etc/initramfs-tools/scripts/live-realpremount/oros-unlock
+chmod 0755 /etc/initramfs-tools/hooks/oros-nouveau /etc/initramfs-tools/hooks/oros-unlock /etc/initramfs-tools/scripts/live-realpremount/oros-unlock /etc/initramfs-tools/scripts/live-bottom/oros-machine-id
 mkdir -p /etc/cryptsetup-initramfs
 grep -qx 'CRYPTSETUP=y' /etc/cryptsetup-initramfs/conf-hook 2>/dev/null ||
 	echo 'CRYPTSETUP=y' >> /etc/cryptsetup-initramfs/conf-hook
