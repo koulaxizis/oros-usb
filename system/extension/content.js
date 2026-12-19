@@ -120,6 +120,17 @@
       gamesLibHere: "Games go on the orOS disk, which has {f} GB free. Nothing to do unless you need more room.", gamesLibHereNoFree: "Games go on the orOS disk. Nothing to do unless you need more room.",
       gamesLibNone: "For more room, plug in a second disk formatted for Linux (ext4, btrfs or xfs), 16 GB or more. Disks formatted for Windows (NTFS, exFAT) cannot keep Windows games working.",
       gamesLibAsk: "Use {d} for games? Nothing on it is erased; orOS adds a Games folder.",
+      sc: "Software Center", scOpen: "Software Center", scLine: "Programs, games, drivers and tools beyond orOS's own apps.", scClose: "Close",
+      scShelves: "Shelves", scHome: "Home", scInstalled: "Installed", scNoneInstalled: "Nothing installed yet.", scAll: "All programs",
+      scHint: "Only programs we tried on orOS. For most jobs orOS's own apps come first: a card says when one of them does the same.",
+      scShelf_games: "Games", scAbout_games: "Game stores, Windows games and the tools for them.",
+      scShelf_sound: "Sound and music", scAbout_sound: "REAPER and your Windows plugins.",
+      scShelf_ai: "Artificial intelligence", scAbout_ai: "Open models on this computer, and Claude's own app.",
+      scShelf_privacy: "Privacy and internet", scAbout_privacy: "Tor Browser, add-ons for the Internet window and Proton Mail Bridge.",
+      scShelf_drivers: "Graphics card and drivers", scAbout_drivers: "Your graphics card and NVIDIA's own driver.",
+      scShelf_dev: "Developers", scAbout_dev: "A terminal and Linux boxes for writing code.",
+      scInOros: "In orOS: {a}", scFirst: "Try orOS's own first", scFirstHint: "These orOS apps do the same job, with nothing to install.", scOpenOros: "Open {a}",
+      scInstalledTag: "Installed", scSize: "{s} GB", scTorOpen: "Open Tor Browser",
       soft: "Software", softHint: "Programs tried on orOS. They install onto this stick, stay after a restart and update by themselves.",
       console: "Console mode", consoleHint: "Steam's Big Picture alone on the screen, for the television and a controller. To come back to orOS: Power › Exit Steam.",
       consoleStart: "Start console mode", consoleBoot: "Start the computer in console mode", consoleNoSteam: "Install Steam first: console mode is Steam's Big Picture.",
@@ -279,6 +290,17 @@
       gamesLibHere: "Τα παιχνίδια μπαίνουν στον δίσκο του orOS, που έχει {f} GB ελεύθερα. Δεν χρειάζεται να κάνεις κάτι, εκτός αν θέλεις περισσότερο χώρο.", gamesLibHereNoFree: "Τα παιχνίδια μπαίνουν στον δίσκο του orOS. Δεν χρειάζεται να κάνεις κάτι, εκτός αν θέλεις περισσότερο χώρο.",
       gamesLibNone: "Για περισσότερο χώρο, σύνδεσε δεύτερο δίσκο με μορφή Linux (ext4, btrfs ή xfs), 16 GB και πάνω. Οι δίσκοι με μορφή Windows (NTFS, exFAT) δεν κρατούν σωστά τα παιχνίδια των Windows.",
       gamesLibAsk: "Να χρησιμοποιηθεί ο δίσκος {d} για παιχνίδια; Τίποτα δεν σβήνεται· το orOS προσθέτει έναν φάκελο Games.",
+      sc: "Κέντρο λογισμικού", scOpen: "Κέντρο λογισμικού", scLine: "Προγράμματα, παιχνίδια, οδηγοί και εργαλεία πέρα από τις εφαρμογές του orOS.", scClose: "Κλείσιμο",
+      scShelves: "Κατηγορίες", scHome: "Αρχική", scInstalled: "Εγκατεστημένα", scNoneInstalled: "Δεν έχει εγκατασταθεί τίποτα ακόμη.", scAll: "Όλα τα προγράμματα",
+      scHint: "Μόνο προγράμματα που δοκιμάσαμε στο orOS. Για τις περισσότερες δουλειές προηγούνται οι εφαρμογές του orOS: η κάρτα λέει πότε κάποια από αυτές κάνει το ίδιο.",
+      scShelf_games: "Παιχνίδια", scAbout_games: "Καταστήματα παιχνιδιών, παιχνίδια των Windows και τα εργαλεία τους.",
+      scShelf_sound: "Ήχος και μουσική", scAbout_sound: "Το REAPER και τα plugins σας των Windows.",
+      scShelf_ai: "Τεχνητή νοημοσύνη", scAbout_ai: "Ανοιχτά μοντέλα σε αυτόν τον υπολογιστή και η εφαρμογή Claude.",
+      scShelf_privacy: "Ιδιωτικότητα και internet", scAbout_privacy: "Tor Browser, πρόσθετα για το παράθυρο Internet και Proton Mail Bridge.",
+      scShelf_drivers: "Κάρτα γραφικών και οδηγοί", scAbout_drivers: "Η κάρτα γραφικών σας και ο οδηγός της ίδιας της NVIDIA.",
+      scShelf_dev: "Προγραμματιστές", scAbout_dev: "Τερματικό και κουτιά Linux για να γράφεις κώδικα.",
+      scInOros: "Στο orOS: {a}", scFirst: "Δοκίμασε πρώτα του orOS", scFirstHint: "Αυτές οι εφαρμογές του orOS κάνουν την ίδια δουλειά, χωρίς εγκατάσταση.", scOpenOros: "Άνοιγμα: {a}",
+      scInstalledTag: "Εγκατεστημένο", scSize: "{s} GB", scTorOpen: "Άνοιγμα του Tor Browser",
       soft: "Λογισμικό", softHint: "Προγράμματα που δοκιμάσαμε στο orOS. Εγκαθίστανται σε αυτό το stick, μένουν μετά από επανεκκίνηση και ενημερώνονται μόνα τους.",
       console: "Λειτουργία κονσόλας", consoleHint: "Το Big Picture του Steam μόνο του στην οθόνη, για την τηλεόραση και χειριστήριο. Για επιστροφή στο orOS: Power › Exit Steam.",
       consoleStart: "Έναρξη λειτουργίας κονσόλας", consoleBoot: "Ο υπολογιστής ξεκινά σε λειτουργία κονσόλας", consoleNoSteam: "Εγκατάστησε πρώτα το Steam: η λειτουργία κονσόλας είναι το Big Picture του Steam.",
@@ -538,6 +560,34 @@
     .power { display: flex; gap: 8px; margin-top: 14px; }
     [hidden] { display: none !important; }
     .power button { flex: 1; }
+    /* Software Center (SC-2): its own window over orOS. */
+    .panel.center { top: 4vh; left: 50%; right: auto; transform: translateX(-50%); width: min(980px, calc(100vw - 16px));
+      height: 92vh; max-height: 92vh; padding: 0; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; }
+    .c-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #3a352d; }
+    .c-head h2 { flex: 1; margin: 0; font-size: 17px; }
+    .c-body { display: flex; flex: 1; min-height: 0; }
+    .c-nav { width: 210px; flex: none; overflow: auto; padding: 10px; border-right: 1px solid #3a352d; box-sizing: border-box; }
+    .c-nav button { display: block; width: 100%; text-align: left; margin: 2px 0; background: none; border-color: transparent; }
+    .c-nav button[aria-current=page] { background: #2c2924; border-color: #d4af37; }
+    .c-main { flex: 1; min-width: 0; overflow: auto; padding: 14px 16px; }
+    .c-title { font-size: 15px; text-transform: none; letter-spacing: 0; color: #d4af37; margin: 0 0 4px; }
+    .cards, .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+    .card, .tile { display: flex; flex-direction: column; gap: 4px; align-items: stretch; text-align: left; background: #26231f;
+      border: 1px solid #3a352d; border-radius: 10px; padding: 12px; min-width: 0; }
+    .c-name { font-weight: 600; }
+    .c-sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .c-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; font-size: 12px; color: #a69d8e; }
+    .c-tag { border: 1px solid #3f3a32; border-radius: 999px; padding: 1px 8px; }
+    .c-tag.on { border-color: #d4af37; color: #d4af37; }
+    .c-oros { font-size: 12px; color: #d4af37; }
+    .c-first { background: #26231f; border: 1px solid #d4af37; border-radius: 10px; padding: 10px 12px; margin: 10px 0 6px; }
+    @media (max-width: 640px) {
+      .panel.center { top: 0; height: 100vh; max-height: 100vh; width: 100vw; border-radius: 0; }
+      .c-body { flex-direction: column; }
+      .c-nav { width: auto; display: flex; gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #3a352d; padding: 8px; }
+      .c-nav button { display: inline-block; width: auto; white-space: nowrap; margin: 0; }
+      .cards, .tiles { grid-template-columns: 1fr; }
+    }
   `;
 
   let state = {};
@@ -559,6 +609,10 @@
     if (dk && Number.isSafeInteger(dk.free) && Number.isSafeInteger(dk.total) && dk.total > 0 && dk.free >= 0) {
       document.documentElement.setAttribute("data-oros-sys-disk", dk.free + " " + dk.total);
     } else document.documentElement.removeAttribute("data-oros-sys-disk");
+    // orOS's menu shows "Software Center" while this is set (SC-3); it
+    // opens it with the event "oros-soft" ("open").
+    if (centerShelves().length) document.documentElement.setAttribute("data-oros-sys-soft", "1");
+    else document.documentElement.removeAttribute("data-oros-sys-soft");
     if (has("report")) document.documentElement.setAttribute("data-oros-report", "1");
     else document.documentElement.removeAttribute("data-oros-report");
     // orOS's "Check for updates" opens our System update while this is
@@ -788,16 +842,9 @@
     const install = el("div", { style: "margin-top:14px" }, el("button", { style: "width:100%", onclick: renderInstall }, t("install")));
     const disksBox = el("div", {});
     const updateBox = el("div", { id: "oros-update-section" });
-    const torBox = el("div", {});
-    const aiBox = el("div", {});
     const deskBox = el("div", {});
-    const claudeBox = el("div", {});
-    const winBox = el("div", {});
-    const reaperBox = el("div", {});
     const driveBox = el("div", {});
     const gpuBox = el("div", {});
-    const softBox = el("div", {});
-    const devBox = el("div", {});
     const reportMsg = el("div", {});
     const reportBtn = el("button", { style: "width:100%", onclick: async () => {
       reportBtn.disabled = true;
@@ -807,7 +854,7 @@
       reportMsg.replaceChildren(el("div", { class: r.ok ? "msg" : "msg err" }, r.ok ? t(portable() ? "reportSavedPc" : "reportSaved", { f: r.file }) : t("error", { e: r.error })));
     } }, t("report"));
     if (portable()) {
-      renderPortable({ wifiText, sw, nets, list, range, mute, soundRow, noSound, battery, light, screenBox, updateBox, torBox, aiBox, claudeBox, reportBtn, reportMsg });
+      renderPortable({ wifiText, sw, nets, list, range, mute, soundRow, noSound, battery, light, screenBox, updateBox, reportBtn, reportMsg });
       return;
     }
     panel.append(el("h2", {}, t("system")),
@@ -824,15 +871,11 @@
       ...(state.notOwner ? [] : [el("h3", {}, t("update")), updateBox, install]),
       ...(state.notOwner ? [] : [el("h3", {}, t("fw")), fwBox]),
       el("h3", {}, t("bk")), bkBox,
-      torBox,
-      aiBox,
-      claudeBox,
-      winBox,
-      reaperBox,
       driveBox,
       gpuBox,
-      softBox,
-      el("h3", {}, t("dev")), devBox,
+      // Tor, local AI, Claude, Windows plugins, REAPER, the programs and
+      // developer mode are in the Software Center (SC-2).
+      centerLine(),
       el("div", { style: "margin-top:10px" }, reportBtn, reportMsg),
       el("div", { class: "power" },
         el("button", { onclick: () => call({ cmd: "power.sleep" }) }, t("sleep")),
@@ -850,16 +893,9 @@
     showBackup(bkBox);
     showUpdate(updateBox);
     showDisks(disksBox);
-    showTorBox(torBox);
-    showAIBox(aiBox);
     showDesk(deskBox);
-    showClaudeBox(claudeBox);
-    showWinplug(winBox);
-    showReaper(reaperBox);
     showDrive(driveBox);
     showGPUBox(gpuBox);
-    showSoftBox(softBox);
-    showDev(devBox);
   }
 
   // Power, keyboard and the screen reader (orOS USB, oros-system desk.go).
@@ -1057,9 +1093,8 @@
     parts.push(p.battery);
     if (has("screen")) parts.push(p.screenBox);
     if (has("update")) parts.push(el("h3", {}, t("appUpdate")), p.updateBox);
-    if (has("tor")) parts.push(p.torBox);
-    if (has("ai")) parts.push(p.aiBox);
-    if (has("claude")) parts.push(p.claudeBox);
+    // Tor, local AI and Claude: in the Software Center (SC-2).
+    if (centerShelves().length) parts.push(centerLine());
     if (has("report")) parts.push(el("div", { style: "margin-top:10px" }, p.reportBtn, p.reportMsg));
     const win = el("button", { onclick: () => setWindow(state.window === "fullscreen" ? "window" : "fullscreen") });
     const row1 = el("div", { class: "power" });
@@ -1078,9 +1113,6 @@
       wifiText: p.wifiText, sw: p.sw, nets: p.nets, list: p.list };
     paintMain();
     if (has("update")) showUpdate(p.updateBox);
-    if (has("tor")) showTorBox(p.torBox);
-    if (has("ai")) showAIBox(p.aiBox);
-    if (has("claude")) showClaudeBox(p.claudeBox);
   }
 
   // Tor Browser in the panel: once it is there, it can be removed (each
@@ -1251,14 +1283,19 @@
   // installs them. orOS's own (local AI, Claude, Tor, NVIDIA) keep their
   // own sections. The page opens this section with the DOM event
   // "oros-soft" ("open").
-  let softTimer = null, softBoxEl = null, softSubs = {};
+  // In the Software Center (SC-2) a shelf shows only its part: "games"
+  // (the game stores and their settings) or "privacy" (Proton Mail Bridge
+  // and the add-ons).
+  let softTimer = null, softBoxEl = null, softSubs = {}, softOnly = "";
   const nameOf = (it) => (it.name && (it.name[lang()] || it.name.en)) || it.id;
-  async function showSoftBox(box) {
+  async function showSoftBox(box, only) {
     softBoxEl = box;
+    softOnly = only || "";
     const st = await call({ cmd: "soft.list" });
     if (box !== softBoxEl || !box.isConnected) return;
     if (!st.ok) { box.replaceChildren(); return; }
-    const again = () => showSoftBox(box);
+    const again = () => showSoftBox(box, only);
+    const shelf = (i) => !only || (i.category || (i.section === "games" ? "games" : "privacy")) === only;
     // The sections below fill themselves a moment later. While something
     // installs this whole box is drawn again every 1.5 s: new empty
     // sections each time made the page jump up and down (beta.14 report,
@@ -1266,19 +1303,19 @@
     // its own answer comes.
     if (softSubs.box !== box) softSubs = { box };
     const sub = (k) => softSubs[k] || (softSubs[k] = el("div", {}));
-    const parts = [el("h3", { id: "oros-soft-section" }, t("soft")), el("div", { class: "muted" }, t("softHint"))];
+    const parts = [el("div", { id: "oros-soft-section", class: "muted" }, t("softHint"))];
     const msg = el("div", {});
     const owner = st.owner !== false && !state.notOwner;
-    const items = st.items || [];
+    const items = (st.items || []).filter(shelf);
     const p = st.progress || {};
     const busyItem = st.running ? items.find((i) => i.id === p.id) : null;
     if (st.running) {
       if (!softTimer) softTimer = poll(async () => {
         const s = await call({ cmd: "soft.list" });
-        if (s.ok && s.running && softBoxEl && softBoxEl.isConnected) return showSoftBox(softBoxEl);
+        if (s.ok && s.running && softBoxEl && softBoxEl.isConnected) return showSoftBox(softBoxEl, softOnly);
         clearInterval(softTimer);
         softTimer = null;
-        if (softBoxEl && softBoxEl.isConnected) showSoftBox(softBoxEl);
+        if (softBoxEl && softBoxEl.isConnected) showSoftBox(softBoxEl, softOnly);
       }, 1500);
     } else if (p.done && p.error) {
       msg.replaceChildren(el("div", { class: "msg err" }, t("softError", { e: p.error })));
@@ -1393,13 +1430,153 @@
     }
     box.replaceChildren(...parts, msg);
   }
-  document.addEventListener("oros-soft", async (e) => {
-    if (e.detail !== "open" || portable()) return;
-    if (!host) open();
-    const find = () => root && root.getElementById("oros-soft-section");
-    for (let i = 0; i < 40 && !find(); i++) await new Promise((r) => setTimeout(r, 100));
-    if (find()) find().scrollIntoView({ block: "start" });
+  // orOS's menu entry "Software Center" and Game Center send "oros-soft"
+  // with "open" (the center's home) or a shelf's id.
+  document.addEventListener("oros-soft", (e) => {
+    const d = String(e.detail || "");
+    if (d === "open") { if (centerShelves().length) openCenter("home"); return; }
+    if (centerShelves().some((s) => s.id === d)) openCenter(d);
   });
+
+  // Software Center (SC-2, Chris 2026-12-18 «dedicated software center
+  // τύπου Ubuntu / Linux Mint», only what we chose; plan
+  // https://claude.ai/artifact/Pi6GdnFwB3YDKYFrnoaH7Z). The programs and
+  // tools that are not orOS itself left the System panel for a window of
+  // their own: shelves on the left (a row on a narrow screen), cards, and
+  // each shelf's own settings, drawn by the same show… functions as
+  // before. A program whose job an orOS app does names that app first
+  // (catalog "oros"), with Open while orOS says it opens apps on the event
+  // "oros-app-open" (data-oros-app-open on <html>; detail: the app's id).
+  // On orOS Portable only the shelves its launcher offers show.
+  const SHELVES = [
+    { id: "games", show: () => !portable() },
+    { id: "sound", show: () => !portable() },
+    { id: "ai", show: () => has("ai") || has("claude") },
+    { id: "privacy", show: () => !portable() || has("tor") },
+    { id: "drivers", show: () => !portable() },
+    { id: "dev", show: () => !portable() },
+  ];
+  const centerShelves = () => SHELVES.filter((s) => s.show());
+  const textOf = (o) => (o && (o[lang()] || o.en)) || "";
+  let centerItems = [], shelfNow = "home";
+  function openCenter(shelf) {
+    if (host) close();
+    host = el("div", { id: "oros-system-panel" });
+    root = host.attachShadow({ mode: "open" });
+    root.append(el("style", {}, CSS));
+    panel = el("div", { class: "panel center", role: "dialog", "aria-modal": "true", "aria-label": t("sc") });
+    root.append(panel);
+    document.body.append(host);
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("mousedown", onOutside, true);
+    view = "center";
+    renderCenter(shelf || "home");
+  }
+  async function renderCenter(shelf) {
+    shelfNow = shelf;
+    const st = portable() ? { ok: false } : await call({ cmd: "soft.list" });
+    if (!panel || view !== "center" || shelfNow !== shelf) return;
+    const shelves = centerShelves();
+    centerItems = st.ok ? (st.items || []).filter((i) => shelves.some((s) => s.id === i.category)) : [];
+    const nav = el("nav", { class: "c-nav", "aria-label": t("scShelves") });
+    const navBtn = (id, label) => el("button", { type: "button", "aria-current": id === shelf ? "page" : false,
+      onclick: () => renderCenter(id) }, label);
+    nav.append(navBtn("home", t("scHome")));
+    if (centerItems.length) nav.append(navBtn("installed", t("scInstalled")));
+    for (const s of shelves) nav.append(navBtn(s.id, t("scShelf_" + s.id)));
+    const area = el("div", { class: "c-main" });
+    const head = el("div", { class: "c-head" }, el("h2", {}, t("sc")),
+      el("button", { type: "button", "aria-label": t("scClose"), title: t("scClose"), onclick: close }, "\u2715"));
+    panel.replaceChildren(head, el("div", { class: "c-body" }, nav, area));
+    if (shelf === "home") centerHome(area, shelves);
+    else if (shelf === "installed") centerInstalled(area);
+    else centerShelf(area, shelf);
+    const cur = nav.querySelector("[aria-current]");
+    if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function centerCard(it) {
+    const tags = el("div", { class: "c-tags" });
+    if (it.installed) tags.append(el("span", { class: "c-tag on" }, t("scInstalledTag")));
+    else if (it.mb) tags.append(el("span", { class: "c-tag" }, t("scSize", { s: gb(it.mb) })));
+    // Short licences only on the card; the long ones (Wine + yabridge)
+    // would fill it.
+    if (it.licence && String(it.licence).length <= 20) tags.append(el("span", { class: "c-tag" }, String(it.licence)));
+    const card = el("button", { type: "button", class: "card", onclick: () => renderCenter(it.category) },
+      el("div", { class: "c-name" }, nameOf(it)), el("div", { class: "muted c-sum" }, textOf(it.summary)));
+    const oros = (it.oros || []).map((o) => textOf(o.name)).filter(Boolean);
+    if (oros.length) card.append(el("div", { class: "c-oros" }, t("scInOros", { a: oros.join(", ") })));
+    card.append(tags);
+    return card;
+  }
+  function centerHome(area, shelves) {
+    area.append(el("div", { class: "muted" }, t("scHint")));
+    const tiles = el("div", { class: "tiles" });
+    for (const s of shelves) {
+      tiles.append(el("button", { type: "button", class: "tile", onclick: () => renderCenter(s.id) },
+        el("div", { class: "c-name" }, t("scShelf_" + s.id)), el("div", { class: "muted" }, t("scAbout_" + s.id))));
+    }
+    area.append(tiles);
+    if (!centerItems.length) return;
+    const cards = el("div", { class: "cards" });
+    for (const it of centerItems) cards.append(centerCard(it));
+    area.append(el("h3", {}, t("scAll")), cards);
+  }
+  function centerInstalled(area) {
+    const list = centerItems.filter((i) => i.installed);
+    area.append(el("h3", { class: "c-title" }, t("scInstalled")));
+    if (!list.length) { area.append(el("div", { class: "muted" }, t("scNoneInstalled"))); return; }
+    const cards = el("div", { class: "cards" });
+    for (const it of list) cards.append(centerCard(it));
+    area.append(cards);
+  }
+  function centerShelf(area, id) {
+    area.append(el("h3", { class: "c-title" }, t("scShelf_" + id)), el("div", { class: "muted" }, t("scAbout_" + id)));
+    // orOS's own apps that do the same job, once each, before anything
+    // to install.
+    const firsts = new Map();
+    for (const it of centerItems) {
+      if (it.category !== id) continue;
+      for (const o of it.oros || []) if (o && o.app && !firsts.has(o.app)) firsts.set(o.app, o);
+    }
+    if (firsts.size) {
+      const box = el("div", { class: "c-first" }, el("div", { class: "c-name" }, t("scFirst")), el("div", { class: "muted" }, t("scFirstHint")));
+      const canOpen = document.documentElement.getAttribute("data-oros-app-open") === "1";
+      for (const o of firsts.values()) {
+        const name = textOf(o.name);
+        const row = el("div", { class: "row", style: "margin-top:6px" }, el("span", { class: "grow" }, name));
+        if (canOpen) {
+          row.append(el("button", { type: "button", class: "primary", onclick: () => {
+            close();
+            document.dispatchEvent(new CustomEvent("oros-app-open", { detail: String(o.app) }));
+          } }, t("scOpenOros", { a: name })));
+        }
+        box.append(row);
+      }
+      area.append(box);
+    }
+    const parts = [];
+    const box = () => { const d = el("div", {}); parts.push(d); return d; };
+    if (id === "games") showSoftBox(box(), "games");
+    if (id === "sound") { showWinplug(box()); showReaper(box()); }
+    if (id === "ai") { if (has("ai")) showAIBox(box()); if (has("claude")) showClaudeBox(box()); }
+    if (id === "privacy") {
+      if (has("tor")) {
+        const tor = centerItems.find((i) => i.id === "tor");
+        box().append(el("h3", {}, "Tor Browser"), el("div", { class: "muted" }, tor ? textOf(tor.summary) : t("torTitle")),
+          el("div", { class: "row", style: "margin-top:6px" }, el("button", { type: "button", class: "primary",
+            onclick: () => { close(); openTor(); } }, t("scTorOpen"))));
+        showTorBox(box());
+      }
+      if (!portable()) showSoftBox(box(), "privacy");
+    }
+    if (id === "drivers") showGPUBox(box());
+    if (id === "dev") showDev(box());
+    area.append(...parts);
+  }
+  // The System panel's one line in their place.
+  const centerLine = () => el("div", { style: "margin-top:14px" },
+    el("button", { style: "width:100%", onclick: (e) => { e.stopPropagation(); openCenter("home"); } }, t("scOpen")),
+    el("div", { class: "muted", style: "margin-top:4px" }, t("scLine")));
 
   // GE-Proton (oros-system proton.go): one button brings the newest into
   // Steam under one fixed name; the owner may let it come by itself.
@@ -1751,7 +1928,8 @@
 
   document.addEventListener("oros-ai", async (e) => {
     if (e.detail === "open" || e.detail === "install") {
-      if (!host) open();
+      if (!has("ai")) return;
+      if (!host || view !== "center" || shelfNow !== "ai") openCenter("ai");
       const find = () => root && root.getElementById("oros-ai-section");
       for (let i = 0; i < 40 && !find(); i++) await new Promise((r) => setTimeout(r, 100));
       if (find()) find().scrollIntoView({ block: "start" });
