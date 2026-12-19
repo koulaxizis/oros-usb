@@ -57,6 +57,19 @@ type catItem struct {
 	Summary catText `json:"summary"`
 	Licence string  `json:"licence,omitempty"`
 	Home    string  `json:"home,omitempty"`
+	// Category is the Software Center's shelf (SC-1, catCategories).
+	Category string `json:"category"`
+	// Oros names orOS's own apps that do the same job: the Software
+	// Center shows them first, with Open (Chris 2026-12-18: the center
+	// must never push people away from orOS's apps).
+	Oros []catOros `json:"oros,omitempty"`
+}
+
+// catOros is one orOS app shown before a catalog entry: its id in orOS's
+// apps.json and its name in each language.
+type catOros struct {
+	App  string  `json:"app"`
+	Name catText `json:"name"`
 }
 
 type catModel struct {
@@ -78,7 +91,10 @@ var (
 	flatpakIDRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+){2,}$`)
 	addonIDRe   = regexp.MustCompile(`^[a-p]{32}$`)
 	modelRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$`)
-	builtins    = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true, "reaper": true}
+	orosAppRe   = regexp.MustCompile(`^[a-z][a-z0-9]{1,31}$`)
+	// The Software Center's shelves, in the order it shows them.
+	catCategories = []string{"games", "sound", "ai", "privacy", "drivers"}
+	builtins      = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true, "reaper": true}
 )
 
 // parseCatalog reads the catalog and refuses it whole when one entry is
@@ -103,6 +119,17 @@ func parseCatalog(b []byte) (catalog, error) {
 		case "builtin":
 			ok = builtins[it.ID]
 		}
+		if ok && !validCategory(it.Category) {
+			ok = false
+		}
+		if ok && len(it.Oros) > 3 {
+			ok = false
+		}
+		for _, o := range it.Oros {
+			if !orosAppRe.MatchString(o.App) || o.Name["en"] == "" {
+				ok = false
+			}
+		}
 		if !ok || seen[it.ID] || it.Name["en"] == "" {
 			return c, fmt.Errorf("bad catalog entry %q (%s)", it.ID, it.Kind)
 		}
@@ -115,6 +142,15 @@ func parseCatalog(b []byte) (catalog, error) {
 		seen[m.Name] = true
 	}
 	return c, nil
+}
+
+func validCategory(c string) bool {
+	for _, k := range catCategories {
+		if k == c {
+			return true
+		}
+	}
+	return false
 }
 
 func loadCatalog() (catalog, error) {
@@ -233,7 +269,10 @@ func softList() reply {
 	addons := readAddonList(addonListFile(home))
 	var items []reply
 	for _, it := range c.Items {
-		r := reply{"id": it.ID, "kind": it.Kind, "section": it.Section, "name": it.Name, "summary": it.Summary}
+		r := reply{"id": it.ID, "kind": it.Kind, "section": it.Section, "category": it.Category, "name": it.Name, "summary": it.Summary}
+		if len(it.Oros) > 0 {
+			r["oros"] = it.Oros
+		}
 		if it.Licence != "" {
 			r["licence"] = it.Licence
 		}
