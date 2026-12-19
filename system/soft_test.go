@@ -70,6 +70,11 @@ func TestParseCatalogRefuses(t *testing.T) {
 		`{"version":1,"items":[{"id":"x","kind":"deb","name":{"en":"x"}}]}`,
 		`{"version":1,"items":[],"models":[{"name":"../x","mb":1}]}`,
 		`{"version":1,"items":[],"models":[{"name":"x:1b","mb":0}]}`,
+		// SC-1: every entry has a shelf, and orOS apps are plain ids.
+		`{"version":1,"items":[{"id":"ai","kind":"builtin","name":{"en":"x"}}]}`,
+		`{"version":1,"items":[{"id":"ai","kind":"builtin","category":"office","name":{"en":"x"}}]}`,
+		`{"version":1,"items":[{"id":"ai","kind":"builtin","category":"ai","name":{"en":"x"},"oros":[{"app":"../x","name":{"en":"x"}}]}]}`,
+		`{"version":1,"items":[{"id":"ai","kind":"builtin","category":"ai","name":{"en":"x"},"oros":[{"app":"assistant"}]}]}`,
 	}
 	for _, b := range bad {
 		if _, err := parseCatalog([]byte(b)); err == nil {
@@ -294,5 +299,34 @@ func TestProgramThatCannotStartSaysWhy(t *testing.T) {
 	}
 	if r := startProgram(softShell, "soft-run.log", 5*time.Second, "/bin/true", "x", "/bin/true"); r["ok"] != true {
 		t.Fatalf("program that ended well: %v", r)
+	}
+}
+
+// SC-1 (Software Center, Chris 2026-12-18): every catalog entry sits on a
+// shelf, and the programs that orOS's own apps cover name those apps, so
+// the center shows orOS's first.
+func TestCatalogShelvesAndOrosFirst(t *testing.T) {
+	c := repoCatalog(t)
+	first := map[string]string{"reaper": "studio", "winplug": "studio", "ai": "assistant", "claude": "assistant", "ch.protonmail.protonmail-bridge": "mail"}
+	for _, it := range c.Items {
+		if !validCategory(it.Category) {
+			t.Errorf("%s: shelf %q", it.ID, it.Category)
+		}
+		if it.Kind == "flatpak" && it.Section == "games" && it.Category != "games" {
+			t.Errorf("%s: a game store off the games shelf", it.ID)
+		}
+		if it.Kind == "addon" && it.Category != "privacy" {
+			t.Errorf("%s: add-ons sit on the privacy shelf", it.ID)
+		}
+		for _, o := range it.Oros {
+			for _, lang := range []string{"en", "el", "de"} {
+				if o.Name[lang] == "" {
+					t.Errorf("%s: orOS app %s has no %s name", it.ID, o.App, lang)
+				}
+			}
+		}
+		if want, ok := first[it.ID]; ok && (len(it.Oros) == 0 || it.Oros[0].App != want) {
+			t.Errorf("%s: orOS's %s first, got %v", it.ID, want, it.Oros)
+		}
 	}
 }
