@@ -126,6 +126,7 @@
       softGames: "Games and game stores", softApps: "Programs",
       softBridgeHint: "Open it once and sign in to Proton. Then add your Proton address in orOS Mail with the password Bridge shows (Mailbox details). Bridge starts by itself with orOS.",
       softAddons: "Add-ons for the Internet window",
+      aimgSection: "Downloaded programs (AppImage)", aimgHint: "AppImage programs in Downloads or on the Desktop open here with one click.", aimgNone: "No AppImage in Downloads or on the Desktop.", aimgAsk: "Open {n}? It is a program from the internet: open it only if you trust where it came from.",
       softInstall: "Install", softOpen: "Open", softRemove: "Remove {n}", softUpdate: "Update all now",
       softGetting: "Installing {n}… {p}%", softRemoving: "Removing {n}…", softUpdating: "Updating… {p}%",
       softAsk: "{n} is downloaded from Flathub (about {s} GB with what it needs) and installed onto this stick. Continue?",
@@ -285,6 +286,7 @@
       softGames: "Παιχνίδια και καταστήματα παιχνιδιών", softApps: "Προγράμματα",
       softBridgeHint: "Άνοιξέ το μία φορά και συνδέσου στην Proton. Μετά πρόσθεσε τη διεύθυνση Proton στο orOS Mail με τον κωδικό που δείχνει το Bridge (Mailbox details). Το Bridge ξεκινά μόνο του με το orOS.",
       softAddons: "Πρόσθετα για το παράθυρο Internet",
+      aimgSection: "Προγράμματα που κατέβασες (AppImage)", aimgHint: "Τα προγράμματα AppImage στις Λήψεις ή στην Επιφάνεια εργασίας ανοίγουν από εδώ με ένα κλικ.", aimgNone: "Δεν υπάρχει AppImage στις Λήψεις ή στην Επιφάνεια εργασίας.", aimgAsk: "Να ανοίξει το {n}; Είναι πρόγραμμα από το internet: άνοιξέ το μόνο αν εμπιστεύεσαι την πηγή του.",
       softInstall: "Εγκατάσταση", softOpen: "Άνοιγμα", softRemove: "Αφαίρεση: {n}", softUpdate: "Ενημέρωση όλων τώρα",
       softGetting: "Εγκατάσταση {n}… {p}%", softRemoving: "Αφαίρεση {n}…", softUpdating: "Ενημέρωση… {p}%",
       softAsk: "Το {n} κατεβαίνει από το Flathub (περίπου {s} GB μαζί με ό,τι χρειάζεται) και εγκαθίσταται σε αυτό το stick. Συνέχεια;",
@@ -1348,6 +1350,9 @@
       parts.push(lib);
       showGamesLib(lib, owner, msg, st.freeMB);
     }
+    const ai = sub("appimage");
+    parts.push(ai);
+    showAppImages(ai);
     if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("softNoPersist")));
     else if (!owner) parts.push(el("div", { class: "muted" }, t("softOwner")));
 
@@ -1868,6 +1873,37 @@
     else if (e.detail === "remove") call({ cmd: "claude.remove" }).then((r) => { claudeErr = r.ok ? "" : String(r.error || "error"); claudeRefresh(); });
     else if (e.detail === "status") claudeRefresh();
   });
+
+  // AppImage programs from Downloads or the Desktop (oros-system
+  // appimage.go): a click asks once per file, then starts it.
+  async function showAppImages(box) {
+    const st = await call({ cmd: "appimage.list" });
+    if (!box.isConnected) return;
+    if (!st.ok) { box.replaceChildren(); return; }
+    const files = st.files || [];
+    const msg = el("div", {});
+    const parts = [el("div", { style: "margin-top:12px;font-weight:600" }, t("aimgSection")), el("div", { class: "muted" }, files.length ? t("aimgHint") : t("aimgNone"))];
+    let ok = [];
+    try { ok = JSON.parse(localStorage.getItem("oros-appimage-ok") || "[]"); } catch (e) { ok = []; }
+    for (const f of files) {
+      const b = el("button", { onclick: async () => {
+        if (!ok.includes(f.path)) {
+          if (!confirm(t("aimgAsk", { n: f.name }))) return;
+          ok.push(f.path);
+          localStorage.setItem("oros-appimage-ok", JSON.stringify(ok.slice(-100)));
+        }
+        b.disabled = true;
+        msg.replaceChildren();
+        const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
+        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+        b.disabled = false;
+        if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
+      } }, t("softOpen"));
+      parts.push(el("div", { class: "row", style: "margin-top:4px" }, el("span", { class: "grow" }, f.name + " · " + f.mb + " MB"), b));
+    }
+    parts.push(msg);
+    box.replaceChildren(...parts);
+  }
 
   // Windows plugins for Studio (oros-system winplug.go): Wine and yabridge
   // in one click, then a plugin's installer or file from Downloads.

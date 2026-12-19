@@ -392,6 +392,10 @@ func handle(req request) reply {
 		return protonStart()
 	case "soft.list":
 		return softList()
+	case "appimage.list":
+		return appImageList()
+	case "appimage.open":
+		return appImageOpen(req.Path, req.Lang)
 	case "soft.open":
 		return softOpen(req.ID, req.Lang)
 	case "soft.install", "soft.remove", "soft.update", "soft.addon":
