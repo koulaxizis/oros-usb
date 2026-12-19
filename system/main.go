@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -141,6 +142,10 @@ func main() {
 	}
 	if len(os.Args) > 1 && os.Args[1] == "windows" {
 		os.Exit(windowsMain(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "power-wait" {
+		// Shut down later: the waiter power.at started (powerat.go).
+		os.Exit(powerWaitMain(os.Args[2:], time.Sleep))
 	}
 	if len(os.Args) > 1 && os.Args[1] == "mount" {
 		os.Exit(mountMain(os.Args[2:]))

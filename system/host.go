@@ -62,6 +62,12 @@ type request struct {
 	// Awake comes with the watchdog's ping: orOS's Keep awake is on
 	// (<html data-oros-awake="1">, Quick settings), so swayidle waits.
 	Awake bool `json:"awake,omitempty"`
+	// Job: a long orOS job runs (<html data-oros-awake-job="1">), so the
+	// computer must not sleep; the screen may go dark (awakejob.go).
+	Job bool `json:"job,omitempty"`
+	// Cats are Free up space category ids (clean.go); every path is
+	// built here.
+	Cats []string `json:"cats,omitempty"`
 	// App and Title name a window, Page is the orOS page's own title
 	// (windows.*; windows.go).
 	App   string `json:"app,omitempty"`
@@ -75,7 +81,7 @@ type request struct {
 	// Profile is a power profile (power.profile; power.go).
 	Profile string `json:"profile,omitempty"`
 	// Box and Kind name a developer mode Linux box and what it is
-	// (dev.*; dev.go).
+	// (dev.*; dev.go). Kind is also power.at's action (powerat.go).
 	Box  string `json:"box,omitempty"`
 	Kind string `json:"kind,omitempty"`
 }
@@ -129,7 +135,7 @@ func handle(req request) reply {
 	}
 	switch req.Cmd {
 	case "ping":
-		return ping(req.Awake)
+		return ping(req.Awake, req.Job)
 	case "bridge.code":
 		return reply{"ok": true, "code": bridgeCode()}
 	case "theme.set":
@@ -239,6 +245,24 @@ func handle(req request) reply {
 		return reply{"ok": true}
 	case "power.sleep":
 		return suspend()
+	case "power.at":
+		// Shut down later (powerat.go): an action from a fixed set and seconds.
+		return powerAtSchedule(req.Kind, req.Value)
+	case "power.cancel":
+		return powerAtCancel()
+	case "power.timer":
+		return powerAtStatus()
+	case "clean.cats":
+		// Free up space (clean.go): what this computer offers.
+		return reply{"ok": true, "cats": cleanAvailable()}
+	case "clean.scan", "clean.run":
+		if len(req.Cats) == 0 || len(req.Cats) > len(cleanOrder) {
+			return fail(errors.New("no categories"), "")
+		}
+		if req.Cmd == "clean.scan" {
+			return cleanScan(req.Cats)
+		}
+		return cleanRun(req.Cats)
 	case "desk.get":
 		return deskGet()
 	case "desk.set":
@@ -494,8 +518,9 @@ func handle(req request) reply {
 // its page still runs. OROS_ALIVE (set by oros-session, passed on by
 // Chromium) names a file in RAM, so the stick is not written every few
 // seconds.
-func ping(awake bool) reply {
+func ping(awake, job bool) reply {
 	awakeMark(awake)
+	jobMark(job && !awake)
 	res := reply{"ok": true}
 	if c := bridgeCode(); c != "" {
 		res["bridgeCode"] = c
