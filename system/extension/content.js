@@ -85,6 +85,9 @@
       timeSynced: "The clock is set from the internet.", timeNotSynced: "The clock is set from the internet once you are online.",
       timeZoneInstall: "Time zone of this computer",
       bt: "Bluetooth", btFind: "Find devices", btSearching: "Searching for 10 seconds… put the device in pairing mode.",
+      btVisibleNow: "This computer is visible as «{n}» for 3 minutes, so you can also pair from the phone.",
+      btAskCode: "{d} wants to pair. Pair only if it shows the same code: {k}", btAskPlain: "{d} wants to pair with this computer.",
+      btRefuse: "Refuse",
       btNone: "No new devices found. Is the device in pairing mode?", btPair: "Pair", btPairing: "Pairing…",
       btPasskey: "Type {k} on the keyboard, then press Enter.", btConnect: "Connect", btDisconnect: "Disconnect",
       btForget: "Forget", btConnected: "connected", btNoPaired: "No paired devices.", btOff: "Bluetooth is off", btHard: "Bluetooth is switched off by this computer's wireless key or switch (often Fn and a key with an aeroplane or an antenna). Turn it on there, then here.",
@@ -257,6 +260,9 @@
       timeSynced: "Η ώρα ρυθμίζεται από το διαδίκτυο.", timeNotSynced: "Η ώρα θα ρυθμιστεί από το διαδίκτυο μόλις συνδεθείς.",
       timeZoneInstall: "Ζώνη ώρας αυτού του υπολογιστή",
       bt: "Bluetooth", btFind: "Εύρεση συσκευών", btSearching: "Αναζήτηση για 10 δευτερόλεπτα… βάλε τη συσκευή σε λειτουργία σύζευξης.",
+      btVisibleNow: "Ο υπολογιστής φαίνεται ως «{n}» για 3 λεπτά, οπότε μπορείς να κάνεις σύζευξη και από το κινητό.",
+      btAskCode: "Το {d} ζητά σύζευξη. Προχώρα μόνο αν δείχνει τον ίδιο κωδικό: {k}", btAskPlain: "Το {d} ζητά σύζευξη με αυτόν τον υπολογιστή.",
+      btRefuse: "Απόρριψη",
       btNone: "Δεν βρέθηκαν νέες συσκευές. Είναι η συσκευή σε λειτουργία σύζευξης;", btPair: "Σύζευξη", btPairing: "Σύζευξη…",
       btPasskey: "Πληκτρολόγησε {k} στο πληκτρολόγιο και πάτα Enter.", btConnect: "Σύνδεση", btDisconnect: "Αποσύνδεση",
       btForget: "Διαγραφή", btConnected: "συνδεδεμένο", btNoPaired: "Δεν υπάρχουν συζευγμένες συσκευές.", btOff: "Το Bluetooth είναι κλειστό", btHard: "Το Bluetooth το έχει κλείσει το πλήκτρο ή ο διακόπτης ασύρματων του υπολογιστή (συχνά Fn και ένα πλήκτρο με αεροπλάνο ή κεραία). Άνοιξέ το από εκεί και μετά εδώ.",
@@ -2377,8 +2383,40 @@
       el("button", { onclick: () => act("bt.forget", d.mac) }, t("btForget"))));
     if (!rows.length) rows.push(el("div", { class: "muted" }, t("btNoPaired")));
     const found = el("div", {});
+    // BT-VIS: while finding, the computer is visible too and a pairing the
+    // phone starts waits here for a yes (btvisible.go).
+    const incoming = el("div", {});
+    const visible = async () => {
+      const v = await call({ cmd: "bt.visible" });
+      if (!v.ok) return;
+      const note = el("div", { class: "muted", style: "font-size:12px" }, t("btVisibleNow", { n: v.name || "orOS" }));
+      incoming.replaceChildren(note);
+      let shown = "", paired = null;
+      const timer = poll(async () => {
+        if (!incoming.isConnected || Date.now() / 1000 > v.until + 60) { clearInterval(timer); return; }
+        const a = await call({ cmd: "bt.ask" });
+        if (!a.ok) return;
+        if (paired === null) paired = a.paired || "";
+        if (a.paired && a.paired !== paired) { clearInterval(timer); showBluetooth(box); return; }
+        const ask = a.ask;
+        if (!ask) {
+          if (shown) { shown = ""; incoming.replaceChildren(a.visible ? note : ""); }
+          if (!a.visible) clearInterval(timer);
+          return;
+        }
+        if (ask.id === shown) return;
+        shown = ask.id;
+        const answer = (yes) => { incoming.replaceChildren(el("div", { class: "muted" }, "…")); call({ cmd: "bt.answer", id: ask.id, on: yes }); };
+        incoming.replaceChildren(el("div", { class: "msg" },
+          el("div", {}, ask.passkey ? t("btAskCode", { d: ask.name, k: ask.passkey }) : t("btAskPlain", { d: ask.name })),
+          el("div", { class: "row", style: "margin-top:6px" },
+            el("button", { class: "primary", onclick: () => answer(true) }, t("btPair")),
+            el("button", { onclick: () => answer(false) }, t("btRefuse")))));
+      }, 1500);
+    };
     const find = el("button", { onclick: async () => {
       find.disabled = true;
+      visible();
       found.replaceChildren(el("div", { class: "muted" }, t("btSearching")));
       const s = await call({ cmd: "bt.scan" });
       find.disabled = false;
@@ -2404,7 +2442,7 @@
         act("bt.connect", d.mac);
       }, 1000);
     };
-    box.replaceChildren(head, ...rows, el("div", { class: "row", style: "margin-top:6px" }, find), found, msg);
+    box.replaceChildren(head, ...rows, el("div", { class: "row", style: "margin-top:6px" }, find), incoming, found, msg);
   }
 
   // Card readers (smartcard.go, K4): shown only when one is plugged in;

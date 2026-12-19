@@ -288,6 +288,12 @@ func handle(req request) reply {
 		return btPair(req.Mac)
 	case "bt.pairStatus":
 		return btPairStatus()
+	case "bt.visible":
+		return btVisible()
+	case "bt.ask":
+		return btAskNow()
+	case "bt.answer":
+		return btAnswer(req.ID, req.On)
 	case "bt.connect", "bt.disconnect", "bt.forget":
 		return btDo(strings.TrimPrefix(req.Cmd, "bt."), req.Mac)
 	case "printers.list":
