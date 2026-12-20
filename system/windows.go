@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 )
 
 // wlDo is wlWindows; tests replace it.
@@ -235,4 +236,50 @@ func windowsMain(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+// QUIET-1 (beta.15 first boot, Chris 2026-12-20: "Bridge and the VPN
+// opened in full screen in front of me, not letting me do anything else"):
+// now that Flatpak programs start (Proton Mail Bridge shows its window on
+// a first start whatever --no-window says) and forced add-ons install
+// (an add-on's welcome page), windows that open by themselves in the first
+// quietFor after login are minimized, so orOS stays in front. They wait in
+// orOS's top bar (one press brings them back) and Alt+Tab. orOS, Claude
+// and windows already there are left alone; each program is minimized
+// once, so one the person brings back stays.
+var quietFor = 45 * time.Second
+var quietEvery = time.Second
+
+// quietPlan minimizes the windows that are new since before, once per app.
+func quietPlan(before, done map[string]bool) func([]toplevel) []wlReq {
+	return func(list []toplevel) []wlReq {
+		var out []wlReq
+		for _, t := range list {
+			k := t.App + "\x00" + t.Title
+			if before[k] || done[t.App] || t.Min || isOrosWindow(t, "") || winKind(t) == "claude" || (t.App == "" && t.Title == "") {
+				continue
+			}
+			done[t.App] = true
+			out = append(out, wlReq{t.id, tlSetMinimized})
+		}
+		return out
+	}
+}
+
+// quietLogin runs the plan for quietFor (soft --session, at every start).
+func quietLogin() {
+	list, err := wlDo(nil)
+	if err != nil {
+		return
+	}
+	before := map[string]bool{}
+	for _, t := range list {
+		before[t.App+"\x00"+t.Title] = true
+	}
+	done := map[string]bool{}
+	for end := time.Now().Add(quietFor); time.Now().Before(end); time.Sleep(quietEvery) {
+		if _, err := wlDo(quietPlan(before, done)); err != nil {
+			return
+		}
+	}
 }

@@ -542,8 +542,8 @@ func softSession() {
 		}
 		go func() { _ = cmd.Wait() }()
 	}
-	// the programs keep running after this process ends
-	time.Sleep(time.Second)
+	// windows that open by themselves at login go to orOS's bar (windows.go)
+	quietLogin()
 }
 
 func backgroundIDs() []string {
