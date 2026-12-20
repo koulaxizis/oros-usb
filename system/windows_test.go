@@ -308,7 +308,8 @@ func TestShellsFillOrOS(t *testing.T) {
 }
 
 // labwc's rules in the image (later rules win): orOS's window keeps no
-// title bar, Claude and the Internet window get one, programs draw their own.
+// title bar; Claude, the Internet window and every program get labwc's
+// (TITLE-1: Proton Mail Bridge opened maximized with no way out).
 func TestLabwcTitleBars(t *testing.T) {
 	b, err := os.ReadFile("../config/includes.chroot/etc/xdg/oros-labwc/rc.xml")
 	if err != nil {
@@ -352,10 +353,31 @@ func TestLabwcTitleBars(t *testing.T) {
 	}
 	for app, want := range map[string]string{
 		"chrome-localhost__-Default": "none", "Claude": "yes", "claude-desktop": "yes",
-		"chromium": "yes", "org.gimp.GIMP": "no", "steam": "no",
+		"chromium": "yes", "org.gimp.GIMP": "yes", "steam": "yes", "ch.protonmail.protonmail-bridge": "yes",
 	} {
 		if got := deco(app); got != want {
 			t.Errorf("%s: serverDecoration %q, want %q", app, got, want)
 		}
+	}
+}
+
+// QUIET-1: a window that opens by itself after login goes to the bar,
+// once per program; orOS, Claude and what was there already stay.
+func TestWindowsAtLoginStayBehindOrOS(t *testing.T) {
+	oros := toplevel{id: 1, App: "chrome-localhost__-Default", Title: "orOS", Max: true}
+	old := toplevel{id: 2, App: "steam", Title: "Steam"}
+	before := map[string]bool{oros.App + "\x00" + oros.Title: true, old.App + "\x00" + old.Title: true}
+	done := map[string]bool{}
+	plan := quietPlan(before, done)
+	bridge := toplevel{id: 3, App: "ch.protonmail.protonmail-bridge", Title: "Proton Mail Bridge", Max: true}
+	vpn := toplevel{id: 4, App: "chromium", Title: "Welcome - Proton VPN"}
+	claude := toplevel{id: 5, App: "Claude", Title: "Claude"}
+	got := plan([]toplevel{oros, old, bridge, vpn, claude})
+	if len(got) != 2 || got[0] != (wlReq{3, tlSetMinimized}) || got[1] != (wlReq{4, tlSetMinimized}) {
+		t.Fatalf("plan: %v", got)
+	}
+	// brought back by the person: stays
+	if got := plan([]toplevel{oros, old, bridge, vpn, claude}); len(got) != 0 {
+		t.Fatalf("again: %v", got)
 	}
 }

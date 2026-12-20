@@ -14,8 +14,8 @@
   window could not be minimized, and a minimized one was lost): Claude
   desktop and the Internet window get a title bar with Minimize, Maximize
   and Close (labwc's own, so it is there whatever the program draws). The
-  orOS window has no title bar at all (neither labwc's nor Chromium's),
-  and programs draw their own. orOS's top bar lists the open windows and
+  orOS window has no title bar at all (neither labwc's nor Chromium's);
+  every other window, programs included, gets labwc's (TITLE-1). orOS's top bar lists the open windows and
   brings a minimized one back with one press (oros-system windows.go, the
   System extension); Alt+Tab switches between all windows, minimized ones
   too. Later window rules win over earlier ones.
@@ -56,11 +56,11 @@
     </context>
   </mouse>
   <windowRules>
-    <windowRule identifier="*" serverDecoration="no"/>
-    <windowRule identifier="claude*" serverDecoration="yes"/>
-    <windowRule identifier="oros-terminal" serverDecoration="yes"/>
-    <windowRule identifier="chromium" serverDecoration="yes"/>
-    <windowRule identifier="chromium-browser" serverDecoration="yes"/>
+    <!-- Every window but orOS's own has labwc's title bar with Minimize,
+         Maximize and Close (TITLE-1, beta.15: Proton Mail Bridge opened
+         maximized with no way to minimize or close it; programs only drew
+         their own bar where they do client-side decoration). -->
+    <windowRule identifier="*" serverDecoration="yes"/>
     <!-- orOS's own window (Chromium's app id for an app window on
          localhost:47800): labwc tells Chromium the frame is the server's
          (so Chromium draws none) and then draws none either, as cage did.
