@@ -40,6 +40,10 @@ var reportCommands = [][]string{
 	{"nmcli", "general"},
 	{"nmcli", "device"},
 	{"lpstat", "-t"},
+	// Printers and scanners the network offers (beta.15 live test: the
+	// report could not show why none was found)
+	{"timeout", "10", "avahi-browse", "-atrp", "--no-db-lookup"},
+	{"timeout", "30", "scanimage", "-L"},
 	{"bluetoothctl", "show"},
 	// Add-ons chosen in Settings › Software and what Chromium has of them.
 	{"sh", "-c", "cat /etc/chromium/policies/managed/oros-addons.json; ls -l \"$HOME\"/oros/data/profile/Default/Extensions"},

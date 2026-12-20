@@ -107,3 +107,65 @@ func rfkillReport() string {
 	}
 	return b.String()
 }
+
+// Bluetooth on after a restart (BT-KEEP, beta.15 live test 2026-12-20):
+// the Lenovo's firmware blocks Bluetooth again at every boot after
+// systemd-rfkill has put the saved switch back, so a radio the person
+// turned on came up off. The System panel's switch is remembered in
+// ~/oros/data/bluetooth (on/off); when it says on, the session lifts the
+// soft block and powers the radio on. Nothing happens without a choice,
+// and a hard block (the key) is left to the person.
+
+func btWantFile() string {
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, "oros", "data", "bluetooth")
+}
+
+func saveBTWant(on bool) {
+	v := "off"
+	if on {
+		v = "on"
+	}
+	if err := os.WriteFile(btWantFile(), []byte(v+"\n"), 0o600); err != nil {
+		logf("bluetooth: %v", err)
+	}
+}
+
+func btWanted() bool {
+	b, _ := os.ReadFile(btWantFile())
+	return strings.TrimSpace(string(b)) == "on"
+}
+
+// btPowerOn is "bluetoothctl power on" (a variable for the tests).
+var btPowerOn = func() error {
+	out, err := runFor(10*time.Second, "bluetoothctl", "power", "on")
+	if err != nil {
+		return fmt.Errorf("%v: %s", err, cleanBT(out))
+	}
+	return nil
+}
+
+// btRestore runs once at the start of the session, in the background:
+// bluetoothd and the firmware's block may come a few seconds after the
+// session, so it tries for a minute.
+func btRestore(tries int, every time.Duration) {
+	if !btWanted() {
+		return
+	}
+	var err error
+	for i := 0; i < tries; i++ {
+		if i > 0 {
+			time.Sleep(every)
+		}
+		if err = btUnblock(); err == errBTHard {
+			logf("bluetooth: blocked by the key, left off")
+			return
+		}
+		if err == nil {
+			if err = btPowerOn(); err == nil {
+				return
+			}
+		}
+	}
+	logf("bluetooth: not back on: %v", err)
+}

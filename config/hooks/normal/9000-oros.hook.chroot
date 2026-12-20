@@ -41,6 +41,10 @@ for f in /etc/fwupd/remotes.d/lvfs.conf /etc/fwupd/remotes.d/lvfs-testing.conf; 
 	fi
 done
 test -x /usr/bin/fwupdmgr && test -x /usr/bin/jmtpfs && test -x /usr/bin/modutil
+# obexd's drop-in (/etc/systemd/user/obex.service.d/oros.conf) names it
+# by path: a build where it moved must fail here, not leave Bluetooth
+# files without obexd.
+test -x /usr/libexec/bluetooth/obexd || { echo "obexd not at /usr/libexec/bluetooth/obexd" >&2; exit 1; }
 # JACK programs use PipeWire's libjack (/etc/ld.so.conf.d, oros-system
 # audio.go); a build where that path moved must fail here, not in Studio.
 ldconfig

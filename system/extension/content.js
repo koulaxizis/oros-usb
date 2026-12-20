@@ -77,6 +77,7 @@
       claudeSection: "Claude desktop", claudeHint: "Anthropic's Claude app, opened over orOS. It is downloaded from Anthropic only when you ask; sign in there with your own Claude account.",
       claudeAsk: "Claude desktop is downloaded from Anthropic (downloads.claude.ai) and checked against Anthropic's signature. It is Anthropic's app, under Anthropic's terms, and you sign in with your own Claude account. Continue?",
       claudeInstall: "Install Claude desktop", claudeOpen: "Open Claude desktop", claudeRemove: "Remove Claude desktop", claudeNewer: "Check for a newer version",
+      osdVolume: "Volume", osdMic: "Microphone", osdBright: "Brightness", osdMuted: "muted",
       claudeRemoveAsk: "Remove Claude desktop? Your sign-in on this computer stays.", claudeRemoved: "Claude desktop was removed.",
       claudeGetting: "Getting Claude desktop… {p}%", claudeVersion: "Installed: version {v}.", claudeError: "Claude desktop could not be set up: {e}",
       claudeNoPersist: "This stick has no persistence partition, so Claude desktop cannot be kept. Open claude.ai in the Internet window instead.",
@@ -253,6 +254,7 @@
       claudeSection: "Claude desktop", claudeHint: "Η εφαρμογή Claude της Anthropic, που ανοίγει πάνω από το orOS. Κατεβαίνει από την Anthropic μόνο όταν το ζητήσεις· εκεί συνδέεσαι με τον δικό σου λογαριασμό Claude.",
       claudeAsk: "Το Claude desktop κατεβαίνει από την Anthropic (downloads.claude.ai) και ελέγχεται με την υπογραφή της Anthropic. Είναι εφαρμογή της Anthropic, με τους όρους της Anthropic, και συνδέεσαι με τον δικό σου λογαριασμό Claude. Συνέχεια;",
       claudeInstall: "Εγκατάσταση του Claude desktop", claudeOpen: "Άνοιγμα του Claude desktop", claudeRemove: "Αφαίρεση του Claude desktop", claudeNewer: "Έλεγχος για νεότερη έκδοση",
+      osdVolume: "Ένταση", osdMic: "Μικρόφωνο", osdBright: "Φωτεινότητα", osdMuted: "σίγαση",
       claudeRemoveAsk: "Να αφαιρεθεί το Claude desktop; Η σύνδεσή σου σε αυτόν τον υπολογιστή μένει.", claudeRemoved: "Το Claude desktop αφαιρέθηκε.",
       claudeGetting: "Λήψη του Claude desktop… {p}%", claudeVersion: "Εγκατεστημένη έκδοση {v}.", claudeError: "Το Claude desktop δεν μπόρεσε να εγκατασταθεί: {e}",
       claudeNoPersist: "Αυτό το stick δεν έχει persistence, οπότε το Claude desktop δεν μπορεί να μείνει. Άνοιξε το claude.ai στο παράθυρο Internet.",
@@ -3610,6 +3612,43 @@
     new MutationObserver(() => { if (want() !== was) { was = want(); ping(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake", "data-oros-awake-job"] });
   }));
+
+  // The Fn keys' sign (oros-system osd.go, OSD-1): one waiting call at a
+  // time; each answer with a change shows the level for 1.5 s.
+  let osdBox = null, osdTimer = 0;
+  const osdShow = (o) => {
+    if (!osdBox) {
+      osdBox = document.createElement("div");
+      const sh = osdBox.attachShadow({ mode: "open" });
+      sh.append(el("style", {}, `.o { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 2147483002;
+        width: min(280px, calc(100vw - 32px)); box-sizing: border-box; background: #1f1d1a; color: #e8e4dc; border: 1px solid #3a352d;
+        border-radius: 14px; padding: 12px 16px; font: 14px/1.4 system-ui, "Noto Sans", sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.5); pointer-events: none; }
+        .r { display: flex; justify-content: space-between; margin-bottom: 8px; } .b { height: 6px; border-radius: 3px; background: #3a352d; overflow: hidden; }
+        .f { height: 100%; background: #d4af37; } .m .f { background: #6b655b; }`),
+        el("div", { class: "o", role: "status" }));
+    }
+    const level = Math.max(0, Math.min(100, Number(o.level) || 0));
+    const name = t(o.kind === "brightness" ? "osdBright" : o.kind === "mic" ? "osdMic" : "osdVolume");
+    const box = osdBox.shadowRoot.querySelector(".o");
+    box.classList.toggle("m", !!o.muted);
+    const fill = el("div", { class: "f" });
+    fill.style.width = level + "%";
+    box.replaceChildren(el("div", { class: "r" }, el("span", {}, name), el("span", {}, o.muted ? t("osdMuted") : level + "%")),
+      el("div", { class: "b" }, fill));
+    document.documentElement.append(osdBox);
+    clearTimeout(osdTimer);
+    osdTimer = setTimeout(() => osdBox.remove(), 1500);
+  };
+  if (window.top === window) {
+    let osdSince = 0;
+    const osdLoop = () => call({ cmd: "osd.wait", since: osdSince }).then((r) => {
+      if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
+      if (r.osd && osdSince) osdShow(r.osd);
+      osdSince = Number(r.n) || -1;
+      osdLoop();
+    });
+    osdLoop();
+  }
 
   // orOS's light or dark for the browser around it, so the Internet
   // window, its tabs and the pages in it (prefers-color-scheme) follow

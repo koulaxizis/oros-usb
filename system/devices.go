@@ -164,6 +164,7 @@ func btPower(on bool) reply {
 	if err != nil {
 		return fail(err, cleanBT(out))
 	}
+	saveBTWant(on) // on again after a restart (rfkill.go, BT-KEEP)
 	return reply{"ok": true}
 }
 

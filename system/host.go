@@ -20,6 +20,8 @@ import (
 
 type request struct {
 	Cmd string `json:"cmd"`
+	// Since is the last Fn key change the page showed (osd.wait, osd.go).
+	Since int64 `json:"since,omitempty"`
 	// TrayRev is the tray list the page has (windows.list, tray.go).
 	TrayRev string `json:"trayRev,omitempty"`
 	// Lang is orOS's language (en, el, de) for the programs it starts.
@@ -130,12 +132,14 @@ func serveHost(in io.Reader, out io.Writer) error {
 func handle(req request) reply {
 	// The watchdog's ping and the window list (windows.go) come every few
 	// seconds; logging them would bury the rest.
-	if req.Cmd != "ping" && req.Cmd != "windows.list" && req.Cmd != "windows.fill" {
+	if req.Cmd != "ping" && req.Cmd != "windows.list" && req.Cmd != "windows.fill" && req.Cmd != "osd.wait" {
 		logf("cmd %s", req.Cmd)
 	}
 	switch req.Cmd {
 	case "ping":
 		return ping(req.Awake, req.Job)
+	case "osd.wait":
+		return osdWait(req.Since)
 	case "bridge.code":
 		return reply{"ok": true, "code": bridgeCode()}
 	case "theme.set":
