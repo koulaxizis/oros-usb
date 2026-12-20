@@ -41,3 +41,13 @@ func TestFnKeysShowTheirLevel(t *testing.T) {
 		t.Fatalf("the same change shown twice: %v", again)
 	}
 }
+
+// TestBrightnessDownKeepsItsFloorJoined: brightnessctl takes -n's value
+// only when joined ("-n 2%" did nothing at all on the laptop).
+func TestBrightnessDownKeepsItsFloorJoined(t *testing.T) {
+	for _, a := range osdKeys["bright-down"] {
+		if a == "-n" {
+			t.Fatalf("bright-down passes -n with a separate value: %v", osdKeys["bright-down"])
+		}
+	}
+}

@@ -32,14 +32,16 @@ func osdFile() string {
 }
 
 // osdKeys are the keys and what each one runs (the same commands
-// rc.xml ran before OSD-1). Brightness never goes below 2%.
+// rc.xml ran before OSD-1). Brightness never goes below 2%: brightnessctl
+// reads -n's value only when it is joined to it, so "-n 2%" turned
+// "brightness down" into a plain info print (beta.15 live test).
 var osdKeys = map[string][]string{
 	"volume-up":   {"wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+"},
 	"volume-down": {"wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"},
 	"mute":        {"wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"},
 	"mic-mute":    {"wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"},
 	"bright-up":   {"brightnessctl", "-q", "-c", "backlight", "set", "5%+"},
-	"bright-down": {"brightnessctl", "-q", "-n", "2%", "-c", "backlight", "set", "5%-"},
+	"bright-down": {"brightnessctl", "-q", "--min-value=2%", "-c", "backlight", "set", "5%-"},
 }
 
 // osdRead says what a key's change left (variables for the tests).
