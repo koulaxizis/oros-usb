@@ -625,6 +625,10 @@
     else document.documentElement.removeAttribute("data-oros-sys-soft");
     if (has("report")) document.documentElement.setAttribute("data-oros-report", "1");
     else document.documentElement.removeAttribute("data-oros-report");
+    // orOS's Settings › Device shows the Computer card while this is set
+    // and asks with "oros-sysinfo" (see "Computer card" below).
+    if (has("sysinfo")) document.documentElement.setAttribute("data-oros-sysinfo", "1");
+    else document.documentElement.removeAttribute("data-oros-sysinfo");
     // orOS's "Check for updates" opens our System update while this is
     // set: orOS itself comes with the system here, not from the web (see
     // "Updates from orOS" below).
@@ -675,6 +679,28 @@
     else return;
     const done = powerAtPaint(r);
     document.dispatchEvent(new CustomEvent("oros-power-at-done", { detail: done ? "ok" : "err" }));
+  });
+
+  // Computer card (orOS Q3, Soffitta wave 2 tool 10): orOS fires
+  // "oros-sysinfo" (detail "get") and hears "oros-sysinfo-done" with a JSON
+  // string { ok, info: { os, model, cpu, cores, ramMB, disks: [{ name,
+  // totalMB, freeMB }], ips, uptimeS } }. Only these fields, as short
+  // strings and whole numbers, cross over.
+  const siText = (v) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, 120) : "");
+  const siNum = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  document.addEventListener("oros-sysinfo", async (e) => {
+    if (e.detail !== "get" || !has("sysinfo")) return;
+    const r = await call({ cmd: "sysinfo" });
+    const i = r && r.ok && r.info && typeof r.info === "object" ? r.info : null;
+    const out = { ok: !!i };
+    if (i) out.info = {
+      os: siText(i.os), model: siText(i.model), cpu: siText(i.cpu), cores: siNum(i.cores), ramMB: siNum(i.ramMB),
+      disks: (Array.isArray(i.disks) ? i.disks : []).slice(0, 16).filter((d) => d && typeof d === "object")
+        .map((d) => ({ name: siText(d.name), totalMB: siNum(d.totalMB), freeMB: siNum(d.freeMB) })).filter((d) => d.name && d.totalMB),
+      ips: (Array.isArray(i.ips) ? i.ips : []).slice(0, 16).filter((a) => typeof a === "string" && /^[0-9a-fA-F:.]{2,45}$/.test(a)),
+      uptimeS: siNum(i.uptimeS)
+    };
+    document.dispatchEvent(new CustomEvent("oros-sysinfo-done", { detail: JSON.stringify(out) }));
   });
 
   // Free up space (orOS P2, Files › Space): orOS fires "oros-clean" with a
