@@ -252,6 +252,9 @@ func handle(req request) reply {
 		return powerAtCancel()
 	case "power.timer":
 		return powerAtStatus()
+	case "sysinfo":
+		// The Computer card in orOS Settings › Device (sysinfo.go).
+		return sysInfoReply()
 	case "clean.cats":
 		// Free up space (clean.go): what this computer offers.
 		return reply{"ok": true, "cats": cleanAvailable()}
