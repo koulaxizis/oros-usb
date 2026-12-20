@@ -831,3 +831,33 @@ func TestBootPartitionIsNotADisk(t *testing.T) {
 		t.Fatalf("got %+v", vs)
 	}
 }
+
+// OPEN-ALL V4: the Disks list opens every usual folder of the home folder
+// (it had Downloads only), and nothing else by that road.
+func TestDisksOpenTheHomeFolders(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	oldR := rootRun
+	rootRun = func(args ...string) (string, error) {
+		t.Fatalf("no root call for a home folder: %q", args)
+		return "", nil
+	}
+	defer func() { rootRun = oldR }()
+	for _, f := range homeFolders {
+		r := handle(request{Cmd: "disks.mount", Disk: "home:" + f})
+		if r["ok"] != true || r["mount"] != filepath.Join(dir, f) {
+			t.Fatalf("%s: %v", f, r)
+		}
+		if st, err := os.Stat(filepath.Join(dir, f)); err != nil || !st.IsDir() {
+			t.Fatalf("%s not made: %v", f, err)
+		}
+	}
+	if r := handle(request{Cmd: "disks.mount", Disk: "downloads"}); r["mount"] != filepath.Join(dir, "Downloads") {
+		t.Fatalf("older extensions: %v", r)
+	}
+	for _, bad := range []string{"home:", "home:../etc", "home:Documents/..", "home:oros", "home:.ssh"} {
+		if homeFolderDir(bad) != "" {
+			t.Fatalf("%q must not be a home folder", bad)
+		}
+	}
+}
