@@ -15,6 +15,15 @@ cat > "$T/bin/labwc" <<'FAKE'
 if [ "$MODE" = gpu ]; then
 	case "$OROS_PORTABLE_BROWSER_ARGS" in *--disable-gpu*) ;; *) exec sleep 1000 ;; esac
 fi
+# In mode "crash" it pings three times and stops, like a page that
+# crashed; when the watchdog asks for the orOS window again (OROS_RELOAD,
+# as oros-kiosk does) it pings again.
+if [ "$MODE" = crash ]; then
+	for _ in 1 2 3; do date +%s%N > "$OROS_ALIVE"; sleep 2; done
+	until [ -f "$OROS_RELOAD" ]; do sleep 1; done
+	rm -f "$OROS_RELOAD"
+	echo reloaded >> "$HOME/fake-labwc.log"
+fi
 while :; do date +%s%N > "$OROS_ALIVE"; sleep 2; done
 FAKE
 chmod +x "$T/bin/labwc"
@@ -38,5 +47,11 @@ LOG="$(run ok 25)"
 echo "$LOG"
 echo "$LOG" | grep -q "orOS is showing" || { echo "FAIL: ping not seen" >&2; FAIL=1; }
 echo "$LOG" | grep -q "no sign of life" && { echo "FAIL: a pinging window was restarted" >&2; FAIL=1; }
+# A page that showed and went silent: only the orOS window starts again
+# (RELOAD-1), labwc and its programs stay.
+LOG="$(run crash 50)"
+echo "$LOG"
+echo "$LOG" | grep -qF "orOS window only, 1 of 3" || { echo "FAIL: no orOS-window-only restart" >&2; FAIL=1; }
+echo "$LOG" | grep -q "restart 1 of" && { echo "FAIL: the whole session restarted after a crash" >&2; FAIL=1; }
 [ "$FAIL" = 0 ] && echo "PASS: session watchdog"
 exit "$FAIL"

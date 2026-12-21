@@ -385,6 +385,8 @@ func idleMain() int {
 	serveObex()
 	// the power profile the person chose (power.go)
 	powerRestore()
+	// Bluetooth on again when the person left it on (rfkill.go, BT-KEEP)
+	go btRestore(12, 5*time.Second)
 	// orOS's long jobs: no sleep while they run (awakejob.go)
 	jobsDone := make(chan struct{})
 	defer close(jobsDone)
