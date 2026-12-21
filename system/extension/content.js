@@ -140,7 +140,7 @@
       scInstalledTag: "Installed", scSize: "{s} GB", scTorOpen: "Open Tor Browser",
       scShelf_tools: "Tools", scAbout_tools: "Programs orOS's apps use on this computer for the heavy work: PDF, pictures, video, documents, 3D.",
       toolsHint: "orOS's apps call these by themselves when they are here (through orOS Bridge, only named jobs, never other commands); without them the apps work in the browser.",
-      toolUsedIn: "Used in: {a}", toolBuiltIn: "Part of orOS USB", toolGuide: "Guide", toolInstall: "Install", toolRemove: "Remove",
+      toolUsedIn: "Used in: {a}", toolExtra: "A whole program: you open it yourself, like any program on this computer.", toolBuiltIn: "Part of orOS USB", toolGuide: "Guide", toolInstall: "Install", toolRemove: "Remove",
       toolAsk: "Install {n} ({s} GB) into your home folder?", toolRemoveAsk: "Remove {n}? orOS's apps then do this job in the browser again.",
       toolOutdated: "A newer version came with this system.", toolUpdate: "Update",
       soft: "Software", softHint: "Programs tried on orOS. They install onto this stick, stay after a restart and update by themselves.",
@@ -323,7 +323,7 @@
       scInstalledTag: "Εγκατεστημένο", scSize: "{s} GB", scTorOpen: "Άνοιγμα του Tor Browser",
       scShelf_tools: "Εργαλεία", scAbout_tools: "Προγράμματα που χρησιμοποιούν οι εφαρμογές του orOS σε αυτόν τον υπολογιστή για τις βαριές δουλειές: PDF, εικόνες, βίντεο, έγγραφα, 3D.",
       toolsHint: "Οι εφαρμογές του orOS τα καλούν μόνες τους όταν υπάρχουν (μέσω του orOS Bridge, μόνο συγκεκριμένες δουλειές, ποτέ άλλες εντολές). Χωρίς αυτά οι εφαρμογές δουλεύουν στον browser.",
-      toolUsedIn: "Χρησιμοποιείται σε: {a}", toolBuiltIn: "Μέρος του orOS USB", toolGuide: "Οδηγός", toolInstall: "Εγκατάσταση", toolRemove: "Αφαίρεση",
+      toolUsedIn: "Χρησιμοποιείται σε: {a}", toolExtra: "Ολόκληρο πρόγραμμα: το ανοίγεις μόνος σου, όπως κάθε πρόγραμμα σε αυτόν τον υπολογιστή.", toolBuiltIn: "Μέρος του orOS USB", toolGuide: "Οδηγός", toolInstall: "Εγκατάσταση", toolRemove: "Αφαίρεση",
       toolAsk: "Εγκατάσταση του {n} ({s} GB) στον προσωπικό σας φάκελο;", toolRemoveAsk: "Αφαίρεση του {n}; Οι εφαρμογές του orOS θα κάνουν ξανά αυτή τη δουλειά στον browser.",
       toolOutdated: "Μια νεότερη έκδοση ήρθε με αυτό το σύστημα.", toolUpdate: "Ενημέρωση",
       soft: "Λογισμικό", softHint: "Προγράμματα που δοκιμάσαμε στο orOS. Εγκαθίστανται σε αυτό το stick, μένουν μετά από επανεκκίνηση και ενημερώνονται μόνα τους.",
@@ -1743,6 +1743,11 @@
       const info = el("div", { class: "grow" }, el("div", { style: "font-weight:600" }, nameOf(it)), el("div", { class: "muted" }, textOf(it.summary)));
       const used = toolApps(it);
       if (used.length) info.append(el("div", { class: "muted" }, t("toolUsedIn", { a: used.join(", ") })));
+      if (it.extra) {
+        const oros = (it.oros || []).map((o) => textOf(o.name)).filter(Boolean);
+        if (oros.length) info.append(el("div", { class: "c-oros" }, t("scInOros", { a: oros.join(", ") })));
+        info.append(el("div", { class: "muted" }, t("toolExtra")));
+      }
       const tags = el("div", { class: "c-tags" });
       if (it.via === "image") tags.append(el("span", { class: "c-tag on" }, t("toolBuiltIn")));
       else if (it.installed) tags.append(el("span", { class: "c-tag on" }, t("scInstalledTag") + (it.version ? " " + it.version : "")));

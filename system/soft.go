@@ -69,6 +69,10 @@ type catItem struct {
 	Install *catInstall `json:"install,omitempty"`
 	UsedBy  []catUse    `json:"usedBy,omitempty"`
 	Guide   string      `json:"guide,omitempty"`
+	// Extra (AUT-9, Chris 2026-12-21): a whole program you open yourself
+	// (LibreOffice, Kiwix Desktop, ComfyUI); no orOS app calls it through
+	// orOS Bridge, so it has no usedBy, and it may be on one platform only.
+	Extra bool `json:"extra,omitempty"`
 }
 
 // catOros is one orOS app shown before a catalog entry: its id in orOS's
@@ -326,6 +330,9 @@ func softList() reply {
 			}
 			if it.Guide != "" {
 				r["guide"] = it.Guide
+			}
+			if it.Extra {
+				r["extra"] = true
 			}
 		}
 		items = append(items, r)

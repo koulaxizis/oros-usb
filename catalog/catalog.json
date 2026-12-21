@@ -174,6 +174,30 @@
       "licence": "BSD-3-Clause", "home": "https://github.com/xinntao/Real-ESRGAN", "guide": "tool-realesrgan",
       "install": {"linux": {"via": "archive", "ref": "xinntao/Real-ESRGAN", "asset": "^realesrgan-ncnn-vulkan-[0-9]+-ubuntu\\.zip$", "bin": "realesrgan-ncnn-vulkan"}, "windows": {"via": "archive", "ref": "xinntao/Real-ESRGAN", "asset": "^realesrgan-ncnn-vulkan-[0-9]+-windows\\.zip$", "bin": "realesrgan-ncnn-vulkan.exe"}},
       "usedBy": [{"app": "photolab", "action": "upscale-gpu", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}]
+    },
+    {
+      "id": "libreoffice", "kind": "tool", "extra": true, "section": "tools", "category": "tools", "mb": 700,
+      "oros": [{"app": "writer", "name": {"en": "Writer", "el": "Writer", "de": "Writer"}}, {"app": "spreadsheet", "name": {"en": "Spreadsheet", "el": "Spreadsheet", "de": "Spreadsheet"}}, {"app": "slides", "name": {"en": "Slides", "el": "Slides", "de": "Slides"}}],
+      "name": {"en": "LibreOffice", "el": "LibreOffice", "de": "LibreOffice"},
+      "summary": {"en": "A full office suite you open yourself, for the rare file whose exact layout must survive.", "el": "Πλήρες πακέτο γραφείου που ανοίγεις μόνος σου, για το σπάνιο αρχείο που πρέπει να κρατήσει ακριβώς τη διάταξή του.", "de": "Ein vollständiges Office-Paket, das du selbst öffnest, für die seltene Datei, deren genaues Layout bleiben muss."},
+      "licence": "MPL-2.0", "home": "https://www.libreoffice.org", "guide": "tool-libreoffice",
+      "install": {"linux": {"via": "flatpak", "ref": "org.libreoffice.LibreOffice"}, "windows": {"via": "winget", "ref": "TheDocumentFoundation.LibreOffice"}}
+    },
+    {
+      "id": "kiwix-desktop", "kind": "tool", "extra": true, "section": "tools", "category": "tools", "mb": 200,
+      "oros": [{"app": "library", "name": {"en": "Library", "el": "Βιβλιοθήκη", "de": "Bibliothek"}}],
+      "name": {"en": "Kiwix Desktop", "el": "Kiwix Desktop", "de": "Kiwix Desktop"},
+      "summary": {"en": "Reads whole offline libraries (.zim): Wikipedia, Wiktionary, Stack Exchange and more, with no internet.", "el": "Διαβάζει ολόκληρες βιβλιοθήκες χωρίς internet (.zim): Wikipedia, Wiktionary, Stack Exchange και άλλα.", "de": "Liest ganze Offline-Bibliotheken (.zim): Wikipedia, Wiktionary, Stack Exchange und mehr, ohne Internet."},
+      "licence": "GPL-3.0-or-later", "home": "https://kiwix.org", "guide": "tool-kiwix-desktop",
+      "install": {"linux": {"via": "flatpak", "ref": "org.kiwix.desktop"}}
+    },
+    {
+      "id": "comfyui", "kind": "tool", "extra": true, "section": "tools", "category": "tools", "mb": 300,
+      "oros": [{"app": "photolab", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}],
+      "name": {"en": "ComfyUI", "el": "ComfyUI", "de": "ComfyUI"},
+      "summary": {"en": "Open image models on this computer's graphics card, for Photo Lab's generative fill and pictures from words, private and free.", "el": "Ανοιχτά μοντέλα εικόνας στην κάρτα γραφικών αυτού του υπολογιστή, για το παραγωγικό γέμισμα και τις εικόνες από λέξεις του Εργαστηρίου εικόνας, ιδιωτικά και δωρεάν.", "de": "Offene Bildmodelle auf der Grafikkarte dieses Computers, für generatives Füllen und Bilder aus Worten im Fotolabor, privat und kostenlos."},
+      "licence": "GPL-3.0 (Comfy Desktop); AGPL-3.0-or-later (ComfyUI)", "home": "https://www.comfy.org", "guide": "tool-comfyui",
+      "install": {"windows": {"via": "winget", "ref": "Comfy.ComfyUI-Desktop"}}
     }
   ],
   "models": [
