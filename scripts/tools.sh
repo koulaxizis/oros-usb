@@ -16,7 +16,7 @@ auth=()
 [ -n "${GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
 echo '{}' > "$T/pins.json"
 jq -r '.items[] | select(.kind == "tool" and .install.linux.via == "archive")
-	| [.id, .install.linux.ref, .install.linux.asset] | @tsv' "$CAT" | tr -d '\r' > "$T/list"
+	| [.id, .install.linux.ref, .install.linux.asset] | join("\t")' "$CAT" | tr -d '\r' > "$T/list"
 while IFS=$'\t' read -r id repo asset; do
 	curl -fsSL --retry 3 "${auth[@]}" -H 'Accept: application/vnd.github+json' \
 		-o "$T/releases.json" "https://api.github.com/repos/$repo/releases?per_page=30"
