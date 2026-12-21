@@ -4,7 +4,7 @@
 # launcher opens, maximized without a title bar, and puts Claude desktop
 # beside it when the person opens Claude (2026-11-16; cage before). If the window is
 # closed, or stays blank (see the watchdog below), orOS starts again; the
-# power button shuts the machine down.
+# power button asks first (PWR-ASK, oros-system osd power); holding it shuts down.
 set -u
 
 ROOT="$HOME/oros"

@@ -38,6 +38,9 @@ func main() {
 	if len(os.Args) > 2 && os.Args[1] == "drive" && os.Args[2] == "--name" {
 		os.Exit(driveNameMain(os.Args[3:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "esp" {
+		os.Exit(espMain(os.Args[2:]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == "osd" {
 		os.Exit(osdMain(os.Args[2:]))
 	}

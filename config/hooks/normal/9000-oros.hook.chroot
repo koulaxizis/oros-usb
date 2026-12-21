@@ -15,12 +15,18 @@ for g in audio video input render netdev plugdev systemd-journal bluetooth scann
 	if getent group "$g" >/dev/null; then usermod -aG "$g" oros; fi
 done
 
-# Power button shuts down cleanly; lid close suspends.
+# A press of the power button asks first (PWR-ASK, Chris 2026-12-21: it
+# shut the computer down at once, even in the middle of a save): logind
+# leaves it to labwc, which runs "oros-system osd power", and orOS asks
+# Shut down / Restart / Cancel (shut down by itself after 60 s). Holding
+# it shuts down cleanly, also when orOS cannot ask (console mode, a page
+# that hangs). Lid close suspends.
 set -e
 mkdir -p /etc/systemd/logind.conf.d
 cat > /etc/systemd/logind.conf.d/oros.conf <<'EOF'
 [Login]
-HandlePowerKey=poweroff
+HandlePowerKey=ignore
+HandlePowerKeyLongPress=poweroff
 HandleLidSwitch=suspend
 EOF
 # Locales for the Orca screen reader alone (oros-system reader): it speaks
@@ -31,7 +37,7 @@ locale-gen
 # copied without the bit; sudo ignores rule files with loose permissions.
 chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/sbin/oros-nouveau
 chmod 0440 /etc/sudoers.d/oros-install
-systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-rfkill.service oros-update-auto.timer
+systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-rfkill.service oros-esp.service oros-update-auto.timer
 # Firmware updates (oros-system firmware.go): fwupd never uploads a report
 # about this computer, whatever a prompt is answered (the LVFS remote has
 # no report address).
@@ -41,6 +47,11 @@ for f in /etc/fwupd/remotes.d/lvfs.conf /etc/fwupd/remotes.d/lvfs-testing.conf; 
 	fi
 done
 test -x /usr/bin/fwupdmgr && test -x /usr/bin/jmtpfs && test -x /usr/bin/modutil
+# fwupd finds the EFI partition at /boot/efi (oros-esp.service, ESP-FW):
+# the image has no udisks to find it.
+grep -q '^\[fwupd\]' /etc/fwupd/fwupd.conf || { echo "no [fwupd] in fwupd.conf" >&2; exit 1; }
+sed -i '/^EspLocation=/d' /etc/fwupd/fwupd.conf
+sed -i '/^\[fwupd\]/a EspLocation=/boot/efi' /etc/fwupd/fwupd.conf
 # obexd's drop-in (/etc/systemd/user/obex.service.d/oros.conf) names it
 # by path: a build where it moved must fail here, not leave Bluetooth
 # files without obexd.
