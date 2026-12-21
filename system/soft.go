@@ -920,8 +920,15 @@ func selftestSoft(check func(string, error), info func(string, string)) {
 			err = cmdErrIf("remote-ls", string(out), err)
 			if err == nil {
 				seen := parseFlatpakList(string(out))
+				// tools that come from Flathub (Blender) count too
+				toolRefs := map[string]bool{}
+				for _, it := range c.Items {
+					if it.Kind == "tool" && it.Install != nil && it.Install.Linux != nil && it.Install.Linux.Via == "flatpak" {
+						toolRefs[it.Install.Linux.Ref] = true
+					}
+				}
 				for id := range seen {
-					if _, ok := c.item(id, "flatpak"); !ok {
+					if _, ok := c.item(id, "flatpak"); !ok && !toolRefs[id] {
 						err = fmt.Errorf("%s is not in the catalog", id)
 					}
 				}
