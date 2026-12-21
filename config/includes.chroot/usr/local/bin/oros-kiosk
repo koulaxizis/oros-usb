@@ -61,4 +61,13 @@ fi
 if [ -f /home/.oros-selftest ] && [ ! -f "$HOME/.oros-selftest-desk" ]; then
 	/opt/oros/oros-system selftest-desk < /dev/null > /dev/null 2>&1 &
 fi
-exec /opt/oros/oros-portable
+# The launcher opens the orOS window and ends with it; labwc (-S) ends
+# then too. When oros-session's watchdog ended a silent orOS window
+# (RELOAD-1, OROS_RELOAD), the launcher starts again here instead, so the
+# programs open in this labwc (Claude desktop, games) keep running.
+while :; do
+	rm -f "${OROS_RELOAD:-/nonexistent}"
+	/opt/oros/oros-portable
+	[ -n "${OROS_RELOAD:-}" ] && [ -f "$OROS_RELOAD" ] || exit 0
+	sleep 1
+done
