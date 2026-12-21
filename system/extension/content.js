@@ -57,6 +57,7 @@
       passAscii: "Use only Latin letters, digits, spaces and symbols: while the computer starts the keyboard is English (US), so other letters could not be typed.",
       failed: "Install failed: {e}", restart: "Restart", shutdown: "Shut down", close: "Close",
       disks: "Disks", downloads: "Downloads", diskInternal: "This computer", diskUsb: "USB",
+      hfDocuments: "Documents", hfDownloads: "Downloads", hfPictures: "Pictures", hfMusic: "Music", hfVideos: "Videos", hfDesktop: "Desktop",
       diskOpen: "Open", diskClose: "Close", diskNone: "No other disks. A USB stick appears here when you plug it in.",
       disksHint: "Disks open read-only in the Internet window. orOS's own files are in the Files app.",
       disksHintFiles: "Disks open in Files › This computer. Windows disks are read-only.", diskReadOnly: "read-only",
@@ -235,6 +236,7 @@
       passAscii: "Μόνο λατινικά γράμματα, ψηφία, κενά και σύμβολα: όσο ξεκινά ο υπολογιστής το πληκτρολόγιο είναι αγγλικό (US), οπότε άλλα γράμματα δεν θα γράφονταν.",
       failed: "Η εγκατάσταση απέτυχε: {e}", restart: "Επανεκκίνηση", shutdown: "Τερματισμός", close: "Κλείσιμο",
       disks: "Δίσκοι", downloads: "Λήψεις", diskInternal: "Αυτός ο υπολογιστής", diskUsb: "USB",
+      hfDocuments: "Έγγραφα", hfDownloads: "Λήψεις", hfPictures: "Εικόνες", hfMusic: "Μουσική", hfVideos: "Βίντεο", hfDesktop: "Επιφάνεια εργασίας",
       diskOpen: "Άνοιγμα", diskClose: "Κλείσιμο", diskNone: "Δεν υπάρχουν άλλοι δίσκοι. Ένα USB stick εμφανίζεται εδώ μόλις το συνδέσεις.",
       disksHint: "Οι δίσκοι ανοίγουν μόνο για ανάγνωση στο παράθυρο Internet. Τα αρχεία του ίδιου του orOS είναι στην εφαρμογή Αρχεία.",
       disksHintFiles: "Οι δίσκοι ανοίγουν στα Αρχεία › Αυτός ο υπολογιστής. Οι δίσκοι των Windows είναι μόνο για ανάγνωση.", diskReadOnly: "μόνο ανάγνωση",
@@ -2369,7 +2371,9 @@
     box.replaceChildren(...parts);
   }
 
-  // Disks: Downloads, the computer's own disks and USB sticks. Opening one
+  // Disks: the home folder's usual folders (Documents, Downloads,
+  // Pictures, Music, Videos, Desktop), the computer's own disks and USB
+  // sticks. Opening one
   // mounts it read-only and shows it in the Internet window. The list
   // follows sticks being plugged in while the panel is open.
   function showDisks(box) {
@@ -2391,7 +2395,8 @@
       if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
       else if (files && r.mount) {
         // orOS Files opens this place ("/home/..." or "/disks/<name>").
-        const at = r.mount.startsWith("/media/oros/") ? "/disks/" + r.mount.slice(12) : "/home/Downloads";
+        const hf = /^home:(\w+)$/.exec(path);
+        const at = r.mount.startsWith("/media/oros/") ? "/disks/" + r.mount.slice(12) : "/home/" + (hf ? hf[1] : "Downloads");
         document.dispatchEvent(new CustomEvent("oros-files-open", { detail: at }));
       }
       last = "";
@@ -2406,7 +2411,8 @@
       const key = JSON.stringify(r);
       if (key === last) return;
       last = key;
-      const rows = [row(ICON.folder, t("downloads"), "", el("button", { onclick: () => act("disks.open", "downloads") }, t("diskOpen")))];
+      const rows = ["Documents", "Downloads", "Pictures", "Music", "Videos", "Desktop"].map((f) =>
+        row(ICON.folder, t("hf" + f), "", el("button", { onclick: () => act("disks.open", "home:" + f) }, t("diskOpen"))));
       if (!r.ok) rows.push(el("div", { class: "msg err" }, t("error", { e: r.error })));
       for (const v of (r.volumes || [])) {
         if (v.phone) {
