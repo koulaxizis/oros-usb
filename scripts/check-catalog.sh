@@ -2,7 +2,9 @@
 # Checks the software center's catalog against the real sources, so a
 # renamed app, a withdrawn add-on or a moved model fails CI and not a
 # person's click (oros-system soft.go, addons.go, ai.go):
-#   - every Flathub app exists on Flathub;
+#   - every Flathub app exists on Flathub (tools from Flathub too);
+#   - every tool's winget package is in microsoft/winget-pkgs, and every
+#     Windows archive tool's release still has its file (SC-4, tools.go);
 #   - every add-on is on the Chrome Web Store and is a Manifest V3
 #     extension (Chromium no longer runs V2 ones);
 #   - every model is in Ollama's library, about as large as the catalog says,
@@ -18,7 +20,7 @@ trap 'rm -rf "$T"' EXIT
 bad=0
 fail() { echo "FAIL $*"; bad=1; }
 
-for id in $(jq -r '.items[] | select(.kind == "flatpak") | .id' "$CAT"); do
+for id in $(jq -r '.items[] | if .kind == "flatpak" then .id elif .kind == "tool" and .install.linux.via == "flatpak" then .install.linux.ref else empty end' "$CAT"); do
 	code="$(curl -sS -o "$T/app.json" -w '%{http_code}' --retry 3 "https://flathub.org/api/v2/appstream/$id")"
 	if [ "$code" = 200 ] && jq -e '.id' "$T/app.json" > /dev/null 2>&1; then
 		echo "ok flathub $id: $(jq -r '.name' "$T/app.json")"
@@ -71,6 +73,31 @@ done < "$T/models"
 
 auth=()
 [ -n "${OROS_GITHUB_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $OROS_GITHUB_TOKEN")
+for ref in $(jq -r '.items[] | select(.kind == "tool" and .install.windows.via == "winget") | .install.windows.ref' "$CAT"); do
+	first="$(printf %s "${ref:0:1}" | tr '[:upper:]' '[:lower:]')"
+	code="$(curl -sS -o "$T/wg.json" -w '%{http_code}' --retry 3 "${auth[@]}" -H 'Accept: application/vnd.github+json' \
+		"https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/$first/${ref//.//}")"
+	if [ "$code" = 200 ] && jq -e 'type == "array" and length > 0' "$T/wg.json" > /dev/null; then
+		echo "ok winget $ref: $(jq -r '[.[] | select(.type == "dir") | .name] | last' "$T/wg.json")"
+	elif [ "$code" = 403 ] || [ "$code" = 429 ]; then
+		echo "skip winget $ref: GitHub's rate limit (HTTP $code)"
+	else
+		fail "winget $ref: HTTP $code"
+	fi
+done
+jq -r '.items[] | select(.kind == "tool" and .install.windows.via == "archive") | [.id, .install.windows.ref, .install.windows.asset] | @tsv' "$CAT" \
+	| tr -d '\r' > "$T/winarch"
+while IFS=$'\t' read -r id repo asset; do
+	code="$(curl -sS -o "$T/rel.json" -w '%{http_code}' --retry 3 "${auth[@]}" -H 'Accept: application/vnd.github+json' \
+		"https://api.github.com/repos/$repo/releases?per_page=30")"
+	if [ "$code" = 200 ] && jq -e --arg re "$asset" '[.[] | select(.prerelease | not) | .assets[] | select(.name | test($re))] | length > 0' "$T/rel.json" > /dev/null; then
+		echo "ok Windows archive $id: $repo"
+	elif [ "$code" = 403 ] || [ "$code" = 429 ]; then
+		echo "skip Windows archive $id: GitHub's rate limit (HTTP $code)"
+	else
+		fail "Windows archive $id: no file matching $asset in $repo (HTTP $code)"
+	fi
+done < "$T/winarch"
 code="$(curl -sS -o "$T/ge.json" -w '%{http_code}' --retry 3 "${auth[@]}" -H 'Accept: application/vnd.github+json' \
 	https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest)"
 tag="$(jq -r '.tag_name // empty' "$T/ge.json" 2>/dev/null || true)"

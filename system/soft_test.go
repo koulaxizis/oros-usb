@@ -98,6 +98,13 @@ func TestFlathubFilter(t *testing.T) {
 				t.Errorf("%s not allowed", it.ID)
 			}
 		}
+		// SC-4: a tool from Flathub (Blender) is allowed by its own id
+		if v := linuxVia(it); v != nil && v.Via == "flatpak" {
+			n++
+			if !strings.Contains(f, "\nallow app/"+v.Ref+"\n") {
+				t.Errorf("tool %s (%s) not allowed", it.ID, v.Ref)
+			}
+		}
 	}
 	if len(lines) != n+1 {
 		t.Errorf("%d lines for %d apps", len(lines), n)

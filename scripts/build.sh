@@ -92,6 +92,9 @@ grep -qx 'Url=https://dl.flathub.org/repo/' "$OPT/flathub.flatpakrepo"
 grep -q '^GPGKey=' "$OPT/flathub.flatpakrepo"
 echo "flathub.flatpakrepo $(sha256sum "$OPT/flathub.flatpakrepo" | cut -d' ' -f1)"
 
+echo "== software center: the tools that come as an archive (SC-4, oros-system soft)"
+scripts/tools.sh "$OPT/tools.json" "$OPT/catalog.json"
+
 echo "== boot menus: hidden, orOS starts by itself after 2 seconds"
 # live-build's menus wait for a key forever; take its own templates and
 # hide them: the screen stays on the orOS picture and Esc (or any key on

@@ -138,6 +138,11 @@
       scShelf_dev: "Developers", scAbout_dev: "A terminal and Linux boxes for writing code.",
       scInOros: "In orOS: {a}", scFirst: "Try orOS's own first", scFirstHint: "These orOS apps do the same job, with nothing to install.", scOpenOros: "Open {a}",
       scInstalledTag: "Installed", scSize: "{s} GB", scTorOpen: "Open Tor Browser",
+      scShelf_tools: "Tools", scAbout_tools: "Programs orOS's apps use on this computer for the heavy work: PDF, pictures, video, documents, 3D.",
+      toolsHint: "orOS's apps call these by themselves when they are here (through orOS Bridge, only named jobs, never other commands); without them the apps work in the browser.",
+      toolUsedIn: "Used in: {a}", toolBuiltIn: "Part of orOS USB", toolGuide: "Guide", toolInstall: "Install", toolRemove: "Remove",
+      toolAsk: "Install {n} ({s} GB) into your home folder?", toolRemoveAsk: "Remove {n}? orOS's apps then do this job in the browser again.",
+      toolOutdated: "A newer version came with this system.", toolUpdate: "Update",
       soft: "Software", softHint: "Programs tried on orOS. They install onto this stick, stay after a restart and update by themselves.",
       console: "Console mode", consoleHint: "Steam's Big Picture alone on the screen, for the television and a controller. To come back to orOS: Power › Exit Steam.",
       consoleStart: "Start console mode", consoleBoot: "Start the computer in console mode", consoleNoSteam: "Install Steam first: console mode is Steam's Big Picture.",
@@ -316,6 +321,11 @@
       scShelf_dev: "Προγραμματιστές", scAbout_dev: "Τερματικό και κουτιά Linux για να γράφεις κώδικα.",
       scInOros: "Στο orOS: {a}", scFirst: "Δοκίμασε πρώτα του orOS", scFirstHint: "Αυτές οι εφαρμογές του orOS κάνουν την ίδια δουλειά, χωρίς εγκατάσταση.", scOpenOros: "Άνοιγμα: {a}",
       scInstalledTag: "Εγκατεστημένο", scSize: "{s} GB", scTorOpen: "Άνοιγμα του Tor Browser",
+      scShelf_tools: "Εργαλεία", scAbout_tools: "Προγράμματα που χρησιμοποιούν οι εφαρμογές του orOS σε αυτόν τον υπολογιστή για τις βαριές δουλειές: PDF, εικόνες, βίντεο, έγγραφα, 3D.",
+      toolsHint: "Οι εφαρμογές του orOS τα καλούν μόνες τους όταν υπάρχουν (μέσω του orOS Bridge, μόνο συγκεκριμένες δουλειές, ποτέ άλλες εντολές). Χωρίς αυτά οι εφαρμογές δουλεύουν στον browser.",
+      toolUsedIn: "Χρησιμοποιείται σε: {a}", toolBuiltIn: "Μέρος του orOS USB", toolGuide: "Οδηγός", toolInstall: "Εγκατάσταση", toolRemove: "Αφαίρεση",
+      toolAsk: "Εγκατάσταση του {n} ({s} GB) στον προσωπικό σας φάκελο;", toolRemoveAsk: "Αφαίρεση του {n}; Οι εφαρμογές του orOS θα κάνουν ξανά αυτή τη δουλειά στον browser.",
+      toolOutdated: "Μια νεότερη έκδοση ήρθε με αυτό το σύστημα.", toolUpdate: "Ενημέρωση",
       soft: "Λογισμικό", softHint: "Προγράμματα που δοκιμάσαμε στο orOS. Εγκαθίστανται σε αυτό το stick, μένουν μετά από επανεκκίνηση και ενημερώνονται μόνα τους.",
       console: "Λειτουργία κονσόλας", consoleHint: "Το Big Picture του Steam μόνο του στην οθόνη, για την τηλεόραση και χειριστήριο. Για επιστροφή στο orOS: Power › Exit Steam.",
       consoleStart: "Έναρξη λειτουργίας κονσόλας", consoleBoot: "Ο υπολογιστής ξεκινά σε λειτουργία κονσόλας", consoleNoSteam: "Εγκατάστησε πρώτα το Steam: η λειτουργία κονσόλας είναι το Big Picture του Steam.",
@@ -1572,6 +1582,7 @@
     { id: "privacy", show: () => !portable() || has("tor") },
     { id: "drivers", show: () => !portable() },
     { id: "dev", show: () => !portable() },
+    { id: "tools", show: () => !portable() },
   ];
   const centerShelves = () => SHELVES.filter((s) => s.show());
   const textOf = (o) => (o && (o[lang()] || o.en)) || "";
@@ -1622,6 +1633,8 @@
       el("div", { class: "c-name" }, nameOf(it)), el("div", { class: "muted c-sum" }, textOf(it.summary)));
     const oros = (it.oros || []).map((o) => textOf(o.name)).filter(Boolean);
     if (oros.length) card.append(el("div", { class: "c-oros" }, t("scInOros", { a: oros.join(", ") })));
+    const used = toolApps(it);
+    if (used.length) card.append(el("div", { class: "muted" }, t("toolUsedIn", { a: used.join(", ") })));
     card.append(tags);
     return card;
   }
@@ -1688,8 +1701,81 @@
     }
     if (id === "drivers") showGPUBox(box());
     if (id === "dev") showDev(box());
+    if (id === "tools") showToolsBox(box());
     area.append(...parts);
   }
+  // Tools (SC-4, Chris 2026-12-21, study proposal 10 «Ναι, με κλειστή
+  // λίστα»; oros-system tools.go): programs orOS's apps call through orOS
+  // Bridge. Each says which apps use it, its licence, and opens its guide
+  // in orOS's Help (event "oros-help-open" with "t/<guide>", while orOS
+  // says it takes it: data-oros-help-open on <html>). Tools the image
+  // carries are simply there; the others install into the home folder
+  // through the same soft.* commands as the programs.
+  const toolApps = (it) => [...new Set((it.usedBy || []).map((u) => textOf(u.name)).filter(Boolean))];
+  async function showToolsBox(box) {
+    const st = await call({ cmd: "soft.list" });
+    if (!st.ok || !box.isConnected) return;
+    const again = () => { if (box.isConnected) showToolsBox(box); };
+    const owner = st.owner !== false && !state.notOwner;
+    const p = st.progress || {};
+    const msg = el("div", {});
+    const fail = (r) => {
+      const e = r.error === "no persistence" ? t("softNoPersist") : r.error === "owner only" ? t("softOwner")
+        : r.error === "no space" ? t("softNoSpace", { s: gb(r.needMB || 0) }) : t("softError", { e: r.error });
+      msg.replaceChildren(el("div", { class: "msg err" }, e));
+    };
+    if (st.running) setTimeout(again, 1500);
+    else if (p.done && p.error && (st.items || []).some((i) => i.kind === "tool" && i.id === p.id)) {
+      msg.replaceChildren(el("div", { class: "msg err" }, t("softError", { e: p.error })));
+    }
+    const go = (cmd, it) => async (ev) => {
+      const b = ev.currentTarget;
+      if (cmd === "soft.install" && !it.installed && !confirm(t("toolAsk", { n: nameOf(it), s: gb(it.mb || 0) }))) return;
+      if (cmd === "soft.remove" && !confirm(t("toolRemoveAsk", { n: nameOf(it) }))) return;
+      b.disabled = true;
+      const r = await call({ cmd, id: it.id });
+      if (!r.ok) { b.disabled = false; fail(r); return; }
+      again();
+    };
+    const canGuide = document.documentElement.getAttribute("data-oros-help-open") === "1";
+    const parts = [el("div", { class: "muted" }, t("toolsHint"))];
+    for (const it of (st.items || []).filter((i) => i.kind === "tool")) {
+      const info = el("div", { class: "grow" }, el("div", { style: "font-weight:600" }, nameOf(it)), el("div", { class: "muted" }, textOf(it.summary)));
+      const used = toolApps(it);
+      if (used.length) info.append(el("div", { class: "muted" }, t("toolUsedIn", { a: used.join(", ") })));
+      const tags = el("div", { class: "c-tags" });
+      if (it.via === "image") tags.append(el("span", { class: "c-tag on" }, t("toolBuiltIn")));
+      else if (it.installed) tags.append(el("span", { class: "c-tag on" }, t("scInstalledTag") + (it.version ? " " + it.version : "")));
+      else if (it.mb) tags.append(el("span", { class: "c-tag" }, t("scSize", { s: gb(it.mb) })));
+      if (it.licence) tags.append(el("span", { class: "c-tag" }, String(it.licence)));
+      info.append(tags);
+      if (it.outdated) info.append(el("div", { class: "muted" }, t("toolOutdated")));
+      const acts = el("div", { class: "row", style: "margin-top:6px;flex-wrap:wrap" });
+      const busy = st.running && p.id === it.id;
+      if (it.via !== "image" && owner && st.persistent && !busy) {
+        if (!it.installed) acts.append(el("button", { class: "primary", disabled: !!st.running, onclick: go("soft.install", it) }, t("toolInstall")));
+        else {
+          if (it.outdated) acts.append(el("button", { disabled: !!st.running, onclick: go("soft.update", it) }, t("toolUpdate")));
+          acts.append(el("button", { disabled: !!st.running, onclick: go("soft.remove", it) }, t("toolRemove")));
+        }
+      }
+      if (canGuide && it.guide) {
+        acts.append(el("button", { onclick: () => {
+          close();
+          document.dispatchEvent(new CustomEvent("oros-help-open", { detail: "t/" + String(it.guide) }));
+        } }, t("toolGuide")));
+      }
+      parts.push(el("div", { style: "margin-top:12px" }, info, acts));
+      if (busy) {
+        const k = p.action === "remove" ? "softRemoving" : p.action === "update" ? "softUpdating" : "softGetting";
+        parts.push(el("div", { class: "msg" }, t(k, { n: nameOf(it), p: p.percent || 0 })));
+      }
+    }
+    if (!st.persistent) parts.push(el("div", { class: "msg err" }, t("softNoPersist")));
+    else if (!owner) parts.push(el("div", { class: "muted" }, t("softOwner")));
+    box.replaceChildren(...parts, msg);
+  }
+
   // The System panel's one line in their place.
   const centerLine = () => el("div", { style: "margin-top:14px" },
     el("button", { style: "width:100%", onclick: (e) => { e.stopPropagation(); openCenter("home"); } }, t("scOpen")),

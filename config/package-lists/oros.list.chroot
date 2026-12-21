@@ -251,3 +251,17 @@ distrobox
 uidmap
 passt
 fuse-overlayfs
+
+# Local tools that orOS's apps call through orOS Bridge (SC-4, Software
+# Center › Tools, catalog "via": "image"): Ghostscript is above (printers);
+# qpdf (PDF check), ImageMagick (picture batches, CMYK), ExifTool (photo
+# details), Tesseract with Greek and English (text in scans) and FFmpeg
+# (video and sound). The bigger ones (Pandoc, Blender, Real-ESRGAN) are
+# installed into the home folder from the center.
+qpdf
+imagemagick
+libimage-exiftool-perl
+tesseract-ocr
+tesseract-ocr-ell
+tesseract-ocr-eng
+ffmpeg
