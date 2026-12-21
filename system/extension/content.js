@@ -1582,7 +1582,7 @@
     { id: "privacy", show: () => !portable() || has("tor") },
     { id: "drivers", show: () => !portable() },
     { id: "dev", show: () => !portable() },
-    { id: "tools", show: () => !portable() },
+    { id: "tools", show: () => !portable() || has("tools") },   // Portable on Windows: winget (oros-portable tools.go)
   ];
   const centerShelves = () => SHELVES.filter((s) => s.show());
   const textOf = (o) => (o && (o[lang()] || o.en)) || "";
@@ -1602,7 +1602,7 @@
   }
   async function renderCenter(shelf) {
     shelfNow = shelf;
-    const st = portable() ? { ok: false } : await call({ cmd: "soft.list" });
+    const st = portable() && !has("tools") ? { ok: false } : await call({ cmd: "soft.list" });
     if (!panel || view !== "center" || shelfNow !== shelf) return;
     const shelves = centerShelves();
     centerItems = st.ok ? (st.items || []).filter((i) => shelves.some((s) => s.id === i.category)) : [];
