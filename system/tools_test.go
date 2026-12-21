@@ -27,7 +27,9 @@ func TestRepoTools(t *testing.T) {
 		if it.Guide != "tool-"+it.ID {
 			t.Errorf("%s: guide %q", it.ID, it.Guide)
 		}
-		if it.Install.Windows == nil {
+		// Ghostscript: winget-pkgs has no package any more (2026-12-21);
+		// orOS Bridge still finds one installed from ghostscript.com.
+		if it.Install.Windows == nil && it.ID != "ghostscript" {
 			t.Errorf("%s: no way in on Windows", it.ID)
 		}
 		if len(it.UsedBy) == 0 {
