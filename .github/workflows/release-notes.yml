@@ -1,0 +1,51 @@
+name: release-notes
+
+# NOTES-1: the text of a release. release-notes/<tag>.md goes at the top of
+# that release's description (scripts/release-notes.sh), above the text
+# build.yml writes. A push to main that changes such a file updates its
+# release; a dispatch updates one tag. Claude's cloud sessions may not edit
+# releases through the API, so the text travels through this workflow and
+# the repository's own token, as the releases themselves do (build.yml).
+on:
+  push:
+    branches: [main]
+    paths: ["release-notes/*.md"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose text to set from release-notes/<tag>.md, e.g. v0.1.0-beta.16"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-notes
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Test
+        run: scripts/test-release-notes.sh
+      - name: Set the release text
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ inputs.tag }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            tags=("$TAG")
+          else
+            range="$BEFORE..$GITHUB_SHA"
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || range="$GITHUB_SHA^..$GITHUB_SHA"
+            mapfile -t tags < <(git diff --name-only --diff-filter=AM "$range" -- 'release-notes/*.md' | sed 's|^release-notes/||; s|\.md$||')
+          fi
+          [ "${#tags[@]}" -gt 0 ] || { echo "no release text changed"; exit 0; }
+          scripts/release-notes.sh "${tags[@]}"
