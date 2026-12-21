@@ -403,9 +403,28 @@ func mountPhoneMain(dev string, off bool) int {
 // The host side: list, open (mount, then show in the Internet window),
 // close.
 
-func downloadsDir() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, "Downloads")
+// homeFolders are the usual folders of the home folder, in the order the
+// Disks list shows them (English names on the disk; orOS Files shows them
+// translated). OPEN-ALL V4: the list had Downloads only.
+var homeFolders = []string{"Documents", "Downloads", "Pictures", "Music", "Videos", "Desktop"}
+
+// homeFolderDir is the folder behind "home:<Name>" (one of homeFolders)
+// or "downloads" (extensions before 0.2.20), in the signed-in user's home
+// that Files shows (filesHome); "" for anything else.
+func homeFolderDir(path string) string {
+	name := strings.TrimPrefix(path, "home:")
+	if path == "downloads" {
+		name = "Downloads"
+	} else if name == path {
+		return ""
+	}
+	for _, f := range homeFolders {
+		if f == name {
+			home, _ := os.UserHomeDir()
+			return filepath.Join(filesHome(home), f)
+		}
+	}
+	return ""
 }
 
 func disksList() reply {
@@ -423,11 +442,11 @@ func disksList() reply {
 	return reply{"ok": true, "volumes": vs}
 }
 
-// diskMount opens a disk (or Downloads) and says where, without showing
-// it: orOS Files shows it when orOS has "This computer".
+// diskMount opens a disk (or one of the home folders) and says where,
+// without showing it: orOS Files shows it when orOS has "This computer".
 func diskMount(path string) reply {
-	dir := downloadsDir()
-	if path != "downloads" {
+	dir := homeFolderDir(path)
+	if dir == "" {
 		out, err := rootRun("mount", "--dev", path)
 		if err != nil {
 			return fail(err, out)
