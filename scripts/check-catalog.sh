@@ -85,7 +85,7 @@ for ref in $(jq -r '.items[] | select(.kind == "tool" and .install.windows.via =
 		fail "winget $ref: HTTP $code"
 	fi
 done
-jq -r '.items[] | select(.kind == "tool" and .install.windows.via == "archive") | [.id, .install.windows.ref, .install.windows.asset] | @tsv' "$CAT" \
+jq -r '.items[] | select(.kind == "tool" and .install.windows.via == "archive") | [.id, .install.windows.ref, .install.windows.asset] | join("\t")' "$CAT" \
 	| tr -d '\r' > "$T/winarch"
 while IFS=$'\t' read -r id repo asset; do
 	code="$(curl -sS -o "$T/rel.json" -w '%{http_code}' --retry 3 "${auth[@]}" -H 'Accept: application/vnd.github+json' \

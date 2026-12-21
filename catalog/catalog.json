@@ -103,7 +103,7 @@
       "name": {"en": "Ghostscript", "el": "Ghostscript", "de": "Ghostscript"},
       "summary": {"en": "Makes PDF files smaller and checks them for print.", "el": "Μικραίνει τα PDF και τα ελέγχει για το τυπογραφείο.", "de": "Macht PDF-Dateien kleiner und prüft sie für den Druck."},
       "licence": "AGPL-3.0-or-later", "home": "https://ghostscript.com", "guide": "tool-ghostscript",
-      "install": {"linux": {"via": "image", "bin": "gs"}, "windows": {"via": "winget", "ref": "ArtifexSoftware.GhostScript"}},
+      "install": {"linux": {"via": "image", "bin": "gs"}},
       "usedBy": [{"app": "files", "action": "pdf-compress", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "files", "action": "pdf-check", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "layout", "action": "pdf-compress", "name": {"en": "Layout", "el": "Σελιδοποίηση", "de": "Seitenlayout"}}]
     },
     {
