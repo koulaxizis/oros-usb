@@ -49,6 +49,9 @@
     <keybind key="XF86AudioMicMute"><action name="Execute" command="/opt/oros/oros-system osd mic-mute"/></keybind>
     <keybind key="XF86MonBrightnessUp"><action name="Execute" command="/opt/oros/oros-system osd bright-up"/></keybind>
     <keybind key="XF86MonBrightnessDown"><action name="Execute" command="/opt/oros/oros-system osd bright-down"/></keybind>
+    <!-- The power button asks first (PWR-ASK; logind leaves a short
+         press to labwc, holding it still shuts down). -->
+    <keybind key="XF86PowerOff"><action name="Execute" command="/opt/oros/oros-system osd power"/></keybind>
   </keyboard>
   <mouse>
     <context name="Root">

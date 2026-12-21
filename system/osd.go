@@ -18,7 +18,7 @@ import (
 
 type osdState struct {
 	N     int64  `json:"n"`
-	Kind  string `json:"kind"` // volume, mic, brightness
+	Kind  string `json:"kind"` // volume, mic, brightness, power
 	Level int    `json:"level"`
 	Muted bool   `json:"muted"`
 }
@@ -72,8 +72,8 @@ var osdRun = func(args []string) error {
 }
 
 func osdMain(args []string) int {
-	if len(args) != 1 || osdKeys[args[0]] == nil {
-		fmt.Fprintln(os.Stderr, "usage: oros-system osd volume-up|volume-down|mute|mic-mute|bright-up|bright-down")
+	if len(args) != 1 || (osdKeys[args[0]] == nil && args[0] != "power") {
+		fmt.Fprintln(os.Stderr, "usage: oros-system osd volume-up|volume-down|mute|mic-mute|bright-up|bright-down|power")
 		return 2
 	}
 	if err := osdKey(args[0]); err != nil {
@@ -84,10 +84,18 @@ func osdMain(args []string) int {
 }
 
 func osdKey(key string) error {
-	if err := osdRun(osdKeys[key]); err != nil {
-		return err
+	var s osdState
+	ok := true
+	if key == "power" {
+		// The power button (PWR-ASK): nothing changes here; orOS asks
+		// whether to shut down (logind leaves a short press to labwc).
+		s.Kind = "power"
+	} else {
+		if err := osdRun(osdKeys[key]); err != nil {
+			return err
+		}
+		s, ok = osdRead(key)
 	}
-	s, ok := osdRead(key)
 	if !ok {
 		return nil
 	}

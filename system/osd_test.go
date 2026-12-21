@@ -51,3 +51,19 @@ func TestBrightnessDownKeepsItsFloorJoined(t *testing.T) {
 		}
 	}
 }
+
+// TestPowerButtonAsksFirst: the power button runs nothing and tells the
+// page to ask (PWR-ASK, Chris 2026-12-21).
+func TestPowerButtonAsksFirst(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+	oldRun := osdRun
+	t.Cleanup(func() { osdRun = oldRun })
+	ran := 0
+	osdRun = func([]string) error { ran++; return nil }
+	if osdMain([]string{"power"}) != 0 || ran != 0 {
+		t.Fatalf("power ran %d commands", ran)
+	}
+	if s, ok := readOSD(); !ok || s.Kind != "power" || s.N == 0 {
+		t.Fatalf("state %+v %v", s, ok)
+	}
+}

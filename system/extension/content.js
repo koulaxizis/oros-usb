@@ -79,6 +79,7 @@
       claudeAsk: "Claude desktop is downloaded from Anthropic (downloads.claude.ai) and checked against Anthropic's signature. It is Anthropic's app, under Anthropic's terms, and you sign in with your own Claude account. Continue?",
       claudeInstall: "Install Claude desktop", claudeOpen: "Open Claude desktop", claudeRemove: "Remove Claude desktop", claudeNewer: "Check for a newer version",
       osdVolume: "Volume", osdMic: "Microphone", osdBright: "Brightness", osdMuted: "muted",
+      pwrAsk: "Shut down the computer?", pwrAuto: "It shuts down by itself in {s} s.", pwrOff: "Shut down", pwrRestart: "Restart", pwrCancel: "Cancel",
       claudeRemoveAsk: "Remove Claude desktop? Your sign-in on this computer stays.", claudeRemoved: "Claude desktop was removed.",
       claudeGetting: "Getting Claude desktop… {p}%", claudeVersion: "Installed: version {v}.", claudeError: "Claude desktop could not be set up: {e}",
       claudeNoPersist: "This stick has no persistence partition, so Claude desktop cannot be kept. Open claude.ai in the Internet window instead.",
@@ -257,6 +258,7 @@
       claudeAsk: "Το Claude desktop κατεβαίνει από την Anthropic (downloads.claude.ai) και ελέγχεται με την υπογραφή της Anthropic. Είναι εφαρμογή της Anthropic, με τους όρους της Anthropic, και συνδέεσαι με τον δικό σου λογαριασμό Claude. Συνέχεια;",
       claudeInstall: "Εγκατάσταση του Claude desktop", claudeOpen: "Άνοιγμα του Claude desktop", claudeRemove: "Αφαίρεση του Claude desktop", claudeNewer: "Έλεγχος για νεότερη έκδοση",
       osdVolume: "Ένταση", osdMic: "Μικρόφωνο", osdBright: "Φωτεινότητα", osdMuted: "σίγαση",
+      pwrAsk: "Τερματισμός του υπολογιστή;", pwrAuto: "Κλείνει μόνος του σε {s} δευτ.", pwrOff: "Τερματισμός", pwrRestart: "Επανεκκίνηση", pwrCancel: "Άκυρο",
       claudeRemoveAsk: "Να αφαιρεθεί το Claude desktop; Η σύνδεσή σου σε αυτόν τον υπολογιστή μένει.", claudeRemoved: "Το Claude desktop αφαιρέθηκε.",
       claudeGetting: "Λήψη του Claude desktop… {p}%", claudeVersion: "Εγκατεστημένη έκδοση {v}.", claudeError: "Το Claude desktop δεν μπόρεσε να εγκατασταθεί: {e}",
       claudeNoPersist: "Αυτό το stick δεν έχει persistence, οπότε το Claude desktop δεν μπορεί να μείνει. Άνοιξε το claude.ai στο παράθυρο Internet.",
@@ -3645,11 +3647,42 @@
     clearTimeout(osdTimer);
     osdTimer = setTimeout(() => osdBox.remove(), 1500);
   };
+  // The power button (osd.go, PWR-ASK): Shut down, Restart or Cancel;
+  // nobody answers, it shuts down after 60 s, as the button asked.
+  let pwrBox = null, pwrTimer = 0;
+  const pwrClose = () => { clearInterval(pwrTimer); if (pwrBox) pwrBox.remove(); pwrBox = null; };
+  const pwrAsk = () => {
+    if (pwrBox) return;
+    let left = 60;
+    pwrBox = document.createElement("div");
+    const sh = pwrBox.attachShadow({ mode: "open" });
+    sh.append(el("style", {}, `.w { position: fixed; inset: 0; z-index: 2147483003; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+      .d { width: min(380px, calc(100vw - 32px)); box-sizing: border-box; background: #1f1d1a; color: #e8e4dc; border: 1px solid #3a352d; border-radius: 14px;
+        padding: 18px; font: 15px/1.45 system-ui, "Noto Sans", sans-serif; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+      .s { color: #a8a196; font-size: 13px; margin: 6px 0 14px; } .r { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+      button { font: inherit; background: #3a352d; color: #e8e4dc; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+      button.p { background: #d4af37; color: #1b1a18; font-weight: 600; }`));
+    const sub = el("div", { class: "s" }, t("pwrAuto", { s: left }));
+    const go = (cmd) => { pwrClose(); call({ cmd }); };
+    const cancel = el("button", { onclick: pwrClose }, t("pwrCancel"));
+    sh.append(el("div", { class: "w" }, el("div", { class: "d", role: "alertdialog" },
+      el("strong", {}, t("pwrAsk")), sub,
+      el("div", { class: "r" }, cancel, el("button", { onclick: () => go("power.reboot") }, t("pwrRestart")),
+        el("button", { class: "p", onclick: () => go("power.off") }, t("pwrOff"))))));
+    sh.addEventListener("keydown", (e) => { if (e.key === "Escape") pwrClose(); });
+    document.documentElement.append(pwrBox);
+    cancel.focus();
+    pwrTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) { go("power.off"); return; }
+      sub.textContent = t("pwrAuto", { s: left });
+    }, 1000);
+  };
   if (window.top === window) {
     let osdSince = 0;
     const osdLoop = () => call({ cmd: "osd.wait", since: osdSince }).then((r) => {
       if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
-      if (r.osd && osdSince) osdShow(r.osd);
+      if (r.osd && osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
       osdSince = Number(r.n) || -1;
       osdLoop();
     });

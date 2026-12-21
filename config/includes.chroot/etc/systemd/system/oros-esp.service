@@ -1,0 +1,16 @@
+# The EFI partition of the disk orOS started from at /boot/efi, where
+# fwupd looks for it (EspLocation in /etc/fwupd/fwupd.conf): without it
+# fwupd said "UEFI ESP partition not detected" and offered no UEFI
+# firmware update (ESP-FW, live test 2026-12-21; oros-system esp.go).
+[Unit]
+Description=orOS's EFI partition for firmware updates
+After=local-fs.target
+Before=fwupd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/oros/oros-system esp --mount
+
+[Install]
+WantedBy=multi-user.target
