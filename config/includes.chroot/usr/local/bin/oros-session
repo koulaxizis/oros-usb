@@ -107,6 +107,15 @@ export WLR_NO_HARDWARE_CURSORS=1
 # stayed white until a restart on some PCs). At most MAX restarts per boot,
 # so a system that cannot ping never ends up in a restart loop.
 export OROS_ALIVE="${XDG_RUNTIME_DIR:-/tmp}/oros-alive-$(id -u)"
+# A page that showed and then went silent (its renderer crashed over
+# Chromium's memory limit, live test 2026-12-21) gets only the orOS window
+# started again: oros-kiosk starts the launcher again while this file is
+# there, so labwc, Claude desktop, orOS Bridge and the other programs stay
+# (RELOAD-1). At most SOFTMAX times per boot; after that, and for a start
+# that never showed, the whole session restarts as below.
+export OROS_RELOAD="${XDG_RUNTIME_DIR:-/tmp}/oros-reload-$(id -u)"
+SOFTMAX=3
+soft=0
 # orOS Bridge's pairing code while Studio waits for it (oros-kiosk; the
 # System extension shows it through oros-system).
 export OROS_BRIDGE_CODE="${XDG_RUNTIME_DIR:-/tmp}/oros-bridge-code-$(id -u)"
@@ -155,6 +164,15 @@ watch() {
 		fi
 		quiet=$((quiet + 5))
 		[ "$quiet" -ge "$limit" ] || continue
+		if [ -n "$last" ] && [ "$soft" -lt "$SOFTMAX" ]; then
+			soft=$((soft + 1))
+			note "watchdog: no sign of life for $quiet s, orOS window only, $soft of $SOFTMAX (other programs stay)"
+			reload
+			last=""
+			quiet=0
+			limit=$FIRST
+			continue
+		fi
 		[ "$restarts" -lt "$MAX" ] || continue
 		restarts=$((restarts + 1))
 		if [ -z "$last" ]; then
@@ -170,6 +188,15 @@ watch() {
 		return 1
 	done
 	return 0
+}
+
+# reload: ends the orOS window and its launcher only; oros-kiosk sees
+# OROS_RELOAD and starts the launcher again inside the same labwc.
+reload() {
+	echo 1 > "$OROS_RELOAD"
+	pkill -KILL -u "$(id -u)" -f -- "--user-data-dir=$ROOT/data/" 2>/dev/null
+	pkill -KILL -u "$(id -u)" -x oros-portable 2>/dev/null
+	rm -f "$OROS_ALIVE" "$ROOT"/data/*/Singleton* "$ROOT"/data/*/*/Singleton* "$ROOT"/data/users/*/*/Singleton*
 }
 
 # stop PID: ends labwc, then whatever of the orOS window outlived it, so
@@ -240,7 +267,7 @@ while true; do
 	# With users (orOS Portable launcher, users.go) the profiles are one
 	# and two folders deeper; who was signed in is forgotten too.
 	rm -f "$ROOT"/data/*/Singleton* "$ROOT"/data/*/*/Singleton* "$ROOT"/data/users/*/*/Singleton* \
-		"$ROOT/data/users/current.json" "$ROOT/data/users/signout" "$OROS_ALIVE" "$OROS_BRIDGE_CODE"
+		"$ROOT/data/users/current.json" "$ROOT/data/users/signout" "$OROS_ALIVE" "$OROS_BRIDGE_CODE" "$OROS_RELOAD"
 	# a guest session cut off by a power cut leaves nothing behind
 	rm -rf "$ROOT/data/users/guest" "$ROOT/homes/guest"
 	# a bridge left from the last start would hold its port, with an XWayland that is gone
