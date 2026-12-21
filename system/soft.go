@@ -17,6 +17,7 @@ package main
 //     ones (addons.go), so Chromium itself installs, checks and updates
 //     them from the Chrome Web Store.
 //   - "models": more open models for the local AI (ai.go offers them).
+//   - "tool": programs orOS's apps call through orOS Bridge (tools.go, SC-4).
 //
 // Flatpak programs update by themselves once a day at the session start
 // (soft --auto).
@@ -63,6 +64,11 @@ type catItem struct {
 	// Center shows them first, with Open (Chris 2026-12-18: the center
 	// must never push people away from orOS's apps).
 	Oros []catOros `json:"oros,omitempty"`
+	// Tools (SC-4, tools.go): how each platform gets it, which orOS
+	// apps call it, and its help topic.
+	Install *catInstall `json:"install,omitempty"`
+	UsedBy  []catUse    `json:"usedBy,omitempty"`
+	Guide   string      `json:"guide,omitempty"`
 }
 
 // catOros is one orOS app shown before a catalog entry: its id in orOS's
@@ -93,7 +99,7 @@ var (
 	modelRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$`)
 	orosAppRe   = regexp.MustCompile(`^[a-z][a-z0-9]{1,31}$`)
 	// The Software Center's shelves, in the order it shows them.
-	catCategories = []string{"games", "sound", "ai", "privacy", "drivers"}
+	catCategories = []string{"games", "sound", "ai", "privacy", "drivers", "tools"}
 	builtins      = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true, "reaper": true}
 )
 
@@ -118,6 +124,8 @@ func parseCatalog(b []byte) (catalog, error) {
 			ok = addonIDRe.MatchString(it.ID)
 		case "builtin":
 			ok = builtins[it.ID]
+		case "tool":
+			ok = validTool(it)
 		}
 		if ok && !validCategory(it.Category) {
 			ok = false
@@ -179,6 +187,9 @@ func flathubFilter(c catalog) string {
 	for _, it := range c.Items {
 		if it.Kind == "flatpak" {
 			fmt.Fprintf(&b, "allow app/%s\n", it.ID)
+		}
+		if v := linuxVia(it); v != nil && v.Via == "flatpak" {
+			fmt.Fprintf(&b, "allow app/%s\n", v.Ref)
 		}
 	}
 	return b.String()
@@ -266,6 +277,7 @@ func softList() reply {
 		return fail(err, "")
 	}
 	fl := flatpakInstalled()
+	pins, _ := readToolPins()
 	addons := readAddonList(addonListFile(home))
 	var items []reply
 	for _, it := range c.Items {
@@ -296,6 +308,25 @@ func softList() reply {
 			r["present"] = addonPresent(home, it.ID)
 		case "builtin":
 			r["installed"] = builtinInstalled(home, it.ID)
+		case "tool":
+			v := linuxVia(it)
+			if v == nil {
+				continue // offered on Windows only
+			}
+			ok, ver, old := toolState(home, it, fl, pins)
+			r["installed"], r["via"] = ok, v.Via
+			if ver != "" {
+				r["version"] = ver
+			}
+			if old {
+				r["outdated"] = true
+			}
+			if len(it.UsedBy) > 0 {
+				r["usedBy"] = it.UsedBy
+			}
+			if it.Guide != "" {
+				r["guide"] = it.Guide
+			}
 		}
 		items = append(items, r)
 	}
@@ -361,7 +392,10 @@ func softStart(action, id string) reply {
 		}
 		it, ok := c.item(id, "flatpak")
 		if !ok {
-			return reply{"ok": false, "error": "not in the catalog"}
+			it, ok = c.item(id, "tool")
+			if v := linuxVia(it); !ok || v == nil || v.Via == "image" {
+				return reply{"ok": false, "error": "not in the catalog"}
+			}
 		}
 		if action == "install" {
 			if persistenceTarget() == "" {
@@ -409,7 +443,13 @@ func softOpen(id, lang string) reply {
 		return fail(err, "")
 	}
 	if _, ok := c.item(id, "flatpak"); !ok {
-		return reply{"ok": false, "error": "not in the catalog"}
+		// a tool from Flathub with a window of its own (Blender)
+		t, ok := c.item(id, "tool")
+		v := linuxVia(t)
+		if !ok || v == nil || v.Via != "flatpak" {
+			return reply{"ok": false, "error": "not in the catalog"}
+		}
+		id = v.Ref
 	}
 	if _, ok := flatpakInstalled()[id]; !ok {
 		return reply{"ok": false, "error": "not installed"}
@@ -568,12 +608,13 @@ func softMain(args []string) int {
 	fl.BoolVar(&session, "session", false, "labwc start: the installed programs that run in the background")
 	fl.BoolVar(&filter, "filter", false, "print the Flathub filter for the catalog")
 	fl.StringVar(&id, "id", "", "the app (a catalog id)")
-	cat := fl.String("catalog", catalogFile, "with --filter: the catalog to read (the build)")
+	cat := fl.String("catalog", catalogFile, "the catalog to read (the build, CI)")
+	pins := fl.String("pins", toolsPinFile, "the archive tools' pins to read (CI)")
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
+	catalogFile, toolsPinFile = *cat, *pins
 	if filter {
-		catalogFile = *cat
 		c, err := loadCatalog()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -618,7 +659,7 @@ func softMain(args []string) int {
 	report := func(step string, pct int) {
 		writeSoftProgress(pf, softProgress{ID: id, Action: action, Step: step, Percent: pct})
 	}
-	err = softRun(action, id, report)
+	err = softRun(home, action, id, report)
 	p := softProgress{ID: id, Action: action, Step: "done", Percent: 100, Done: true}
 	if err != nil {
 		p.Step, p.Percent, p.Error = "error", 0, err.Error()
@@ -634,13 +675,16 @@ func softMain(args []string) int {
 	return 0
 }
 
-func softRun(action, id string, report func(string, int)) error {
+func softRun(home, action, id string, report func(string, int)) error {
 	c, err := loadCatalog()
 	if err != nil {
 		return err
 	}
 	if action != "update" {
 		if _, ok := c.item(id, "flatpak"); !ok {
+			if t, ok := c.item(id, "tool"); ok {
+				return toolRun(home, action, t, report)
+			}
 			return errors.New("not in the catalog")
 		}
 	}
@@ -658,10 +702,14 @@ func softRun(action, id string, report func(string, int)) error {
 		// runtimes nothing else uses any more
 		return flatpakRun(func(string, int) {}, "uninstall", "--unused")
 	default:
-		if err := flathubRemote(); err != nil {
-			return err
+		ferr := flathubRemote()
+		if ferr == nil {
+			ferr = flatpakRun(report, "update")
 		}
-		return flatpakRun(report, "update")
+		if terr := toolUpdates(home, c, report); terr != nil {
+			return terr
+		}
+		return ferr
 	}
 }
 
@@ -770,7 +818,9 @@ func softAuto(home string) {
 		logf("games: flatpak override: %v", err)
 	}
 	appsDue := false
-	if _, err := os.Stat(filepath.Join(flatpakUserDir(home), "app")); err == nil {
+	_, ferr := os.Stat(filepath.Join(flatpakUserDir(home), "app"))
+	_, terr := os.Stat(toolsDir(home)) // archive tools (tools.go)
+	if ferr == nil || terr == nil {
 		appsDue = true
 		if b, err := os.ReadFile(filepath.Join(softDir(home), "updated")); err == nil {
 			if t, err := time.Parse(time.RFC3339, strings.TrimSpace(string(b))); err == nil && time.Since(t) < 20*time.Hour {
@@ -841,6 +891,7 @@ func selftestSoft(check func(string, error), info func(string, string)) {
 		err = errors.New("not Flathub's file")
 	}
 	check("flathub.flatpakrepo", err)
+	selftestTools(c, check)
 
 	dir, err := os.MkdirTemp("", "oros-flatpak")
 	if err == nil {
@@ -869,8 +920,15 @@ func selftestSoft(check func(string, error), info func(string, string)) {
 			err = cmdErrIf("remote-ls", string(out), err)
 			if err == nil {
 				seen := parseFlatpakList(string(out))
+				// tools that come from Flathub (Blender) count too
+				toolRefs := map[string]bool{}
+				for _, it := range c.Items {
+					if it.Kind == "tool" && it.Install != nil && it.Install.Linux != nil && it.Install.Linux.Via == "flatpak" {
+						toolRefs[it.Install.Linux.Ref] = true
+					}
+				}
 				for id := range seen {
-					if _, ok := c.item(id, "flatpak"); !ok {
+					if _, ok := c.item(id, "flatpak"); !ok && !toolRefs[id] {
 						err = fmt.Errorf("%s is not in the catalog", id)
 					}
 				}

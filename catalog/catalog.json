@@ -97,6 +97,84 @@
       "summary": {"en": "The EFF's tracker blocker that learns as you browse.", "el": "Ο αποκλεισμός ιχνηλατών του EFF που μαθαίνει όσο περιηγείστε.", "de": "Der Tracker-Blocker der EFF, der beim Surfen lernt."},
       "licence": "GPL-3.0", "home": "https://privacybadger.org"
     }
+,
+    {
+      "id": "ghostscript", "kind": "tool", "section": "tools", "category": "tools",
+      "name": {"en": "Ghostscript", "el": "Ghostscript", "de": "Ghostscript"},
+      "summary": {"en": "Makes PDF files smaller and checks them for print.", "el": "Μικραίνει τα PDF και τα ελέγχει για το τυπογραφείο.", "de": "Macht PDF-Dateien kleiner und prüft sie für den Druck."},
+      "licence": "AGPL-3.0-or-later", "home": "https://ghostscript.com", "guide": "tool-ghostscript",
+      "install": {"linux": {"via": "image", "bin": "gs"}},
+      "usedBy": [{"app": "files", "action": "pdf-compress", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "files", "action": "pdf-check", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "layout", "action": "pdf-compress", "name": {"en": "Layout", "el": "Σελιδοποίηση", "de": "Seitenlayout"}}]
+    },
+    {
+      "id": "qpdf", "kind": "tool", "section": "tools", "category": "tools",
+      "name": {"en": "qpdf", "el": "qpdf", "de": "qpdf"},
+      "summary": {"en": "Checks and repairs PDF files and makes them open fast on the web.", "el": "Ελέγχει και διορθώνει PDF και τα κάνει να ανοίγουν γρήγορα στο web.", "de": "Prüft und repariert PDF-Dateien und macht sie im Web schnell lesbar."},
+      "licence": "Apache-2.0", "home": "https://qpdf.sourceforge.io", "guide": "tool-qpdf",
+      "install": {"linux": {"via": "image", "bin": "qpdf"}, "windows": {"via": "winget", "ref": "QPDF.QPDF"}},
+      "usedBy": [{"app": "files", "action": "pdf-check", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}]
+    },
+    {
+      "id": "imagemagick", "kind": "tool", "section": "tools", "category": "tools",
+      "oros": [{"app": "photolab", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}],
+      "name": {"en": "ImageMagick", "el": "ImageMagick", "de": "ImageMagick"},
+      "summary": {"en": "Converts big batches of pictures, also to CMYK and TIFF with colour profiles.", "el": "Μετατρέπει μεγάλες σειρές εικόνων, και σε CMYK και TIFF με προφίλ χρώματος.", "de": "Wandelt große Bildserien um, auch in CMYK und TIFF mit Farbprofilen."},
+      "licence": "ImageMagick", "home": "https://imagemagick.org", "guide": "tool-imagemagick",
+      "install": {"linux": {"via": "image", "bin": "convert"}, "windows": {"via": "winget", "ref": "ImageMagick.ImageMagick"}},
+      "usedBy": [{"app": "photolab", "action": "image-convert", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}, {"app": "photolab", "action": "image-cmyk", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}, {"app": "files", "action": "image-convert", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}]
+    },
+    {
+      "id": "exiftool", "kind": "tool", "section": "tools", "category": "tools",
+      "name": {"en": "ExifTool", "el": "ExifTool", "de": "ExifTool"},
+      "summary": {"en": "Reads and writes the details inside photos: author, copyright, place.", "el": "Διαβάζει και γράφει τα στοιχεία μέσα στις φωτογραφίες: δημιουργό, πνευματικά δικαιώματα, τοποθεσία.", "de": "Liest und schreibt die Angaben in Fotos: Urheber, Copyright, Ort."},
+      "licence": "GPL-1.0+ OR Artistic", "home": "https://exiftool.org", "guide": "tool-exiftool",
+      "install": {"linux": {"via": "image", "bin": "exiftool"}, "windows": {"via": "winget", "ref": "OliverBetz.ExifTool"}},
+      "usedBy": [{"app": "photolab", "action": "meta-read", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}, {"app": "photolab", "action": "meta-write", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}, {"app": "files", "action": "meta-read", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "files", "action": "meta-write", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}]
+    },
+    {
+      "id": "tesseract", "kind": "tool", "section": "tools", "category": "tools",
+      "oros": [{"app": "scanpdf", "name": {"en": "Scanner & PDF", "el": "Σαρωτής & PDF", "de": "Scanner & PDF"}}],
+      "name": {"en": "Tesseract", "el": "Tesseract", "de": "Tesseract"},
+      "summary": {"en": "Reads the text in scans and photos, Greek and English, on this computer.", "el": "Διαβάζει το κείμενο σε σαρώσεις και φωτογραφίες, ελληνικά και αγγλικά, σε αυτόν τον υπολογιστή.", "de": "Liest den Text in Scans und Fotos, Griechisch und Englisch, auf diesem Computer."},
+      "licence": "Apache-2.0", "home": "https://github.com/tesseract-ocr/tesseract", "guide": "tool-tesseract",
+      "install": {"linux": {"via": "image", "bin": "tesseract"}, "windows": {"via": "winget", "ref": "UB-Mannheim.TesseractOCR"}},
+      "usedBy": [{"app": "scanpdf", "action": "ocr", "name": {"en": "Scanner & PDF", "el": "Σαρωτής & PDF", "de": "Scanner & PDF"}}, {"app": "files", "action": "ocr", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}]
+    },
+    {
+      "id": "ffmpeg", "kind": "tool", "section": "tools", "category": "tools",
+      "oros": [{"app": "montage", "name": {"en": "Montage", "el": "Μοντάζ", "de": "Montage"}}],
+      "name": {"en": "FFmpeg", "el": "FFmpeg", "de": "FFmpeg"},
+      "summary": {"en": "Converts video and sound in every format, fast, with the computer's graphics card.", "el": "Μετατρέπει βίντεο και ήχο σε κάθε μορφή, γρήγορα, με την κάρτα γραφικών του υπολογιστή.", "de": "Wandelt Video und Ton in jedes Format um, schnell, mit der Grafikkarte des Computers."},
+      "licence": "GPL-2.0-or-later", "home": "https://ffmpeg.org", "guide": "tool-ffmpeg",
+      "install": {"linux": {"via": "image", "bin": "ffmpeg"}, "windows": {"via": "winget", "ref": "Gyan.FFmpeg"}},
+      "usedBy": [{"app": "files", "action": "media-convert", "name": {"en": "Files", "el": "Αρχεία", "de": "Dateien"}}, {"app": "montage", "action": "media-convert", "name": {"en": "Montage", "el": "Μοντάζ", "de": "Montage"}}, {"app": "studio", "action": "media-convert", "name": {"en": "Studio", "el": "Στούντιο", "de": "Studio"}}]
+    },
+    {
+      "id": "pandoc", "kind": "tool", "section": "tools", "category": "tools", "mb": 200,
+      "oros": [{"app": "writer", "name": {"en": "Writer", "el": "Κειμενογράφος", "de": "Texteditor"}}],
+      "name": {"en": "Pandoc", "el": "Pandoc", "de": "Pandoc"},
+      "summary": {"en": "Turns documents from one format into another: Word, ODT, Markdown, EPUB, HTML.", "el": "Μετατρέπει έγγραφα από μια μορφή σε άλλη: Word, ODT, Markdown, EPUB, HTML.", "de": "Wandelt Dokumente von einem Format ins andere: Word, ODT, Markdown, EPUB, HTML."},
+      "licence": "GPL-2.0-or-later", "home": "https://pandoc.org", "guide": "tool-pandoc",
+      "install": {"linux": {"via": "archive", "ref": "jgm/pandoc", "asset": "^pandoc-[0-9.]+-linux-amd64\\.tar\\.gz$", "strip": 1, "bin": "bin/pandoc"}, "windows": {"via": "winget", "ref": "JohnMacFarlane.Pandoc"}},
+      "usedBy": [{"app": "writer", "action": "doc-convert", "name": {"en": "Writer", "el": "Κειμενογράφος", "de": "Texteditor"}}]
+    },
+    {
+      "id": "blender", "kind": "tool", "section": "tools", "category": "tools", "mb": 900,
+      "name": {"en": "Blender", "el": "Blender", "de": "Blender"},
+      "summary": {"en": "Renders 3D scenes for mockups on this computer. Scripts inside files never run.", "el": "Αποδίδει τρισδιάστατες σκηνές για μακέτες σε αυτόν τον υπολογιστή. Τα σενάρια μέσα στα αρχεία δεν τρέχουν ποτέ.", "de": "Rendert 3D-Szenen für Mockups auf diesem Computer. Skripte in Dateien laufen nie."},
+      "licence": "GPL-3.0-or-later", "home": "https://www.blender.org", "guide": "tool-blender",
+      "install": {"linux": {"via": "flatpak", "ref": "org.blender.Blender"}, "windows": {"via": "winget", "ref": "BlenderFoundation.Blender"}},
+      "usedBy": [{"app": "mockups", "action": "blender-render", "name": {"en": "Mockups", "el": "Μακέτες", "de": "Mockups"}}]
+    },
+    {
+      "id": "realesrgan", "kind": "tool", "section": "tools", "category": "tools", "mb": 60,
+      "oros": [{"app": "photolab", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}],
+      "name": {"en": "Real-ESRGAN", "el": "Real-ESRGAN", "de": "Real-ESRGAN"},
+      "summary": {"en": "Enlarges pictures 4× with the graphics card, faster than in the browser.", "el": "Μεγεθύνει εικόνες 4× με την κάρτα γραφικών, πιο γρήγορα από τον browser.", "de": "Vergrößert Bilder 4× mit der Grafikkarte, schneller als im Browser."},
+      "licence": "BSD-3-Clause", "home": "https://github.com/xinntao/Real-ESRGAN", "guide": "tool-realesrgan",
+      "install": {"linux": {"via": "archive", "ref": "xinntao/Real-ESRGAN", "asset": "^realesrgan-ncnn-vulkan-[0-9]+-ubuntu\\.zip$", "bin": "realesrgan-ncnn-vulkan"}, "windows": {"via": "archive", "ref": "xinntao/Real-ESRGAN", "asset": "^realesrgan-ncnn-vulkan-[0-9]+-windows\\.zip$", "bin": "realesrgan-ncnn-vulkan.exe"}},
+      "usedBy": [{"app": "photolab", "action": "upscale-gpu", "name": {"en": "Photo Lab", "el": "Εργαστήριο εικόνας", "de": "Fotolabor"}}]
+    }
   ],
   "models": [
     {"name": "granite3.3:2b", "mb": 1500, "minMemGiB": 4, "licence": "Apache-2.0", "by": "IBM",

@@ -204,6 +204,28 @@ jobs:
           echo; test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://example.com' http://127.0.0.1:11434/api/tags)" = 403
           /tmp/oros-system ai --stop --dir /tmp/ai
           rm -rf /tmp/ai /tmp/aihome
+      - name: Software center tools (archive tools from their real releases, SC-4)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          scripts/tools.sh /tmp/tools.json catalog/catalog.json && cat /tmp/tools.json
+          (cd system && go build -buildvcs=false -o /tmp/oros-system .)
+          mkdir -p /tmp/tlhome/oros/data
+          for id in $(jq -r '.items[] | select(.kind == "tool" and .install.linux.via == "archive") | .id' catalog/catalog.json); do
+            HOME=/tmp/tlhome /tmp/oros-system soft --install --id "$id" --catalog catalog/catalog.json --pins /tmp/tools.json \
+              || { cat /tmp/tlhome/oros/data/soft.json; exit 1; }
+            bin="/tmp/tlhome/.local/share/oros-tools/$id/$(jq -r --arg id "$id" '.items[] | select(.id == $id) | .install.linux.bin' catalog/catalog.json)"
+            test -x "$bin"
+            du -sh "/tmp/tlhome/.local/share/oros-tools/$id"
+          done
+          /tmp/tlhome/.local/share/oros-tools/pandoc/bin/pandoc --version | head -1
+          # the same pin again: soft --update downloads nothing
+          touch /tmp/tlhome/.local/share/oros-tools/pandoc/.marker
+          HOME=/tmp/tlhome /tmp/oros-system soft --update --catalog catalog/catalog.json --pins /tmp/tools.json || true
+          test -f /tmp/tlhome/.local/share/oros-tools/pandoc/.marker
+          HOME=/tmp/tlhome /tmp/oros-system soft --remove --id pandoc --catalog catalog/catalog.json --pins /tmp/tools.json
+          test ! -e /tmp/tlhome/.local/share/oros-tools/pandoc
+          rm -rf /tmp/tlhome
       - name: Software center catalog (Flathub apps, Chrome Web Store add-ons, Ollama models, GE-Proton)
         env:
           OROS_GITHUB_TOKEN: ${{ github.token }}
