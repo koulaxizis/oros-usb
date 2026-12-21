@@ -62,3 +62,37 @@ func TestBluetoothBlockedByTheLaptopIsLifted(t *testing.T) {
 		t.Fatalf("report:\n%s", r)
 	}
 }
+
+// TestBluetoothLeftOnComesBackOn: the switch the person set is kept; at
+// the next session a soft block from the firmware is lifted and the radio
+// powered on, only when it was left on (BT-KEEP, beta.15 live test).
+func TestBluetoothLeftOnComesBackOn(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if err := os.MkdirAll(filepath.Join(os.Getenv("HOME"), "oros", "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sys, dev := t.TempDir(), filepath.Join(t.TempDir(), "rfkill")
+	oldSys, oldDev, oldOn := rfkillSys, rfkillDev, btPowerOn
+	rfkillSys, rfkillDev = sys, dev
+	powered := 0
+	btPowerOn = func() error { powered++; return nil }
+	t.Cleanup(func() { rfkillSys, rfkillDev, btPowerOn = oldSys, oldDev, oldOn })
+	fakeRadio(t, sys, "rfkill1", "bluetooth", "0", "0")
+
+	btRestore(2, 0) // no choice yet: nothing
+	saveBTWant(false)
+	btRestore(2, 0) // left off: nothing
+	if powered != 0 {
+		t.Fatalf("powered %d times without being left on", powered)
+	}
+	saveBTWant(true)
+	btRestore(2, 0)
+	if powered != 1 {
+		t.Fatalf("powered %d times, want 1", powered)
+	}
+	fakeRadio(t, sys, "rfkill1", "bluetooth", "0", "1")
+	btRestore(2, 0) // the key blocks it: left to the person
+	if powered != 1 {
+		t.Fatalf("powered through a hard block")
+	}
+}
