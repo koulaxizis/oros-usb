@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"testing"
 	"time"
 )
@@ -65,5 +66,37 @@ func TestPowerButtonAsksFirst(t *testing.T) {
 	}
 	if s, ok := readOSD(); !ok || s.Kind != "power" || s.N == 0 {
 		t.Fatalf("state %+v %v", s, ok)
+	}
+}
+
+// TestFnKeyNumberSurvivesThePage: the page reads n as a JavaScript number
+// (a float64) and sends it back; it must come back equal, or every
+// osd.wait answers at once and the extension calls oros-system without
+// pause (OSD-LOOP, about 47 starts a second on the laptop, 2026-12-22).
+func TestFnKeyNumberSurvivesThePage(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+	oldRun, oldRead, oldHold, oldEvery := osdRun, osdRead, osdHold, osdEvery
+	t.Cleanup(func() { osdRun, osdRead, osdHold, osdEvery = oldRun, oldRead, oldHold, oldEvery })
+	osdRun = func([]string) error { return nil }
+	osdRead = func(string) (osdState, bool) { return osdState{Kind: "volume", Level: 40}, true }
+	osdHold, osdEvery = 100*time.Millisecond, 5*time.Millisecond
+	if err := osdKey("volume-up"); err != nil {
+		t.Fatal(err)
+	}
+	s, _ := readOSD()
+	back := int64(float64(s.N)) // what the page sends back
+	if back != s.N {
+		t.Fatalf("n %d comes back from the page as %d", s.N, back)
+	}
+	start := time.Now()
+	if r := osdWait(back); r["osd"] != nil || time.Since(start) < osdHold {
+		t.Fatalf("the change already shown answered again at once: %v", r)
+	}
+	// A file from before (n in nanoseconds) reads in milliseconds.
+	if err := os.WriteFile(osdFile(), []byte(`{"n":1766400000123456789,"kind":"volume","level":3}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if old, _ := readOSD(); old.N != 1766400000123 || int64(float64(old.N)) != old.N {
+		t.Fatalf("old file reads as %d", old.N)
 	}
 }

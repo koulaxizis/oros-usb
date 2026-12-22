@@ -35,8 +35,8 @@ func TestAStickPutInSaysSo(t *testing.T) {
 	if n.Summary != "Συνδέθηκε USB stick: PHOTOS · 32.0 GB" || !strings.Contains(n.Body, "Τοπικός δίσκος") || n.Key != "usb-/dev/sdc1" {
 		t.Fatalf("el: %+v", n)
 	}
-	if n := stickNotice(volume{Path: "/dev/sdd", Size: 0}, "de"); n.Summary != "USB-Stick verbunden" {
-		t.Fatalf("de, nothing known: %+v", n)
+	if n := stickNotice(volume{Path: "/dev/sdd", Size: 0}, "de"); n.Summary != "USB stick connected" {
+		t.Fatalf("de (English since LANG-0), nothing known: %+v", n)
 	}
 	if n := stickNotice(volume{Path: "/dev/sdd", Model: "SanDisk", Size: 500e6}, "xx"); n.Summary != "USB stick connected: SanDisk · 500 MB" {
 		t.Fatalf("en: %+v", n)

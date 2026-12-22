@@ -30,7 +30,7 @@ func TestRepoCatalog(t *testing.T) {
 		t.Errorf("orOS's own apps come first, got %s", c.Items[0].ID)
 	}
 	for _, it := range c.Items {
-		for _, lang := range []string{"en", "el", "de"} {
+		for _, lang := range []string{"en", "el"} {
 			if it.Name[lang] == "" || it.Summary[lang] == "" {
 				t.Errorf("%s: no %s text", it.ID, lang)
 			}
@@ -40,7 +40,7 @@ func TestRepoCatalog(t *testing.T) {
 		if m.Licence == "" || m.By == "" || m.MinMemGiB <= 0 {
 			t.Errorf("model %s: licence, maker and memory needed", m.Name)
 		}
-		for _, lang := range []string{"en", "el", "de"} {
+		for _, lang := range []string{"en", "el"} {
 			if m.Summary[lang] == "" {
 				t.Errorf("model %s: no %s text", m.Name, lang)
 			}
@@ -358,7 +358,7 @@ func TestCatalogShelvesAndOrosFirst(t *testing.T) {
 			t.Errorf("%s: add-ons sit on the privacy shelf", it.ID)
 		}
 		for _, o := range it.Oros {
-			for _, lang := range []string{"en", "el", "de"} {
+			for _, lang := range []string{"en", "el"} {
 				if o.Name[lang] == "" {
 					t.Errorf("%s: orOS app %s has no %s name", it.ID, o.App, lang)
 				}
@@ -367,5 +367,34 @@ func TestCatalogShelvesAndOrosFirst(t *testing.T) {
 		if want, ok := first[it.ID]; ok && (len(it.Oros) == 0 || it.Oros[0].App != want) {
 			t.Errorf("%s: orOS's %s first, got %v", it.ID, want, it.Oros)
 		}
+	}
+}
+
+// TestFlatpakProgramsComeInGreek: setting up Flathub also tells flatpak
+// to download English and Greek translations (FP-LANG): it ran with
+// LC_ALL=C and so brought English only.
+func TestFlatpakProgramsComeInGreek(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "args.txt")
+	bin := filepath.Join(dir, "flatpak")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\necho \"$*\" >> "+log+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	filter := filepath.Join(dir, "flathub.filter")
+	if err := os.WriteFile(filter, []byte("allow app/org.example.App\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	oldBin, oldCheck := flatpakBin, flathubCheck
+	flatpakBin, flathubCheck = bin, filter
+	t.Cleanup(func() { flatpakBin, flathubCheck = oldBin, oldCheck })
+	if err := flathubRemote(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "--user config --set languages en;el") {
+		t.Fatalf("flatpak was not told the languages:\n%s", b)
 	}
 }

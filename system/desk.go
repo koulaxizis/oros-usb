@@ -80,7 +80,7 @@ var (
 		"ctrl_shift": "grp:ctrl_shift_toggle",
 		"caps":       "grp:caps_toggle",
 	}
-	readerLangs = map[string]string{"en": "en_US.UTF-8", "el": "el_GR.UTF-8", "de": "de_DE.UTF-8"}
+	readerLangs = map[string]string{"en": "en_US.UTF-8", "el": "el_GR.UTF-8"}
 	maxLayouts  = 4
 )
 
@@ -724,7 +724,7 @@ func selftestDeskMain() int {
 	_, err = run("pgrep", "-u", strconv.Itoa(os.Getuid()), "-x", "swayidle")
 	check("swayidle", err)
 
-	for _, v := range []string{"en", "el", "de"} {
+	for _, v := range []string{"en", "el"} {
 		wav, err := exec.Command("espeak-ng", "-v", v, "--stdout", "orOS").Output()
 		if err == nil && len(wav) < 1000 {
 			err = fmt.Errorf("%d bytes", len(wav))
