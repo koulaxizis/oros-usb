@@ -30,7 +30,7 @@ func TestRepoCatalog(t *testing.T) {
 		t.Errorf("orOS's own apps come first, got %s", c.Items[0].ID)
 	}
 	for _, it := range c.Items {
-		for _, lang := range []string{"en", "el", "de"} {
+		for _, lang := range []string{"en", "el"} {
 			if it.Name[lang] == "" || it.Summary[lang] == "" {
 				t.Errorf("%s: no %s text", it.ID, lang)
 			}
@@ -40,7 +40,7 @@ func TestRepoCatalog(t *testing.T) {
 		if m.Licence == "" || m.By == "" || m.MinMemGiB <= 0 {
 			t.Errorf("model %s: licence, maker and memory needed", m.Name)
 		}
-		for _, lang := range []string{"en", "el", "de"} {
+		for _, lang := range []string{"en", "el"} {
 			if m.Summary[lang] == "" {
 				t.Errorf("model %s: no %s text", m.Name, lang)
 			}
@@ -358,7 +358,7 @@ func TestCatalogShelvesAndOrosFirst(t *testing.T) {
 			t.Errorf("%s: add-ons sit on the privacy shelf", it.ID)
 		}
 		for _, o := range it.Oros {
-			for _, lang := range []string{"en", "el", "de"} {
+			for _, lang := range []string{"en", "el"} {
 				if o.Name[lang] == "" {
 					t.Errorf("%s: orOS app %s has no %s name", it.ID, o.App, lang)
 				}

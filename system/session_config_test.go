@@ -56,8 +56,8 @@ func TestDictionariesGoIntoTheProfile(t *testing.T) {
 	must(t, os.MkdirAll(dicts, 0o755))
 	must(t, os.MkdirAll(filepath.Join(prof, "Dictionaries"), 0o755))
 	must(t, os.WriteFile(filepath.Join(dicts, "el-GR-3-0.bdic"), []byte("BDic el"), 0o644))
-	must(t, os.WriteFile(filepath.Join(dicts, "de-DE-3-1.bdic"), []byte("BDic de"), 0o644))
-	must(t, os.WriteFile(filepath.Join(prof, "Dictionaries", "de-DE-3-1.bdic"), []byte("mine"), 0o644))
+	must(t, os.WriteFile(filepath.Join(dicts, "en-US-10-2.bdic"), []byte("BDic en"), 0o644))
+	must(t, os.WriteFile(filepath.Join(prof, "Dictionaries", "en-US-10-2.bdic"), []byte("mine"), 0o644))
 	script := `set -- --app=x "--user-data-dir=` + prof + `"
 . ../config/includes.chroot/etc/chromium.d/zz-oros
 printf '%s\n' "$@"`
@@ -71,7 +71,7 @@ printf '%s\n' "$@"`
 	if b, _ := os.ReadFile(filepath.Join(prof, "Dictionaries", "el-GR-3-0.bdic")); string(b) != "BDic el" {
 		t.Fatalf("el: %q", b)
 	}
-	if b, _ := os.ReadFile(filepath.Join(prof, "Dictionaries", "de-DE-3-1.bdic")); string(b) != "mine" {
-		t.Fatalf("de replaced: %q", b)
+	if b, _ := os.ReadFile(filepath.Join(prof, "Dictionaries", "en-US-10-2.bdic")); string(b) != "mine" {
+		t.Fatalf("en replaced: %q", b)
 	}
 }

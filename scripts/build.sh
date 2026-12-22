@@ -40,7 +40,7 @@ scripts/claude-key.sh "$OPT/claude-desktop.gpg"
 echo "== Ollama release for the local AI button (downloaded on first use)"
 scripts/ollama.sh "$OPT/ollama.json"
 
-echo "== Spell-check dictionaries (Greek, German, US English)"
+echo "== Spell-check dictionaries (Greek, US English)"
 scripts/dicts.sh "$OPT/dictionaries"
 
 echo "== uBlock Origin Lite for the Internet window"
