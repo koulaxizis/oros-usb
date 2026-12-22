@@ -50,7 +50,7 @@ jobs:
       - name: Tools
         run: |
           apt-get update -q
-          apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot \
+          apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot wlrctl \
             chromium python3 fonts-noto-core wlr-randr
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Security check script (security.yml) on a sample
