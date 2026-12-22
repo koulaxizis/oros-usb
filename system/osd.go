@@ -99,7 +99,11 @@ func osdKey(key string) error {
 	if !ok {
 		return nil
 	}
-	s.N = time.Now().UnixNano()
+	// Milliseconds: the page reads n as a JavaScript number, exact only up
+	// to 2^53. A UnixNano n came back rounded, never equal to the file's,
+	// so every osd.wait answered at once and the extension started
+	// oros-system some 47 times a second (OSD-LOOP, laptop 2026-12-22).
+	s.N = time.Now().UnixMilli()
 	b, _ := json.Marshal(s)
 	tmp := osdFile() + ".new"
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
@@ -114,8 +118,15 @@ func readOSD() (osdState, bool) {
 	if err != nil || json.Unmarshal(b, &s) != nil {
 		return osdState{}, false
 	}
+	if s.N > osdNanoFloor { // a file written in nanoseconds before OSD-LOOP
+		s.N /= int64(time.Millisecond)
+	}
 	return s, true
 }
+
+// osdNanoFloor: an n above it is in nanoseconds (milliseconds stay under
+// it for thousands of years).
+const osdNanoFloor = 1 << 47
 
 var (
 	osdHold  = 20 * time.Second
