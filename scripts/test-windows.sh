@@ -180,7 +180,11 @@ click() {
 }
 # buttons NAME: prints the x of the middle of Minimize, Maximize and
 # Close, then the y of their middle.
+# The pointer goes to the top left corner first: a button under it is
+# drawn in the hover colour.
 buttons() {
+	wlrctl pointer move -5000 -5000
+	sleep 0.5
 	grim -t ppm "$OUT/$1.ppm"
 	python3 - "$OUT/$1.ppm" <<'PY'
 import re, sys
