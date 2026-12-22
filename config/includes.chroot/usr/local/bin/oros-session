@@ -180,7 +180,11 @@ watch() {
 		else
 			why="no sign of life for $quiet s"
 		fi
-		[ "$restarts" -ge 2 ] && OROS_GPU_OFF=1
+		# The GPU off only for a window that never showed (white window); a
+		# page that showed and then went silent was not the GPU's doing,
+		# and without it every frame is drawn by the processor (laptop
+		# 2026-12-22: the renderer then grew 12 MB a second until it crashed).
+		[ "$restarts" -ge 2 ] && [ -z "$last" ] && OROS_GPU_OFF=1
 		if [ "$OROS_GPU_OFF" = 1 ]; then how="with the GPU off"; else how="as before"; fi
 		note "watchdog: $why, restart $restarts of $MAX $how"
 		[ "$restarts" -lt "$MAX" ] || note "watchdog: last automatic restart in this boot"

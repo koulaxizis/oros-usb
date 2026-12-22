@@ -474,8 +474,18 @@
 
   // bg.js asks after the browser starts, and loads the page again when
   // nobody answers (see reloadBare there).
+  // alive (WATCH-HIDDEN, laptop 2026-12-22): the page has painted once, or
+  // is hidden (a tab behind another one, such as an add-on's first-run
+  // page, never paints and Chromium slows its timers to once a minute), so
+  // bg.js pings the watchdog for it. A window that never painted while in
+  // view still sends nothing, and the watchdog still starts it again.
+  let painted = false;
   chrome.runtime.onMessage.addListener((msg, sender, send) => {
-    if (msg && msg.cmd === "oros-here") send(true);
+    if (msg && msg.cmd === "oros-here") {
+      const d = document.documentElement;
+      send({ here: true, alive: painted || document.hidden,
+        awake: d.getAttribute("data-oros-awake") === "1", job: d.getAttribute("data-oros-awake-job") === "1" });
+    }
   });
 
   const call = (msg) => new Promise((resolve) => {
@@ -3699,6 +3709,7 @@
     try { chrome.runtime.sendMessage({ cmd: "watchdog.away" }, () => void chrome.runtime.lastError); } catch (e) { /* extension reloaded */ }
   });
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    painted = true;
     ping();
     setInterval(ping, 10000);
     const want = () => (awake() ? "a" : "") + (job() ? "j" : "");
