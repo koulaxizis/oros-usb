@@ -88,10 +88,10 @@ const RESCUE_MAX = 3, RESCUE_SPAN = 10 * 60 * 1000;
 chrome.alarms.create("oros-rescue", { periodInMinutes: 0.5 });
 function hereOrNot(tabId) {
   return new Promise((resolve) => {
-    const t = setTimeout(() => resolve("hung"), 10000);
+    const t = setTimeout(() => resolve({ state: "hung" }), 10000);
     chrome.tabs.sendMessage(tabId, { cmd: "oros-here" }, (res) => {
       clearTimeout(t);
-      resolve(chrome.runtime.lastError || !res ? "gone" : "here");
+      resolve(chrome.runtime.lastError || !res ? { state: "gone" } : { state: "here", res });
     });
   });
 }
@@ -101,16 +101,24 @@ async function rescue() {
   const hung = s.hung || {}, now = Date.now();
   let reloads = (s.reloads || []).filter((t) => now - t < RESCUE_SPAN);
   const next = {};
+  let alive = null;
   for (const tab of tabs) {
     if (tab.status !== "complete" || tab.discarded) continue;
-    const state = await hereOrNot(tab.id);
-    if (state === "here") continue;
+    const { state, res } = await hereOrNot(tab.id);
+    if (state === "here") {
+      // WATCH-HIDDEN: a page that answers and has painted (or is hidden
+      // behind another tab, where it cannot paint and its own pings slow
+      // to once a minute) is alive: tell the watchdog, with its keep-awake.
+      if (res && res.alive && !alive) alive = res;
+      continue;
+    }
     if (state === "hung" && !hung[tab.id]) { next[tab.id] = 1; continue; }
     if (reloads.length >= RESCUE_MAX) continue;
     reloads.push(now);
     native({ cmd: "ping", awake: false });
     chrome.tabs.reload(tab.id);
   }
+  if (alive) native({ cmd: "ping", awake: !!alive.awake, job: !!alive.job });
   await chrome.storage.session.set({ hung: next, reloads });
 }
 
