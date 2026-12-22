@@ -1140,7 +1140,7 @@
     const on = !r.desk.reader;
     const pageLang = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
     if (on && !r.readerReady && !confirm(t("readerAsk"))) return;
-    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el", "de"].includes(pageLang) ? pageLang : "en" } });
+    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el"].includes(pageLang) ? pageLang : "en" } });
     if (!s.ok) { toast(t("error", { e: s.error })); return; }
     toast(t(on ? "readerOn" : "readerOff"));
     if (on) setTimeout(() => call({ cmd: "session.restart" }), 1200);
@@ -1479,7 +1479,7 @@
           action = el("button", { class: "primary", onclick: async () => {
             action.disabled = true;
             const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el"].includes(ol) ? ol : "en" });
             action.disabled = false;
             if (!r.ok) fail(r);
           } }, t("softOpen"));
@@ -2280,7 +2280,7 @@
         b.disabled = true;
         msg.replaceChildren();
         const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el"].includes(ol) ? ol : "en" });
         b.disabled = false;
         if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
       } }, t("softOpen"));
@@ -3777,12 +3777,18 @@
   };
   if (window.top === window) {
     let osdSince = 0;
-    const osdLoop = () => call({ cmd: "osd.wait", since: osdSince }).then((r) => {
-      if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
-      if (r.osd && osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
-      osdSince = Number(r.n) || -1;
-      osdLoop();
-    });
+    // At most four calls a second whatever the host answers: each call
+    // starts oros-system, and a host that answered at once kept it starting
+    // 47 times a second (OSD-LOOP, 2026-12-22).
+    const osdLoop = () => {
+      const began = Date.now();
+      call({ cmd: "osd.wait", since: osdSince }).then((r) => {
+        if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
+        if (r.osd && osdSince && r.n !== osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
+        osdSince = Number(r.n) || -1;
+        setTimeout(osdLoop, Math.max(0, 250 - (Date.now() - began)));
+      });
+    };
     osdLoop();
   }
 

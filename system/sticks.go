@@ -54,8 +54,6 @@ func stickNotice(v volume, lang string) notice {
 	switch {
 	case strings.HasPrefix(lang, "el"):
 		summary, body = "Συνδέθηκε USB stick", "Ανοίγει στα Αρχεία › Τοπικός δίσκος"
-	case strings.HasPrefix(lang, "de"):
-		summary, body = "USB-Stick verbunden", "Öffnen unter Dateien › Lokaler Datenträger"
 	}
 	if s := strings.TrimSpace(strings.Join([]string{name, stickSize(v.Size)}, " · ")); s != "·" {
 		summary += ": " + strings.Trim(s, " ·")
