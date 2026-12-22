@@ -724,8 +724,21 @@ func flathubRemote() error {
 		return cmdErrIf("flatpak remote-add", out, err)
 	}
 	out, err = run(flatpakBin, "--user", "remote-modify", "--filter="+flathubCheck, "flathub")
-	return cmdErrIf("flatpak remote-modify", out, err)
+	if err != nil {
+		return cmdErrIf("flatpak remote-modify", out, err)
+	}
+	// FP-LANG (laptop test 2026-12-22, Flatpak programs only in English):
+	// flatpak downloads a program's translations only for the languages it
+	// is told, by default the locale it runs in, and flatpakRun runs it with
+	// LC_ALL=C, so only English came. orOS's own languages (English and
+	// Greek, Chris 2026-12-22); the next update brings the missing ones to
+	// programs already installed.
+	out, err = run(flatpakBin, "--user", "config", "--set", "languages", flatpakLangs)
+	return cmdErrIf("flatpak config", out, err)
 }
+
+// flatpakLangs are the languages whose translations flatpak downloads.
+const flatpakLangs = "en;el"
 
 // flatpakRun runs one flatpak transaction without questions and turns its
 // output into a percentage: "Installing 2/5…" gives the step, a "37%" on

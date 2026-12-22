@@ -369,3 +369,32 @@ func TestCatalogShelvesAndOrosFirst(t *testing.T) {
 		}
 	}
 }
+
+// TestFlatpakProgramsComeInGreek: setting up Flathub also tells flatpak
+// to download English and Greek translations (FP-LANG): it ran with
+// LC_ALL=C and so brought English only.
+func TestFlatpakProgramsComeInGreek(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "args.txt")
+	bin := filepath.Join(dir, "flatpak")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\necho \"$*\" >> "+log+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	filter := filepath.Join(dir, "flathub.filter")
+	if err := os.WriteFile(filter, []byte("allow app/org.example.App\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	oldBin, oldCheck := flatpakBin, flathubCheck
+	flatpakBin, flathubCheck = bin, filter
+	t.Cleanup(func() { flatpakBin, flathubCheck = oldBin, oldCheck })
+	if err := flathubRemote(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "--user config --set languages en;el") {
+		t.Fatalf("flatpak was not told the languages:\n%s", b)
+	}
+}
