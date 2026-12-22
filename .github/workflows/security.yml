@@ -86,19 +86,47 @@ jobs:
             echo "new=$new"
             echo "go=$go"
           } >> "$GITHUB_OUTPUT"
+      # A dry run (Run workflow with dry) goes through this step too, publishing
+      # nothing: it always makes the commit and proves a ref may point at it
+      # with a tag it removes at once, but moves no branch and starts no build.
       - name: Publish the security release (build.yml on the latest release's commit)
-        if: steps.cmp.outputs.go == 'yes' && inputs.dry != true
+        if: steps.cmp.outputs.go == 'yes' || inputs.dry == true
         env:
           GH_TOKEN: ${{ github.token }}
           R: ${{ github.repository }}
           TAG: ${{ steps.cmp.outputs.tag }}
           NEW: ${{ steps.cmp.outputs.new }}
+          DEF: ${{ github.event.repository.default_branch }}
+          DRY: ${{ inputs.dry == true && 'yes' || 'no' }}
         run: |
           set -euo pipefail
-          sha="$(gh api "repos/$R/commits/$TAG" --jq .sha)"
+          base="$(gh api "repos/$R/commits/$TAG" --jq .sha)"
+          main="$(gh api "repos/$R/commits/$DEF" --jq .sha)"
           # build.yml takes the tag to create from its input; a dispatch on a
-          # tag ref would take that tag instead, so the build runs on a branch
-          # that points at the release's commit. Only this workflow moves it.
+          # tag ref would take that tag instead, so the build runs on a branch.
+          # GITHUB_TOKEN may not point any ref (branch, tag or release) at a
+          # commit whose workflow files differ from the default branch's
+          # (HTTP 403 "Resource not accessible by integration", no `workflows`
+          # permission exists for it). So when the release's .github differs,
+          # the build runs on a commit made here: the release's own tree with
+          # the default branch's .github, on top of the release's commit. The
+          # system is still the release's code; only the CI files are today's.
+          gh_base="$(gh api "repos/$R/git/trees/$base" --jq '.tree[] | select(.path==".github") | .sha')"
+          gh_main="$(gh api "repos/$R/git/trees/$main" --jq '.tree[] | select(.path==".github") | .sha')"
+          sha="$base"
+          if [ "$gh_base" != "$gh_main" ] || [ "$DRY" = yes ]; then
+            gh api "repos/$R/git/trees/$base" | jq --arg g "$gh_main" '{tree: ([.tree[] | select(.path != ".github") | {path, mode, type, sha}] + [{path: ".github", mode: "040000", type: "tree", sha: $g}])}' > tree.json
+            tree="$(gh api -X POST "repos/$R/git/trees" --input tree.json --jq .sha)"
+            sha="$(gh api -X POST "repos/$R/git/commits" -f message="Security release $NEW: $TAG with the CI files of $DEF ($main)" \
+              -f tree="$tree" -f "parents[]=$base" --jq .sha)"
+          fi
+          if [ "$DRY" = yes ]; then
+            t="security-dry-$GITHUB_RUN_ID"
+            gh api -X POST "repos/$R/git/refs" -f ref="refs/tags/$t" -f sha="$sha" >/dev/null
+            gh api -X DELETE "repos/$R/git/refs/tags/$t"
+            echo "dry run: $NEW would build on $sha ($TAG, $base); a ref may point at it" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           b=security-release-base
           if gh api "repos/$R/git/ref/heads/$b" >/dev/null 2>&1; then
             gh api -X PATCH "repos/$R/git/refs/heads/$b" -f sha="$sha" -F force=true >/dev/null
@@ -106,4 +134,4 @@ jobs:
             gh api -X POST "repos/$R/git/refs" -f ref="refs/heads/$b" -f sha="$sha" >/dev/null
           fi
           gh api -X POST "repos/$R/actions/workflows/build.yml/dispatches" -f ref="$b" -f "inputs[tag]=$NEW"
-          echo "build.yml started for $NEW on $sha ($TAG)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "build.yml started for $NEW on $sha ($TAG, $base)" | tee -a "$GITHUB_STEP_SUMMARY"
