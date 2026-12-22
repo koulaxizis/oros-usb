@@ -3766,12 +3766,18 @@
   };
   if (window.top === window) {
     let osdSince = 0;
-    const osdLoop = () => call({ cmd: "osd.wait", since: osdSince }).then((r) => {
-      if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
-      if (r.osd && osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
-      osdSince = Number(r.n) || -1;
-      osdLoop();
-    });
+    // At most four calls a second whatever the host answers: each call
+    // starts oros-system, and a host that answered at once kept it starting
+    // 47 times a second (OSD-LOOP, 2026-12-22).
+    const osdLoop = () => {
+      const began = Date.now();
+      call({ cmd: "osd.wait", since: osdSince }).then((r) => {
+        if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
+        if (r.osd && osdSince && r.n !== osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
+        osdSince = Number(r.n) || -1;
+        setTimeout(osdLoop, Math.max(0, 250 - (Date.now() - began)));
+      });
+    };
     osdLoop();
   }
 
