@@ -13,10 +13,10 @@
 # Chromium reads only the last --disable-features: Debian's list and
 # orOS's own (oros-session, oros-system webArgs) are joined into one.
 #
-# Spell-check dictionaries (Greek, German, US English) come with the image
+# Spell-check dictionaries (Greek, US English) come with the image
 # (/opt/oros/dictionaries, scripts/dicts.sh): one the profile does not
 # have is copied into its Dictionaries folder, so Chromium never fetches
-# one from Google. The policy turns Greek and German on.
+# one from Google. The policy turns Greek on.
 oros_udd="${HOME:-/nonexistent}/.config/chromium"
 for oros_a in $CHROMIUM_FLAGS "$@"; do
 	case "$oros_a" in

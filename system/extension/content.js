@@ -1130,7 +1130,7 @@
     const on = !r.desk.reader;
     const pageLang = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
     if (on && !r.readerReady && !confirm(t("readerAsk"))) return;
-    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el", "de"].includes(pageLang) ? pageLang : "en" } });
+    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el"].includes(pageLang) ? pageLang : "en" } });
     if (!s.ok) { toast(t("error", { e: s.error })); return; }
     toast(t(on ? "readerOn" : "readerOff"));
     if (on) setTimeout(() => call({ cmd: "session.restart" }), 1200);
@@ -1469,7 +1469,7 @@
           action = el("button", { class: "primary", onclick: async () => {
             action.disabled = true;
             const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el"].includes(ol) ? ol : "en" });
             action.disabled = false;
             if (!r.ok) fail(r);
           } }, t("softOpen"));
@@ -2270,7 +2270,7 @@
         b.disabled = true;
         msg.replaceChildren();
         const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el"].includes(ol) ? ol : "en" });
         b.disabled = false;
         if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
       } }, t("softOpen"));

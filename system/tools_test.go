@@ -36,7 +36,7 @@ func TestRepoTools(t *testing.T) {
 			t.Errorf("%s: no orOS app calls it", it.ID)
 		}
 		for _, u := range it.UsedBy {
-			for _, lang := range []string{"en", "el", "de"} {
+			for _, lang := range []string{"en", "el"} {
 				if u.Name[lang] == "" {
 					t.Errorf("%s: app %s has no %s name", it.ID, u.App, lang)
 				}
