@@ -54,10 +54,21 @@
     <keybind key="XF86PowerOff"><action name="Execute" command="/opt/oros/oros-system osd power"/></keybind>
   </keyboard>
   <mouse>
+    <!-- labwc's own mouse bindings first (BTN-1, Chris 2026-12-22: the
+         title bar's Minimize, Maximize and Close did nothing, on Proton
+         Mail Bridge and every other window). A <mouse> section of its own
+         replaces all of them, so without <default/> no click on a title
+         bar, button or window edge did anything (moving, resizing and
+         focusing by click too). The bindings below then take the place
+         of the defaults with the same button and event: no desktop menu
+         and no desktop switch on the bare background. -->
+    <default/>
     <context name="Root">
       <mousebind button="Left" action="Press"><action name="None"/></mousebind>
       <mousebind button="Right" action="Press"><action name="None"/></mousebind>
       <mousebind button="Middle" action="Press"><action name="None"/></mousebind>
+      <mousebind direction="Up" action="Scroll"><action name="None"/></mousebind>
+      <mousebind direction="Down" action="Scroll"><action name="None"/></mousebind>
     </context>
   </mouse>
   <windowRules>
