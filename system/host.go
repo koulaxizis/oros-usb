@@ -451,6 +451,8 @@ func handle(req request) reply {
 		return softStart(strings.TrimPrefix(req.Cmd, "soft."), req.ID)
 	case "windows.list", "windows.show", "windows.hide", "windows.fill":
 		return windowsHost(req)
+	case "notify.act":
+		return notifyAct(req.ID)
 	case "tray.activate", "tray.menu", "tray.event":
 		return trayCmd(req)
 	case "claude.status":
