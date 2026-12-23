@@ -22,7 +22,7 @@ const espMount = "/boot/efi"
 // espTypes are the EFI system partition's type on GPT and MBR.
 var espTypes = map[string]bool{"c12a7328-f81f-11d2-ba4b-00a0c93ec93b": true, "0xef": true}
 
-// pickESP finds disk's EFI partition in lsblk -J -o NAME,PATH,FSTYPE,LABEL,PARTTYPE,PKNAME.
+// pickESP finds disk's EFI partition in lsblk -J -l -o NAME,PATH,FSTYPE,LABEL,PARTTYPE,PKNAME.
 func pickESP(lsblkJSON, disk string) (string, error) {
 	var l struct {
 		Blockdevices []struct {
@@ -72,11 +72,11 @@ func espMain(args []string) int {
 	disk := bootDisk()
 	if disk == "" {
 		// an ISO written to the whole stick: the medium is the disk itself
-		if src, err := run("findmnt", "-n", "-o", "SOURCE", liveDir); err == nil {
+		if src, err := run("findmnt", "-n", "-o", "SOURCE", liveDir); err == nil && strings.HasPrefix(strings.TrimSpace(src), "/dev/") {
 			disk = strings.TrimPrefix(strings.TrimSpace(src), "/dev/")
 		}
 	}
-	out, err := run("lsblk", "-J", "-o", "NAME,PATH,FSTYPE,LABEL,PARTTYPE,PKNAME")
+	out, err := run("lsblk", "-J", "-l", "-o", "NAME,PATH,FSTYPE,LABEL,PARTTYPE,PKNAME")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error: "+strings.TrimSpace(out))
 		return 1

@@ -139,14 +139,85 @@ func installedSystem() bool {
 // as a target.
 func bootDisk() string {
 	src, err := run("findmnt", "-n", "-o", "SOURCE", liveDir)
+	if err == nil && strings.HasPrefix(strings.TrimSpace(src), "/dev/") {
+		if parent, err := run("lsblk", "-n", "-o", "PKNAME", strings.TrimSpace(src)); err == nil && strings.TrimSpace(parent) != "" {
+			return strings.TrimSpace(parent)
+		}
+	}
+	// BOOT-DISK (beta.18 laptop, 2026-12-23): a system started from
+	// slot A/B (GRUB loads it from "orossys", live-boot copies the
+	// squashfs to RAM) has a tmpfs medium, so the disk is found by
+	// orOS's own partitions instead.
+	out, err := run("lsblk", "-J", "-l", "-o", "NAME,PKNAME,TYPE,FSTYPE,LABEL")
 	if err != nil {
 		return ""
 	}
-	parent, err := run("lsblk", "-n", "-o", "PKNAME", strings.TrimSpace(src))
-	if err != nil {
+	return bootDiskFrom(out)
+}
+
+// bootDiskFrom names the one disk that holds orOS's own partitions in
+// lsblk -J -l -o NAME,PKNAME,TYPE,FSTYPE,LABEL: the system slots
+// ("orossys"), then the data partition (LUKS "oros-<label>", or the
+// ext4 "persistence"/"orosdisk", also inside an opened LUKS). Two disks
+// that both have one (two orOS sticks) give "", never a guess.
+func bootDiskFrom(lsblkJSON string) string {
+	var l struct {
+		Blockdevices []struct {
+			Name   string  `json:"name"`
+			PKName *string `json:"pkname"`
+			Type   *string `json:"type"`
+			FSType *string `json:"fstype"`
+			Label  *string `json:"label"`
+		} `json:"blockdevices"`
+	}
+	if json.Unmarshal([]byte(lsblkJSON), &l) != nil {
 		return ""
 	}
-	return strings.TrimSpace(parent)
+	s := func(p *string) string {
+		if p == nil {
+			return ""
+		}
+		return strings.TrimSpace(*p)
+	}
+	parent, typ := map[string]string{}, map[string]string{}
+	for _, b := range l.Blockdevices {
+		parent[b.Name], typ[b.Name] = s(b.PKName), s(b.Type)
+	}
+	diskOf := func(name string) string {
+		for i := 0; i < 8 && name != ""; i++ {
+			if typ[name] == "disk" {
+				return name
+			}
+			name = parent[name]
+		}
+		return ""
+	}
+	tiers := []func(fstype, label string) bool{
+		func(_, label string) bool { return label == sysLabel },
+		func(fstype, label string) bool {
+			return (fstype == "crypto_LUKS" && strings.HasPrefix(label, "oros-")) ||
+				(fstype == "ext4" && (label == "persistence" || label == diskLabel))
+		},
+	}
+	for _, match := range tiers {
+		found := map[string]bool{}
+		for _, b := range l.Blockdevices {
+			if match(s(b.FSType), s(b.Label)) {
+				if d := diskOf(b.Name); d != "" {
+					found[d] = true
+				}
+			}
+		}
+		if len(found) == 1 {
+			for d := range found {
+				return d
+			}
+		}
+		if len(found) > 1 {
+			return ""
+		}
+	}
+	return ""
 }
 
 type disk struct {
