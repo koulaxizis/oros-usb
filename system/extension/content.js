@@ -207,7 +207,7 @@
       aiAsk: "About {s} GB is downloaded once from the official sources and checked. On a slow connection this takes a while; you can keep using orOS. Continue?",
       aiAskModel: "About {s} GB is downloaded and checked. Continue?",
       aiReady: "Ready. The Assistant uses it by itself. It is slower than online AI, especially on older computers.",
-      aiMore: "More choices", aiModel: "Model", aiRec: "recommended", aiSizes: "Tiny,Small,Medium,Large",
+      aiMore: "More choices", aiNeedsMem: "needs {g} GB of memory", aiModel: "Model", aiRec: "recommended", aiSizes: "Tiny,Small,Medium,Large",
       aiModelHint: "Bigger models answer better but more slowly and need more memory.",
       aiAdd: "Download this model", aiNoModel: "No model yet.", aiModels: "On this computer: {m}",
       aiGPU: "Use the graphics card", aiGPUHint: "Faster with a supported card. Turn it off if answers fail or the screen misbehaves.",
@@ -390,7 +390,7 @@
       aiAsk: "Θα κατέβουν μία φορά περίπου {s} GB από τις επίσημες πηγές και θα ελεγχθούν. Σε αργή σύνδεση θα πάρει λίγη ώρα· μπορείς να συνεχίσεις να χρησιμοποιείς το orOS. Συνέχεια;",
       aiAskModel: "Θα κατέβουν περίπου {s} GB και θα ελεγχθούν. Συνέχεια;",
       aiReady: "Έτοιμο. Ο Βοηθός το χρησιμοποιεί μόνος του. Είναι πιο αργό από το online AI, ειδικά σε παλιότερους υπολογιστές.",
-      aiMore: "Περισσότερες επιλογές", aiModel: "Μοντέλο", aiRec: "προτείνεται", aiSizes: "Πολύ μικρό,Μικρό,Μεσαίο,Μεγάλο",
+      aiMore: "Περισσότερες επιλογές", aiNeedsMem: "θέλει {g} GB μνήμης", aiModel: "Μοντέλο", aiRec: "προτείνεται", aiSizes: "Πολύ μικρό,Μικρό,Μεσαίο,Μεγάλο",
       aiModelHint: "Τα μεγαλύτερα μοντέλα απαντούν καλύτερα, αλλά πιο αργά, και θέλουν περισσότερη μνήμη.",
       aiAdd: "Λήψη αυτού του μοντέλου", aiNoModel: "Δεν υπάρχει ακόμη μοντέλο.", aiModels: "Σε αυτόν τον υπολογιστή: {m}",
       aiGPU: "Χρήση της κάρτας γραφικών", aiGPUHint: "Πιο γρήγορο με κάρτα που υποστηρίζεται. Κλείσ' το αν οι απαντήσεις αποτυγχάνουν ή η οθόνη κάνει περίεργα.",
@@ -1328,7 +1328,10 @@
     for (const m of st.offer || []) {
       if (have.includes(m.name)) continue;
       const rec = m.name === st.recommended;
-      sel.append(el("option", { value: m.name, selected: rec }, aiLabel(st, m.name) + " · " + gb(m.mb) + " GB" + (rec ? " · " + t("aiRec") : "")));
+      // AI-LIST: a model this computer has too little memory for is shown, not offered.
+      const fits = m.fits !== false;
+      sel.append(el("option", { value: m.name, selected: rec, disabled: !fits },
+        aiLabel(st, m.name) + " · " + gb(m.mb) + " GB" + (rec ? " · " + t("aiRec") : "") + (fits ? "" : " · " + t("aiNeedsMem", { g: m.minMemGiB }))));
     }
 
     if (!st.installed) {
@@ -3708,15 +3711,24 @@
   window.addEventListener("pagehide", () => {
     try { chrome.runtime.sendMessage({ cmd: "watchdog.away" }, () => void chrome.runtime.lastError); } catch (e) { /* extension reloaded */ }
   });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    painted = true;
+  // Pings start once the page has painted a frame (a white window that
+  // never paints gets no pings and is started again), or at once in a tab
+  // loaded hidden behind another, which cannot paint (F, laptop 2026-12-22:
+  // a page reloaded while hidden never pinged).
+  let pinging = false;
+  const startPings = (fromPaint) => {
+    if (fromPaint) painted = true;
+    if (pinging) return;
+    pinging = true;
     ping();
     setInterval(ping, 10000);
     const want = () => (awake() ? "a" : "") + (job() ? "j" : "");
     let was = want();
     new MutationObserver(() => { if (want() !== was) { was = want(); ping(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake", "data-oros-awake-job"] });
-  }));
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => startPings(true)));
+  if (document.visibilityState === "hidden") startPings(false);
 
   // The Fn keys' sign (oros-system osd.go, OSD-1): one waiting call at a
   // time; each answer with a change shows the level for 1.5 s.

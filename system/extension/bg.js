@@ -147,3 +147,21 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
   job.then(send, (e) => send({ ok: false, error: String(e && e.message || e) }));
   return true;
 });
+
+// ADDON-TAB (laptop 2026-12-22, I): an add-on the owner turned on in the
+// software center (Privacy Badger) opened its welcome page as a tab in the
+// orOS window, over orOS. orOS's window has no toolbar, so a page of
+// another extension opened there by itself (no opener) is moved to a
+// window of its own behind orOS, where it can still be read.
+chrome.tabs.onCreated.addListener(async (tab) => {
+  const url = tab.pendingUrl || tab.url || "";
+  if (!url.startsWith("chrome-extension://") || url.startsWith("chrome-extension://" + chrome.runtime.id + "/")) return;
+  if (tab.openerTabId !== undefined) return;
+  try {
+    const others = await chrome.tabs.query({ windowId: tab.windowId, url: "http://localhost:47800/*" });
+    if (!others.length) return;
+    await chrome.windows.create({ tabId: tab.id, focused: false });
+    await chrome.tabs.update(others[0].id, { active: true });
+    chrome.windows.update(tab.windowId, { focused: true });
+  } catch (e) { /* the tab is gone already */ }
+});
