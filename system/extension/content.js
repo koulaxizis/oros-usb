@@ -3669,12 +3669,28 @@
   const notices = (l) => {
     for (const n of Array.isArray(l) ? l : []) {
       if (document.documentElement.getAttribute("data-oros-desk-notify") === "1") {
-        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || "") }) }));
+        const act = /^[0-9a-z]{1,16}-[0-9]{1,10}$/.test(String(n.act || "")) ? String(n.act) : "";
+        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || ""), act }) }));
       } else {
         toast([n.app, n.summary].filter(Boolean).join(": "));
       }
     }
   };
+  // A press on a program's notice in orOS (NOTIF-ACT): orOS fires
+  // "oros-desk-act" with a JSON string { act, id } and hears
+  // "oros-desk-act-done" with { id, ok, gone }. The program hears the press
+  // (its default action, notify.go) and its window comes forward. The
+  // attribute tells orOS a press can go somewhere on this computer.
+  document.documentElement.setAttribute("data-oros-desk-act", "1");
+  document.addEventListener("oros-desk-act", async (e) => {
+    let q = null;
+    try { q = JSON.parse(String(e.detail || "")); } catch (x) { return; }
+    const act = q && typeof q.act === "string" && /^[0-9a-z]{1,16}-[0-9]{1,10}$/.test(q.act) ? q.act : "";
+    const id = q && typeof q.id === "string" ? q.id.slice(0, 40) : "";
+    if (!act) return;
+    const r = await call({ cmd: "notify.act", id: act });
+    document.dispatchEvent(new CustomEvent("oros-desk-act-done", { detail: JSON.stringify({ id, ok: !!(r && r.ok), gone: !!(r && r.error === "gone") }) }));
+  });
   // A file a phone sends over Bluetooth waits for a yes (oros-system
   // obex.go); the question stays until it is answered or goes away.
   let fileBox = null, fileAsked = "";
