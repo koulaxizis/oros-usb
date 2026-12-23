@@ -469,12 +469,32 @@ func programEnv(lang string) []string {
 	home, _ := os.UserHomeDir()
 	if _, ok := readerLangs[lang]; ok {
 		if home != "" {
+			_ = os.MkdirAll(filepath.Dir(programLangFile(home)), 0o700)
 			_ = os.WriteFile(programLangFile(home), []byte(lang+"\n"), 0o600)
 		}
 	} else if b, err := os.ReadFile(programLangFile(home)); err == nil && home != "" {
 		lang = strings.TrimSpace(string(b))
 	}
 	return readerEnv(os.Environ(), lang)
+}
+
+// langSet is "lang.set": the orOS page says its language, kept for the
+// programs orOS starts without a page asking (PROG-LANG), and Flatpak is
+// told to download those translations (FP-LANG, also for a home folder
+// whose Flathub remote was added before FP-LANG).
+func langSet(lang string) reply {
+	if _, ok := readerLangs[lang]; !ok {
+		return reply{"ok": false, "error": "unknown language"}
+	}
+	programEnv(lang)
+	if _, err := exec.LookPath(flatpakBin); err == nil {
+		if out, err := run(flatpakBin, "--user", "config", "--get", "languages"); err != nil || strings.TrimSpace(out) != flatpakLangs {
+			if out, err := run(flatpakBin, "--user", "config", "--set", "languages", flatpakLangs); err != nil {
+				logf("lang.set: flatpak config: %s", strings.TrimSpace(out))
+			}
+		}
+	}
+	return reply{"ok": true}
 }
 
 // softShell runs a program and gives orOS the screen back when it ends;

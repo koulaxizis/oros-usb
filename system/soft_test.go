@@ -398,3 +398,45 @@ func TestFlatpakProgramsComeInGreek(t *testing.T) {
 		t.Fatalf("flatpak was not told the languages:\n%s", b)
 	}
 }
+
+// PROG-LANG (beta.18 laptop, 2026-12-23): the orOS page says its language
+// at start, so programs orOS starts on its own run in it even before one
+// was opened from the Software Center (no ~/oros/data folder yet either),
+// and Flatpak is told the languages also when its remote came earlier.
+func TestPageLanguageReachesProgramsAndFlatpak(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("LANG", "C.UTF-8")
+	old := localeExists
+	defer func() { localeExists = old }()
+	localeExists = func(string) bool { return true }
+	dir := t.TempDir()
+	log := filepath.Join(dir, "args.txt")
+	bin := filepath.Join(dir, "flatpak")
+	must(t, os.WriteFile(bin, []byte("#!/bin/sh\necho \"$*\" >> "+log+"\n"), 0o755))
+	oldBin := flatpakBin
+	flatpakBin = bin
+	t.Cleanup(func() { flatpakBin = oldBin })
+
+	if r := langSet("de"); r["ok"] != false {
+		t.Fatalf("unknown language: %v", r)
+	}
+	if r := langSet("el"); r["ok"] != true {
+		t.Fatalf("lang.set el: %v", r)
+	}
+	b, err := os.ReadFile(filepath.Join(home, "oros", "data", "program-lang"))
+	if err != nil || strings.TrimSpace(string(b)) != "el" {
+		t.Fatalf("program-lang: %q %v", b, err)
+	}
+	found := false
+	for _, e := range programEnv("") {
+		found = found || e == "LANG=el_GR.UTF-8"
+	}
+	if !found {
+		t.Fatal("a program started on its own does not get Greek")
+	}
+	a, _ := os.ReadFile(log)
+	if !strings.Contains(string(a), "--user config --set languages en;el") {
+		t.Fatalf("flatpak was not told the languages:\n%s", a)
+	}
+}
