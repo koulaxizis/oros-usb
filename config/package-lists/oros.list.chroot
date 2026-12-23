@@ -131,6 +131,11 @@ sane-utils
 libsane1
 sane-airscan
 
+# Cameras on a USB cable for Photo Lab's Take from camera (TETHER-1, orOS
+# Bridge 0.19+, which loads libgphoto2.so.6 at run time). The package brings
+# its own udev rules and hwdb, so the signed-in user may open the camera.
+libgphoto2-6t64
+
 # Smart cards and signature tokens in Chromium (K4, system/smartcard.go):
 # pcscd and CCID readers, OpenSC's cards, p11-kit's proxy registered in
 # the user's NSS database (certutil, modutil)
