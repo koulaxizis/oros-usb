@@ -29,11 +29,14 @@ func TestRepoTools(t *testing.T) {
 		}
 		// Ghostscript: winget-pkgs has no package any more (2026-12-21);
 		// orOS Bridge still finds one installed from ghostscript.com.
-		if it.Install.Windows == nil && it.ID != "ghostscript" {
+		if it.Install.Windows == nil && it.ID != "ghostscript" && !it.Extra {
 			t.Errorf("%s: no way in on Windows", it.ID)
 		}
-		if len(it.UsedBy) == 0 {
+		if len(it.UsedBy) == 0 && !it.Extra {
 			t.Errorf("%s: no orOS app calls it", it.ID)
+		}
+		if it.Extra && len(it.Oros) == 0 {
+			t.Errorf("%s: an extra names the orOS apps that do the job first", it.ID)
 		}
 		for _, u := range it.UsedBy {
 			for _, lang := range []string{"en", "el"} {
@@ -49,6 +52,11 @@ func TestRepoTools(t *testing.T) {
 	}
 	if n < 8 {
 		t.Errorf("only %d tools", n)
+	}
+	for _, id := range []string{"libreoffice", "kiwix-desktop", "comfyui"} {
+		if it, ok := c.item(id, "tool"); !ok || !it.Extra {
+			t.Errorf("extra %s missing", id)
+		}
 	}
 	for _, id := range []string{"ghostscript", "ffmpeg", "blender", "tesseract"} {
 		if _, ok := c.item(id, "tool"); !ok {

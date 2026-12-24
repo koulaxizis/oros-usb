@@ -121,7 +121,7 @@ func validTool(it catItem) bool {
 	if it.Guide != "" && !toolGuideRe.MatchString(it.Guide) {
 		return false
 	}
-	if len(it.UsedBy) > 8 {
+	if len(it.UsedBy) > 8 || (it.Extra && len(it.UsedBy) > 0) {
 		return false
 	}
 	for _, u := range it.UsedBy {
