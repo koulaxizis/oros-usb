@@ -3818,6 +3818,19 @@
       });
     };
     osdLoop();
+    // PROG-LANG (beta.18 laptop, 2026-12-23): programs orOS starts by
+    // itself (at login, in the background) take orOS's language from the
+    // file this writes; before, only "Open" in the Software Center wrote
+    // it, so they ran in English. Once at start and on each change.
+    let langSent = "";
+    const sendLang = () => {
+      const l = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
+      if (!["en", "el"].includes(l) || l === langSent) return;
+      langSent = l;
+      call({ cmd: "lang.set", lang: l });
+    };
+    setTimeout(sendLang, 5000);
+    window.addEventListener("storage", (e) => { if (e.key === "oros-lang") sendLang(); });
   }
 
   // orOS's light or dark for the browser around it, so the Internet

@@ -439,6 +439,8 @@ func handle(req request) reply {
 		return appImageOpen(req.Path, req.Lang)
 	case "soft.open":
 		return softOpen(req.ID, req.Lang)
+	case "lang.set":
+		return langSet(req.Lang)
 	case "soft.install", "soft.remove", "soft.update", "soft.addon":
 		// Programs and add-ons are the computer's, for everybody on the
 		// stick, like the local AI's models.
