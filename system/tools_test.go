@@ -53,7 +53,10 @@ func TestRepoTools(t *testing.T) {
 	if n < 8 {
 		t.Errorf("only %d tools", n)
 	}
-	for _, id := range []string{"libreoffice", "kiwix-desktop", "comfyui"} {
+	for _, id := range []string{"libreoffice", "kiwix-desktop", "comfyui",
+		// PRF-8+9 (profiles study, Chris 2026-12-21): extras only for a gap.
+		"darktable", "displaycal", "obs-studio", "fontforge", "freecad", "prusaslicer", "kicad",
+		"vscodium", "retroarch", "prism-launcher", "qgis", "nvda", "veracrypt"} {
 		if it, ok := c.item(id, "tool"); !ok || !it.Extra {
 			t.Errorf("extra %s missing", id)
 		}

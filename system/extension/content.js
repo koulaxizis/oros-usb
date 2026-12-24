@@ -655,6 +655,10 @@
     // and asks with "oros-sysinfo" (see "Computer card" below).
     if (has("sysinfo")) document.documentElement.setAttribute("data-oros-sysinfo", "1");
     else document.documentElement.removeAttribute("data-oros-sysinfo");
+    // orOS Studio shows the Low latency switch in its own settings while
+    // this is set and asks with "oros-audio" (see "Low latency from Studio").
+    if (has("audio")) document.documentElement.setAttribute("data-oros-audio", "1");
+    else document.documentElement.removeAttribute("data-oros-audio");
     // orOS's "Check for updates" opens our System update while this is
     // set: orOS itself comes with the system here, not from the web (see
     // "Updates from orOS" below).
@@ -727,6 +731,38 @@
       uptimeS: siNum(i.uptimeS)
     };
     document.dispatchEvent(new CustomEvent("oros-sysinfo-done", { detail: JSON.stringify(out) }));
+  });
+
+  // Low latency from Studio (orOS ΠΡΦ-4 part B, LAT-1): orOS Studio fires
+  // "oros-audio" with a JSON string { op: "get" } or { op: "set", on, value }
+  // and hears "oros-audio-done" with a JSON string { ok, low, quantum,
+  // quantums, rate, kernel, restart, error }: the same switch as System ›
+  // Sound › Low latency (Studio), through the same audio.get / audio.set.
+  const auNum = (v, max) => (Number.isSafeInteger(v) && v > 0 && v <= max ? v : 0);
+  const auReply = (a) => {
+    const out = { ok: !!(a && a.ok) };
+    if (!out.ok) { out.error = siText(a && a.error) || "audio"; return out; }
+    out.low = !!a.low;
+    out.quantum = auNum(a.quantum, 8192);
+    out.quantums = (Array.isArray(a.quantums) ? a.quantums : []).map((n) => auNum(n, 8192)).filter(Boolean).slice(0, 8);
+    out.rate = auNum(a.rate, 768000);
+    out.kernel = !!a.kernel;
+    if (a.restart) out.restart = true;
+    if (a.kernelError || a.quantumError) out.error = siText(a.kernelError || a.quantumError);
+    return out;
+  };
+  document.addEventListener("oros-audio", async (e) => {
+    if (!has("audio") || typeof e.detail !== "string" || e.detail.length > 200) return;
+    let q;
+    try { q = JSON.parse(e.detail); } catch (err) { return; }
+    if (!q || (q.op !== "get" && q.op !== "set")) return;
+    let r;
+    if (q.op === "get") r = await call({ cmd: "audio.get" });
+    else {
+      const set = await call({ cmd: "audio.set", on: q.on === true, value: auNum(q.value, 8192) });
+      r = set && set.ok ? Object.assign(await call({ cmd: "audio.get" }), { restart: set.restart, kernelError: set.kernelError, quantumError: set.quantumError }) : set;
+    }
+    document.dispatchEvent(new CustomEvent("oros-audio-done", { detail: JSON.stringify(auReply(r)) }));
   });
 
   // Free up space (orOS P2, Files › Space): orOS fires "oros-clean" with a
