@@ -1,0 +1,7 @@
+// APT-RO (laptop 2026-12-22): with NVIDIA's own driver merged over /usr
+// (systemd-sysext, oros-nvidia.service) /usr is read-only, and apt left
+// about 50 packages half installed. dpkg is stopped before it unpacks
+// anything, with a message; and every start brings the image's system
+// back anyway. Programs come from System › Software, or from a Linux box
+// in Developer mode, where apt works.
+DPkg::Pre-Invoke { "if ! ( : > /usr/.oros-apt-check ) 2>/dev/null; then echo 'orOS: the system (/usr) is read-only here, so apt cannot install. Use System > Software, or a Linux box in System > Developer mode.' >&2; exit 100; fi; rm -f /usr/.oros-apt-check"; };

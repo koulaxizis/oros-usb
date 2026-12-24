@@ -50,7 +50,7 @@ jobs:
       - name: Tools
         run: |
           apt-get update -q
-          apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot \
+          apt-get install -y -q --no-install-recommends golang-go ca-certificates git labwc grim foot wlrctl \
             chromium python3 fonts-noto-core wlr-randr
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Security check script (security.yml) on a sample
@@ -390,6 +390,11 @@ jobs:
             BETA_EL="Beta: για δοκιμές. Σε μερικά PC η πρώτη εκκίνηση δείχνει λευκή οθόνη (η επανεκκίνηση το διορθώνει). Στείλε Σύστημα › Αναφορά προβλήματος όταν κάτι δεν πάει καλά."
             NOTES="$(printf '%s\n\n%s\n\n%s' "$BETA_EN" "$BETA_EL" "$NOTES")" ;;
           esac
+          # NOTES-1: the release's own What's new (release-notes/<tag>.md)
+          # on top, in the block scripts/release-notes.sh replaces later.
+          if [ -s "release-notes/$TAG.md" ]; then
+            NOTES="$(printf '<!-- notes -->\n%s\n<!-- /notes -->\n\n%s' "$(cat "release-notes/$TAG.md")" "$NOTES")"
+          fi
           scripts/update-assets.sh "out/orOS-USB-$VERSION.iso" out/update "$VERSION" "out/orOS-USB-$VERSION-nvidia.raw"
           # Checksums to verify a download (as orOS Portable and Drive):
           # a .sha256 beside the ISO and the NVIDIA pack
