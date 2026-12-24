@@ -81,6 +81,24 @@ var aiModels = []struct {
 	{"qwen3:8b", 5200, false, true},
 }
 
+// aiQwenInfo: the Qwen 3.5 sizes' memory floor (the same steps as
+// aiRecommend) and one line for the System panel and the software center
+// (AI-LIST, laptop 2026-12-22: they had neither, while the catalog's
+// models had both).
+var aiQwenInfo = map[string]struct {
+	MinMemGiB float64
+	Summary   catText
+}{
+	"qwen3.5:0.8b": {0, catText{"en": "The smallest: quick on any computer, for short answers.", "el": "Το μικρότερο: γρήγορο σε κάθε υπολογιστή, για σύντομες απαντήσεις."}},
+	"qwen3.5:2b":   {5, catText{"en": "Small and quick, good for everyday questions.", "el": "Μικρό και γρήγορο, καλό για καθημερινές ερωτήσεις."}},
+	"qwen3.5:4b":   {7, catText{"en": "Balanced: better answers, still quick on most computers.", "el": "Ισορροπημένο: καλύτερες απαντήσεις, γρήγορο στους περισσότερους υπολογιστές."}},
+	"qwen3.5:9b":   {14, catText{"en": "The largest: the best answers, for computers with 16 GB.", "el": "Το μεγαλύτερο: οι καλύτερες απαντήσεις, για υπολογιστές με 16 GB."}},
+}
+
+// aiFits: a model with a memory floor above this computer's memory is not
+// offered for install (granite3.3:8b, 12 GiB, was installed on 11.5 GiB).
+func aiFits(minMem, mem float64) bool { return minMem <= 0 || mem <= 0 || mem >= minMem }
+
 func aiModelMB(name string) (int, bool) {
 	for _, m := range aiModels {
 		if m.Name == name {
@@ -349,13 +367,17 @@ func aiStatus() reply {
 // so that they keep their name and their Remove button.
 func aiOffer(have []string) []reply {
 	var offer []reply
+	mem := memGiB()
 	for _, m := range aiModels {
 		if m.Show {
-			offer = append(offer, reply{"name": m.Name, "mb": m.MB, "licence": "Apache-2.0", "by": "Qwen"})
+			q := aiQwenInfo[m.Name]
+			offer = append(offer, reply{"name": m.Name, "mb": m.MB, "licence": "Apache-2.0", "by": "Qwen",
+				"minMemGiB": q.MinMemGiB, "summary": q.Summary, "fits": aiFits(q.MinMemGiB, mem)})
 		}
 	}
 	for _, m := range aiCatalogModels() {
-		offer = append(offer, reply{"name": m.Name, "mb": m.MB, "licence": m.Licence, "by": m.By, "minMemGiB": m.MinMemGiB, "summary": m.Summary})
+		offer = append(offer, reply{"name": m.Name, "mb": m.MB, "licence": m.Licence, "by": m.By, "minMemGiB": m.MinMemGiB, "summary": m.Summary,
+			"fits": aiFits(m.MinMemGiB, mem)})
 	}
 	for _, m := range aiModels {
 		if m.Old && slices.Contains(have, m.Name) {
@@ -370,6 +392,9 @@ func aiOffer(have []string) []reply {
 func aiInstall(model string) reply {
 	if _, ok := aiModelMB(model); !ok {
 		return reply{"ok": false, "error": "unknown model"}
+	}
+	if need := aiMinMem(model); !aiFits(need, memGiB()) {
+		return reply{"ok": false, "error": "too little memory", "minMemGiB": need}
 	}
 	if persistenceTarget() == "" {
 		return reply{"ok": false, "error": "no persistence"}
@@ -815,4 +840,17 @@ func aiPull(model string, pct func(int)) error {
 		return fmt.Errorf("model download: %v", err)
 	}
 	return errors.New("model download ended early")
+}
+
+// aiMinMem is a model's memory floor in GiB (0: none).
+func aiMinMem(name string) float64 {
+	if q, ok := aiQwenInfo[name]; ok {
+		return q.MinMemGiB
+	}
+	for _, m := range aiCatalogModels() {
+		if m.Name == name {
+			return m.MinMemGiB
+		}
+	}
+	return 0
 }

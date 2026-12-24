@@ -319,3 +319,25 @@ func TestAILoaded(t *testing.T) {
 		}
 	}
 }
+
+// TestEveryModelSaysWhatItIsAndWhatItNeeds: the Qwen sizes have a line
+// and a memory floor like the catalog's models, and a model above this
+// computer's memory is not offered for install (AI-LIST, laptop
+// 2026-12-22: granite3.3:8b, 12 GiB, went onto 11.5 GiB).
+func TestEveryModelSaysWhatItIsAndWhatItNeeds(t *testing.T) {
+	for _, m := range aiModels {
+		if !m.Show {
+			continue
+		}
+		q, ok := aiQwenInfo[m.Name]
+		if !ok || q.Summary["en"] == "" || q.Summary["el"] == "" {
+			t.Fatalf("%s has no line in English and Greek", m.Name)
+		}
+		if rec := aiRecommend(q.MinMemGiB); q.MinMemGiB > 0 && rec != m.Name {
+			t.Fatalf("%s: floor %v GiB, but that memory is recommended %s", m.Name, q.MinMemGiB, rec)
+		}
+	}
+	if aiFits(12, 11.47) || !aiFits(12, 15.5) || !aiFits(0, 2) || !aiFits(12, 0) {
+		t.Fatal("aiFits")
+	}
+}

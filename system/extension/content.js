@@ -207,7 +207,7 @@
       aiAsk: "About {s} GB is downloaded once from the official sources and checked. On a slow connection this takes a while; you can keep using orOS. Continue?",
       aiAskModel: "About {s} GB is downloaded and checked. Continue?",
       aiReady: "Ready. The Assistant uses it by itself. It is slower than online AI, especially on older computers.",
-      aiMore: "More choices", aiModel: "Model", aiRec: "recommended", aiSizes: "Tiny,Small,Medium,Large",
+      aiMore: "More choices", aiNeedsMem: "needs {g} GB of memory", aiModel: "Model", aiRec: "recommended", aiSizes: "Tiny,Small,Medium,Large",
       aiModelHint: "Bigger models answer better but more slowly and need more memory.",
       aiAdd: "Download this model", aiNoModel: "No model yet.", aiModels: "On this computer: {m}",
       aiGPU: "Use the graphics card", aiGPUHint: "Faster with a supported card. Turn it off if answers fail or the screen misbehaves.",
@@ -390,7 +390,7 @@
       aiAsk: "Θα κατέβουν μία φορά περίπου {s} GB από τις επίσημες πηγές και θα ελεγχθούν. Σε αργή σύνδεση θα πάρει λίγη ώρα· μπορείς να συνεχίσεις να χρησιμοποιείς το orOS. Συνέχεια;",
       aiAskModel: "Θα κατέβουν περίπου {s} GB και θα ελεγχθούν. Συνέχεια;",
       aiReady: "Έτοιμο. Ο Βοηθός το χρησιμοποιεί μόνος του. Είναι πιο αργό από το online AI, ειδικά σε παλιότερους υπολογιστές.",
-      aiMore: "Περισσότερες επιλογές", aiModel: "Μοντέλο", aiRec: "προτείνεται", aiSizes: "Πολύ μικρό,Μικρό,Μεσαίο,Μεγάλο",
+      aiMore: "Περισσότερες επιλογές", aiNeedsMem: "θέλει {g} GB μνήμης", aiModel: "Μοντέλο", aiRec: "προτείνεται", aiSizes: "Πολύ μικρό,Μικρό,Μεσαίο,Μεγάλο",
       aiModelHint: "Τα μεγαλύτερα μοντέλα απαντούν καλύτερα, αλλά πιο αργά, και θέλουν περισσότερη μνήμη.",
       aiAdd: "Λήψη αυτού του μοντέλου", aiNoModel: "Δεν υπάρχει ακόμη μοντέλο.", aiModels: "Σε αυτόν τον υπολογιστή: {m}",
       aiGPU: "Χρήση της κάρτας γραφικών", aiGPUHint: "Πιο γρήγορο με κάρτα που υποστηρίζεται. Κλείσ' το αν οι απαντήσεις αποτυγχάνουν ή η οθόνη κάνει περίεργα.",
@@ -474,8 +474,18 @@
 
   // bg.js asks after the browser starts, and loads the page again when
   // nobody answers (see reloadBare there).
+  // alive (WATCH-HIDDEN, laptop 2026-12-22): the page has painted once, or
+  // is hidden (a tab behind another one, such as an add-on's first-run
+  // page, never paints and Chromium slows its timers to once a minute), so
+  // bg.js pings the watchdog for it. A window that never painted while in
+  // view still sends nothing, and the watchdog still starts it again.
+  let painted = false;
   chrome.runtime.onMessage.addListener((msg, sender, send) => {
-    if (msg && msg.cmd === "oros-here") send(true);
+    if (msg && msg.cmd === "oros-here") {
+      const d = document.documentElement;
+      send({ here: true, alive: painted || document.hidden,
+        awake: d.getAttribute("data-oros-awake") === "1", job: d.getAttribute("data-oros-awake-job") === "1" });
+    }
   });
 
   const call = (msg) => new Promise((resolve) => {
@@ -1130,7 +1140,7 @@
     const on = !r.desk.reader;
     const pageLang = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
     if (on && !r.readerReady && !confirm(t("readerAsk"))) return;
-    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el", "de"].includes(pageLang) ? pageLang : "en" } });
+    const s = await call({ cmd: "desk.set", desk: { reader: on, readerLang: ["en", "el"].includes(pageLang) ? pageLang : "en" } });
     if (!s.ok) { toast(t("error", { e: s.error })); return; }
     toast(t(on ? "readerOn" : "readerOff"));
     if (on) setTimeout(() => call({ cmd: "session.restart" }), 1200);
@@ -1318,7 +1328,10 @@
     for (const m of st.offer || []) {
       if (have.includes(m.name)) continue;
       const rec = m.name === st.recommended;
-      sel.append(el("option", { value: m.name, selected: rec }, aiLabel(st, m.name) + " · " + gb(m.mb) + " GB" + (rec ? " · " + t("aiRec") : "")));
+      // AI-LIST: a model this computer has too little memory for is shown, not offered.
+      const fits = m.fits !== false;
+      sel.append(el("option", { value: m.name, selected: rec, disabled: !fits },
+        aiLabel(st, m.name) + " · " + gb(m.mb) + " GB" + (rec ? " · " + t("aiRec") : "") + (fits ? "" : " · " + t("aiNeedsMem", { g: m.minMemGiB }))));
     }
 
     if (!st.installed) {
@@ -1469,7 +1482,7 @@
           action = el("button", { class: "primary", onclick: async () => {
             action.disabled = true;
             const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+            const r = await call({ cmd: "soft.open", id: it.id, lang: ["en", "el"].includes(ol) ? ol : "en" });
             action.disabled = false;
             if (!r.ok) fail(r);
           } }, t("softOpen"));
@@ -2275,7 +2288,7 @@
         b.disabled = true;
         msg.replaceChildren();
         const ol = String(localStorage.getItem("oros-lang") || navigator.language || "en").slice(0, 2);
-        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el", "de"].includes(ol) ? ol : "en" });
+        const r = await call({ cmd: "appimage.open", path: f.path, lang: ["en", "el"].includes(ol) ? ol : "en" });
         b.disabled = false;
         if (!r.ok) msg.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error })));
       } }, t("softOpen"));
@@ -3661,12 +3674,28 @@
   const notices = (l) => {
     for (const n of Array.isArray(l) ? l : []) {
       if (document.documentElement.getAttribute("data-oros-desk-notify") === "1") {
-        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || "") }) }));
+        const act = /^[0-9a-z]{1,16}-[0-9]{1,10}$/.test(String(n.act || "")) ? String(n.act) : "";
+        document.dispatchEvent(new CustomEvent("oros-desk-notify", { detail: JSON.stringify({ key: String(n.key || ""), app: String(n.app || ""), summary: String(n.summary || ""), body: String(n.body || ""), act }) }));
       } else {
         toast([n.app, n.summary].filter(Boolean).join(": "));
       }
     }
   };
+  // A press on a program's notice in orOS (NOTIF-ACT): orOS fires
+  // "oros-desk-act" with a JSON string { act, id } and hears
+  // "oros-desk-act-done" with { id, ok, gone }. The program hears the press
+  // (its default action, notify.go) and its window comes forward. The
+  // attribute tells orOS a press can go somewhere on this computer.
+  document.documentElement.setAttribute("data-oros-desk-act", "1");
+  document.addEventListener("oros-desk-act", async (e) => {
+    let q = null;
+    try { q = JSON.parse(String(e.detail || "")); } catch (x) { return; }
+    const act = q && typeof q.act === "string" && /^[0-9a-z]{1,16}-[0-9]{1,10}$/.test(q.act) ? q.act : "";
+    const id = q && typeof q.id === "string" ? q.id.slice(0, 40) : "";
+    if (!act) return;
+    const r = await call({ cmd: "notify.act", id: act });
+    document.dispatchEvent(new CustomEvent("oros-desk-act-done", { detail: JSON.stringify({ id, ok: !!(r && r.ok), gone: !!(r && r.error === "gone") }) }));
+  });
   // A file a phone sends over Bluetooth waits for a yes (oros-system
   // obex.go); the question stays until it is answered or goes away.
   let fileBox = null, fileAsked = "";
@@ -3703,14 +3732,24 @@
   window.addEventListener("pagehide", () => {
     try { chrome.runtime.sendMessage({ cmd: "watchdog.away" }, () => void chrome.runtime.lastError); } catch (e) { /* extension reloaded */ }
   });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // Pings start once the page has painted a frame (a white window that
+  // never paints gets no pings and is started again), or at once in a tab
+  // loaded hidden behind another, which cannot paint (F, laptop 2026-12-22:
+  // a page reloaded while hidden never pinged).
+  let pinging = false;
+  const startPings = (fromPaint) => {
+    if (fromPaint) painted = true;
+    if (pinging) return;
+    pinging = true;
     ping();
     setInterval(ping, 10000);
     const want = () => (awake() ? "a" : "") + (job() ? "j" : "");
     let was = want();
     new MutationObserver(() => { if (want() !== was) { was = want(); ping(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-oros-awake", "data-oros-awake-job"] });
-  }));
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => startPings(true)));
+  if (document.visibilityState === "hidden") startPings(false);
 
   // The Fn keys' sign (oros-system osd.go, OSD-1): one waiting call at a
   // time; each answer with a change shows the level for 1.5 s.
@@ -3771,12 +3810,18 @@
   };
   if (window.top === window) {
     let osdSince = 0;
-    const osdLoop = () => call({ cmd: "osd.wait", since: osdSince }).then((r) => {
-      if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
-      if (r.osd && osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
-      osdSince = Number(r.n) || -1;
-      osdLoop();
-    });
+    // At most four calls a second whatever the host answers: each call
+    // starts oros-system, and a host that answered at once kept it starting
+    // 47 times a second (OSD-LOOP, 2026-12-22).
+    const osdLoop = () => {
+      const began = Date.now();
+      call({ cmd: "osd.wait", since: osdSince }).then((r) => {
+        if (!r.ok) { setTimeout(osdLoop, 30000); return; } // an older host without osd.wait
+        if (r.osd && osdSince && r.n !== osdSince) (r.osd.kind === "power" ? pwrAsk() : osdShow(r.osd));
+        osdSince = Number(r.n) || -1;
+        setTimeout(osdLoop, Math.max(0, 250 - (Date.now() - began)));
+      });
+    };
     osdLoop();
   }
 

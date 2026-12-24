@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -379,5 +380,38 @@ func TestWindowsAtLoginStayBehindOrOS(t *testing.T) {
 	// brought back by the person: stays
 	if got := plan([]toplevel{oros, old, bridge, vpn, claude}); len(got) != 0 {
 		t.Fatalf("again: %v", got)
+	}
+}
+
+// BTN-1 (Chris 2026-12-22: the title bar's buttons on Proton Mail Bridge
+// did nothing): a <mouse> section of rc.xml's own replaces all of
+// labwc's default mouse bindings, title bar buttons, moving and
+// resizing included, unless it starts with <default/>. The real clicks
+// are in scripts/test-windows.sh.
+func TestLabwcKeepsItsMouseBindings(t *testing.T) {
+	b, err := os.ReadFile("../config/includes.chroot/etc/xdg/oros-labwc/rc.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rc struct {
+		Mouse struct {
+			Inner []byte `xml:",innerxml"`
+		} `xml:"mouse"`
+	}
+	if err := xml.Unmarshal(b, &rc); err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(string(rc.Mouse.Inner), "")
+	d := strings.Index(m, "<default/>")
+	if d < 0 {
+		t.Fatal("rc.xml's <mouse> has no <default/>: no title bar button would work")
+	}
+	if c := strings.Index(m, "<context"); c >= 0 && c < d {
+		t.Error("<default/> must come before the own bindings, or it replaces them")
+	}
+	for _, ctx := range []string{"Iconify", "Maximize", "Close", "Titlebar", "Title"} {
+		if strings.Contains(m, `<context name="`+ctx+`"`) {
+			t.Errorf("rc.xml binds %s itself; keep labwc's default there", ctx)
+		}
 	}
 }

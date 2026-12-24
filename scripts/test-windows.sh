@@ -7,9 +7,14 @@
 #  - "oros-system windows" lists both, minimizes the Internet window and
 #    brings it back;
 #  - a Claude window (foot with the app id "claude") is minimized and
-#    brought back; orOS keeps (or gets back) the whole screen.
+#    brought back; orOS keeps (or gets back) the whole screen;
+#  - the title bar's buttons work with a real click (BTN-1, Chris
+#    2026-12-22: Proton Mail Bridge's Minimize, Maximize and Close did
+#    nothing, because rc.xml's own <mouse> section had replaced all of
+#    labwc's default mouse bindings): Minimize on the Internet window,
+#    Maximize and Close on a program's window (foot).
 #   scripts/test-windows.sh <oros-system binary> [out dir]
-# Needs labwc, grim, foot, python3 and google-chrome (or CHROME=...).
+# Needs labwc, grim, foot, wlrctl, python3 and google-chrome (or CHROME=...).
 set -euo pipefail
 
 BIN="$(realpath "$1")"
@@ -156,4 +161,79 @@ wait_for 'max=true min=false active=[a-z]+ full=false oros=true'
 "$BIN" windows --show claude
 wait_for $'^claude\t.*min=false active=true'
 grim "$OUT/claude-back.png" || true
+"$BIN" windows --hide claude
+wait_for $'^claude\t.*min=true'
+
+# Real clicks on the title bar's buttons (BTN-1). wlrctl moves a virtual
+# pointer; a big move left and up puts it in the top left corner first.
+# Where the buttons are is read off the screen: the three icons (layout
+# iconify,max,close; the theme's #e8e4dc) at the right of the top 30
+# rows of a maximized window, so a labwc that sizes buttons another way
+# is still hit.
+click() {
+	wlrctl pointer move -5000 -5000
+	sleep 0.2
+	wlrctl pointer move "$1" "$2"
+	sleep 0.2
+	wlrctl pointer click left
+	sleep 0.5
+}
+# buttons NAME: prints the x of the middle of Minimize, Maximize and
+# Close, then the y of their middle.
+# The pointer goes to the top left corner first: a button under it is
+# drawn in the hover colour.
+buttons() {
+	wlrctl pointer move -5000 -5000
+	sleep 0.5
+	grim -t ppm "$OUT/$1.ppm"
+	python3 - "$OUT/$1.ppm" <<'PY'
+import re, sys
+b = open(sys.argv[1], "rb").read()
+m = re.match(rb"P6\s+(\d+)\s+(\d+)\s+\d+\s", b)
+w, d = int(m[1]), b[m.end():]
+xs, ys = set(), []
+for y in range(30):
+    for x in range(w - 200, w):
+        if d[(y * w + x) * 3:][:3] == b"\xe8\xe4\xdc":
+            xs.add(x)
+            ys.append(y)
+groups = []
+for x in sorted(xs):
+    if groups and x - groups[-1][-1] <= 8:
+        groups[-1].append(x)
+    else:
+        groups.append([x])
+if len(groups) < 3:
+    sys.exit("title bar buttons not found: %r" % groups)
+print(" ".join(str((g[0] + g[-1]) // 2) for g in groups[-3:]), (min(ys) + max(ys)) // 2)
+PY
+}
+
+"$BIN" windows --show "$APP"
+wait_for $'\tExample page[^\t]*\tmax=true min=false active=true'
+sleep 1
+read -r MIN MAX CLOSE BY < <(buttons internet-buttons) || fail "no title bar buttons on the Internet window"
+echo "title bar buttons at x $MIN $MAX $CLOSE, y $BY"
+click "$MIN" "$BY"
+wait_for $'\tExample page[^\t]*\tmax=[a-z]+ min=true'
+echo "Minimize on the Internet window's title bar works"
+
+foot --app-id=program --title=Program sleep 900 >>"$OUT/foot.log" 2>&1 &
+pids+=($!)
+wait_for $'^program\t.*max=true min=false active=true'
+sleep 1
+read -r MIN MAX CLOSE BY < <(buttons program-buttons) || fail "no title bar buttons on the program's window"
+click "$MAX" "$BY"
+wait_for $'^program\t.*max=false'
+echo "Maximize on a program's title bar works (it is no longer maximized)"
+wlrctl toplevel maximize app_id:program
+wait_for $'^program\t.*max=true'
+sleep 1
+click "$CLOSE" "$BY"
+for _ in $(seq 30); do
+	"$BIN" windows --list 2>/dev/null | grep -q $'^program\t' || break
+	sleep 0.3
+done
+"$BIN" windows --list 2>/dev/null | grep -q $'^program\t' && fail "Close on a program's title bar did not close it"
+echo "Close on a program's title bar works"
 echo "windows test passed"
