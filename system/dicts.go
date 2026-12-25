@@ -376,6 +376,9 @@ func dictsProfile(home, udd string) error {
 		}
 		drop = append(drop, g.Tag)
 	}
+	// s.Langs is a map: the same order every time (the test saw both).
+	sort.Strings(add)
+	sort.Strings(drop)
 	if err := dictsPrefs(filepath.Join(udd, "Default", "Preferences"), add, drop); err != nil {
 		return err
 	}
