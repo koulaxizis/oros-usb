@@ -48,6 +48,10 @@ type catVia struct {
 	Asset string `json:"asset,omitempty"`
 	// Strip: leading folders the archive's paths lose when unpacked.
 	Strip int `json:"strip,omitempty"`
+	// Branch: a Flathub app's branch when it has more than one (QGIS:
+	// stable and lts); without it flatpak refused to choose ("Similar refs
+	// found for org.qgis.qgis in flathub", beta.20 laptop test).
+	Branch string `json:"branch,omitempty"`
 }
 
 type catInstall struct {
@@ -74,13 +78,14 @@ var (
 	toolsPinFile = "/opt/oros/tools.json"
 	toolGet      = claudeGet
 
-	toolIDRe     = regexp.MustCompile(`^[a-z][a-z0-9-]{1,31}$`)
-	toolActionRe = regexp.MustCompile(`^[a-z][a-z0-9-]{1,31}$`)
-	toolGuideRe  = regexp.MustCompile(`^tool-[a-z0-9-]{2,40}$`)
-	toolBinRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]*(/[A-Za-z0-9][A-Za-z0-9._+-]*)*$`)
-	toolRepoRe   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$`)
-	wingetIDRe   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*(\.[A-Za-z0-9+_-]+)+$`)
-	toolHexRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	toolIDRe        = regexp.MustCompile(`^[a-z][a-z0-9-]{1,31}$`)
+	toolActionRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{1,31}$`)
+	toolGuideRe     = regexp.MustCompile(`^tool-[a-z0-9-]{2,40}$`)
+	toolBinRe       = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]*(/[A-Za-z0-9][A-Za-z0-9._+-]*)*$`)
+	toolRepoRe      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$`)
+	wingetIDRe      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*(\.[A-Za-z0-9+_-]+)+$`)
+	toolHexRe       = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	flatpakBranchRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$`)
 )
 
 // validVia checks one platform's way in; windows has no "image" or
@@ -93,7 +98,7 @@ func validVia(v *catVia, windows bool) bool {
 	case "image":
 		return !windows && toolBinRe.MatchString(v.Bin) && !strings.Contains(v.Bin, "/")
 	case "flatpak":
-		return !windows && flatpakIDRe.MatchString(v.Ref)
+		return !windows && flatpakIDRe.MatchString(v.Ref) && (v.Branch == "" || flatpakBranchRe.MatchString(v.Branch))
 	case "winget":
 		return windows && wingetIDRe.MatchString(v.Ref)
 	case "archive":
@@ -378,7 +383,13 @@ func toolRun(home, action string, it catItem, report func(string, int)) error {
 		if err := flathubRemote(); err != nil {
 			return err
 		}
-		return flatpakRun(report, "install", "flathub", v.Ref)
+		if _, err := softFits(home, flatpakRef(v)); err != nil {
+			return err
+		}
+		if err := flatpakRun(report, "install", "flathub", flatpakRef(v)); err != nil {
+			return err
+		}
+		return programSetupOne(home, v.Ref)
 	case "archive":
 		if action == "remove" {
 			return os.RemoveAll(toolDir(home, it.ID))

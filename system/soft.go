@@ -73,6 +73,11 @@ type catItem struct {
 	// (LibreOffice, Kiwix Desktop, ComfyUI); no orOS app calls it through
 	// orOS Bridge, so it has no usedBy, and it may be on one platform only.
 	Extra bool `json:"extra,omitempty"`
+	// Langs (beta.20 laptop test): the languages of the program's own
+	// menus when it has no Greek (darktable, FontForge, DisplayCAL, Kiwix
+	// Desktop, VSCodium), so the card says "English only" before the
+	// install; empty when it speaks orOS's languages.
+	Langs []string `json:"langs,omitempty"`
 }
 
 // catOros is one orOS app shown before a catalog entry: its id in orOS's
@@ -102,6 +107,7 @@ var (
 	addonIDRe   = regexp.MustCompile(`^[a-p]{32}$`)
 	modelRe     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$`)
 	orosAppRe   = regexp.MustCompile(`^[a-z][a-z0-9]{1,31}$`)
+	langCodeRe  = regexp.MustCompile(`^[a-z]{2}$`)
 	// The Software Center's shelves, in the order it shows them.
 	catCategories = []string{"games", "sound", "ai", "privacy", "drivers", "tools"}
 	builtins      = map[string]bool{"ai": true, "claude": true, "tor": true, "nvidia": true, "winplug": true, "reaper": true}
@@ -136,6 +142,14 @@ func parseCatalog(b []byte) (catalog, error) {
 		}
 		if ok && len(it.Oros) > 3 {
 			ok = false
+		}
+		if len(it.Langs) > 8 {
+			ok = false
+		}
+		for _, l := range it.Langs {
+			if !langCodeRe.MatchString(l) {
+				ok = false
+			}
 		}
 		for _, o := range it.Oros {
 			if !orosAppRe.MatchString(o.App) || o.Name["en"] == "" {
@@ -210,6 +224,9 @@ type softProgress struct {
 	Percent int    `json:"percent"`
 	Done    bool   `json:"done"`
 	Error   string `json:"error,omitempty"`
+	// With Error "no space" (SIZE-1): what the install needed and had.
+	NeedMB int64 `json:"needMB,omitempty"`
+	FreeMB int64 `json:"freeMB,omitempty"`
 }
 
 func writeSoftProgress(file string, p softProgress) {
@@ -297,6 +314,9 @@ func softList() reply {
 		}
 		if it.MB > 0 {
 			r["mb"] = it.MB
+		}
+		if len(it.Langs) > 0 {
+			r["langs"] = it.Langs
 		}
 		switch it.Kind {
 		case "flatpak":
@@ -690,6 +710,10 @@ func softMain(args []string) int {
 	p := softProgress{ID: id, Action: action, Step: "done", Percent: 100, Done: true}
 	if err != nil {
 		p.Step, p.Percent, p.Error = "error", 0, err.Error()
+		var ns errNoSpace
+		if errors.As(err, &ns) {
+			p.Error, p.NeedMB, p.FreeMB = "no space", ns.need, ns.free
+		}
 		fmt.Fprintln(os.Stderr, err)
 	}
 	writeSoftProgress(pf, p)
@@ -721,7 +745,13 @@ func softRun(home, action, id string, report func(string, int)) error {
 		if err := flathubRemote(); err != nil {
 			return err
 		}
-		return flatpakRun(report, "install", "flathub", id)
+		if _, err := softFits(home, id); err != nil {
+			return err
+		}
+		if err := flatpakRun(report, "install", "flathub", id); err != nil {
+			return err
+		}
+		return programSetupOne(home, id)
 	case "remove":
 		if err := flatpakRun(report, "uninstall", id); err != nil {
 			return err
@@ -857,6 +887,8 @@ func softAuto(home string) {
 	if err := gamesOverride(); err != nil {
 		logf("games: flatpak override: %v", err)
 	}
+	libraryEnsure(home)
+	programSetup(home, flatpakInstalled())
 	appsDue := false
 	_, ferr := os.Stat(filepath.Join(flatpakUserDir(home), "app"))
 	_, terr := os.Stat(toolsDir(home)) // archive tools (tools.go)

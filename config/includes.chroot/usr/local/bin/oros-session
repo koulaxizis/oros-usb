@@ -130,6 +130,14 @@ QUIET="${OROS_WATCHDOG_QUIET:-40}"
 MAX=3
 restarts=0
 HEALTHY="${OROS_WATCHDOG_HEALTHY:-1800}"
+# BUSY-1 (beta.20 laptop, 2026-12-25 01:45): many heavy programs starting
+# at once kept the processor so busy that the page missed its ping for
+# 40 s and was reloaded for nothing. While the system is that loaded (load
+# average at least the number of processors, or a tenth of the time stalled
+# on memory) the watchdog waits up to BUSYMAX seconds instead.
+BUSYMAX="${OROS_WATCHDOG_BUSY:-180}"
+LOADAVG="${OROS_LOADAVG:-/proc/loadavg}"
+PRESSURE="${OROS_PRESSURE:-/proc/pressure/memory}"
 export OROS_GPU_OFF=0
 # Boot tests only: a number in /home/.oros-watchdog-test makes that many
 # starts come up without the System extension, so they never ping.
@@ -144,6 +152,14 @@ note() { echo "== $(date -Is) $*" >> "$LOG"; }
 running() {
 	state="$(cut -d' ' -f3 "/proc/$1/stat" 2>/dev/null)" || return 1
 	[ -n "$state" ] && [ "$state" != Z ]
+}
+
+# busy: true while the system is too loaded for the page to ping in time.
+busy() {
+	n="$(nproc 2>/dev/null || echo 1)"
+	read -r l _ < "$LOADAVG" 2>/dev/null || l=0
+	m="$(sed -n 's/^some avg10=\([0-9.]*\).*/\1/p' "$PRESSURE" 2>/dev/null)"
+	awk -v l="$l" -v n="$n" -v m="${m:-0}" 'BEGIN { exit !(l >= n || m >= 10) }'
 }
 
 # watch PID: returns 0 when labwc ends by itself, 1 when the watchdog
@@ -195,6 +211,10 @@ watch() {
 		quiet=$((quiet + 5))
 		healthy=0
 		[ "$quiet" -ge "$limit" ] || continue
+		if [ "$quiet" -lt "$BUSYMAX" ] && busy; then
+			[ "$quiet" -ne "$limit" ] || note "watchdog: no sign of life for $quiet s while the system is busy (load $(cut -d' ' -f1 "$LOADAVG" 2>/dev/null)), waiting up to $BUSYMAX s"
+			continue
+		fi
 		if [ -n "$last" ] && [ "$soft" -lt "$SOFTMAX" ]; then
 			soft=$((soft + 1))
 			note "watchdog: no sign of life for $quiet s, orOS window only, $soft of $SOFTMAX (other programs stay)"

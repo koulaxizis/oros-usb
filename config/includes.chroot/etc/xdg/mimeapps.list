@@ -1,0 +1,5 @@
+# LINK-1 (oros-system weblink.go): web links from programs open in orOS's
+# own browser profile, with the orOS add-on (Passwords).
+[Default Applications]
+x-scheme-handler/http=oros-web.desktop
+x-scheme-handler/https=oros-web.desktop
