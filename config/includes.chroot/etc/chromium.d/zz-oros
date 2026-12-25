@@ -29,6 +29,9 @@ if [ -d "$oros_dicts" ] && mkdir -p "$oros_udd/Dictionaries" 2>/dev/null; then
 		[ -e "$oros_udd/Dictionaries/${oros_a##*/}" ] || cp "$oros_a" "$oros_udd/Dictionaries/" 2>/dev/null || :
 	done
 fi
+# Dictionaries of the languages added in orOS (LANG-DL Λ5, dicts.go):
+# copied into the profile and added to the browser's spell-check list.
+[ -x /opt/oros/oros-system ] && /opt/oros/oros-system dicts --profile "$oros_udd" < /dev/null > /dev/null 2>&1 || :
 unset oros_udd oros_dicts
 oros_off=""
 oros_flags=""

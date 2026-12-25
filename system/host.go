@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -86,6 +87,9 @@ type request struct {
 	// (dev.*; dev.go). Kind is also power.at's action (powerat.go).
 	Box  string `json:"box,omitempty"`
 	Kind string `json:"kind,omitempty"`
+	// Langs are the language codes whose spell checking the person added
+	// in orOS (dicts.set; dicts.go).
+	Langs []string `json:"langs,omitempty"`
 }
 
 type reply map[string]any
@@ -144,6 +148,25 @@ func handle(req request) reply {
 		return reply{"ok": true, "code": bridgeCode()}
 	case "theme.set":
 		return setTheme(req.Theme)
+	case "dicts.list":
+		// The Software Center's Languages shelf: which languages' browser
+		// dictionaries are on this stick.
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return fail(err, "")
+		}
+		have := []string{}
+		for c := range readDictsState(home).Langs {
+			have = append(have, c)
+		}
+		sort.Strings(have)
+		return map[string]any{"ok": true, "have": have}
+	case "dicts.set":
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return fail(err, "")
+		}
+		return dictsSet(home, req.Langs)
 	case "status":
 		return status()
 	case "wifi.scan":

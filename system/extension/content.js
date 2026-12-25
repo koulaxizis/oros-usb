@@ -136,6 +136,9 @@
       scShelf_privacy: "Privacy and internet", scAbout_privacy: "Tor Browser, add-ons for the Internet window and Proton Mail Bridge.",
       scShelf_drivers: "Graphics card and drivers", scAbout_drivers: "Your graphics card and NVIDIA's own driver.",
       scShelf_dev: "Developers", scAbout_dev: "A terminal and Linux boxes for writing code.",
+      scShelf_languages: "Languages", scAbout_languages: "Spell checking, keyboards, voices and more for the languages you write in, kept on this disk.",
+      langsTitle: "Languages for your texts", langsHint: "Choose them in orOS Settings › Language & search. What you add stays on this disk and works without internet; the browser checks spelling in them from its next start.",
+      langsOpen: "Open Languages in Settings", langsHave: "Browser dictionaries on this disk: {a}.", langsNone: "No browser dictionaries added yet: Greek and English are always there.",
       scInOros: "In orOS: {a}", scFirst: "Try orOS's own first", scFirstHint: "These orOS apps do the same job, with nothing to install.", scOpenOros: "Open {a}",
       scInstalledTag: "Installed", scSize: "{s} GB", scTorOpen: "Open Tor Browser",
       scShelf_tools: "Tools", scAbout_tools: "Programs orOS's apps use on this computer for the heavy work: PDF, pictures, video, documents, 3D.",
@@ -319,6 +322,9 @@
       scShelf_privacy: "Ιδιωτικότητα και internet", scAbout_privacy: "Tor Browser, πρόσθετα για το παράθυρο Internet και Proton Mail Bridge.",
       scShelf_drivers: "Κάρτα γραφικών και οδηγοί", scAbout_drivers: "Η κάρτα γραφικών σας και ο οδηγός της ίδιας της NVIDIA.",
       scShelf_dev: "Προγραμματιστές", scAbout_dev: "Τερματικό και κουτιά Linux για να γράφεις κώδικα.",
+      scShelf_languages: "Γλώσσες", scAbout_languages: "Ορθογράφος, πληκτρολόγια, φωνές και άλλα για τις γλώσσες που γράφεις, κρατημένα σε αυτόν τον δίσκο.",
+      langsTitle: "Γλώσσες για τα κείμενά σου", langsHint: "Τις διαλέγεις στις Ρυθμίσεις του orOS › Γλώσσα και αναζήτηση. Ό,τι προσθέσεις μένει σε αυτόν τον δίσκο και δουλεύει χωρίς internet· ο περιηγητής ελέγχει την ορθογραφία τους από την επόμενη εκκίνησή του.",
+      langsOpen: "Άνοιγμα των Γλωσσών στις Ρυθμίσεις", langsHave: "Λεξικά του περιηγητή σε αυτόν τον δίσκο: {a}.", langsNone: "Δεν έχουν προστεθεί λεξικά του περιηγητή ακόμη: τα ελληνικά και τα αγγλικά υπάρχουν πάντα.",
       scInOros: "Στο orOS: {a}", scFirst: "Δοκίμασε πρώτα του orOS", scFirstHint: "Αυτές οι εφαρμογές του orOS κάνουν την ίδια δουλειά, χωρίς εγκατάσταση.", scOpenOros: "Άνοιγμα: {a}",
       scInstalledTag: "Εγκατεστημένο", scSize: "{s} GB", scTorOpen: "Άνοιγμα του Tor Browser",
       scShelf_tools: "Εργαλεία", scAbout_tools: "Προγράμματα που χρησιμοποιούν οι εφαρμογές του orOS σε αυτόν τον υπολογιστή για τις βαριές δουλειές: PDF, εικόνες, βίντεο, έγγραφα, 3D.",
@@ -733,6 +739,30 @@
     document.dispatchEvent(new CustomEvent("oros-sysinfo-done", { detail: JSON.stringify(out) }));
   });
 
+  // The browser's spell-check dictionaries follow orOS's languages (orOS
+  // LANG-DL Λ5): Settings › Language & search › Languages for your texts
+  // keeps them in the page's localStorage "oros-langs" ({ code: [parts] })
+  // and fires "oros-langs-changed" after a change. The codes whose spell
+  // checking was chosen go to the host ("dicts.set", dicts.go), which
+  // downloads Chromium's own dictionary for each from oros-models; the
+  // browser uses it from its next start. Only language codes cross over.
+  let dictsSent = null;
+  const dictsSync = async () => {
+    if (!has("dicts")) return;
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem("oros-langs") || "null"); } catch (err) { o = null; }
+    const langs = o && typeof o === "object" && !Array.isArray(o)
+      ? Object.keys(o).filter((c) => /^[a-z]{2,3}$/.test(c) && Array.isArray(o[c]) && o[c].indexOf("spell") !== -1).sort().slice(0, 40)
+      : [];
+    const key = langs.join(",");
+    if (key === dictsSent) return;
+    dictsSent = key;
+    const r = await call({ cmd: "dicts.set", langs });
+    if (!r || !r.ok) dictsSent = null; // tried again at the next change or start
+  };
+  document.addEventListener("oros-langs-changed", () => { dictsSync(); });
+  window.addEventListener("storage", (e) => { if (e.key === "oros-langs") dictsSync(); });
+
   // Low latency from Studio (orOS ΠΡΦ-4 part B, LAT-1): orOS Studio fires
   // "oros-audio" with a JSON string { op: "get" } or { op: "set", on, value }
   // and hears "oros-audio-done" with a JSON string { ok, low, quantum,
@@ -905,7 +935,7 @@
 
   async function refresh() {
     const r = await call({ cmd: "status" });
-    if (r.ok) { state = r; applyPlatform(); aiRefresh(); claudeRefresh(); readyNotice(r); }
+    if (r.ok) { state = r; applyPlatform(); aiRefresh(); claudeRefresh(); readyNotice(r); dictsSync(); }
     paintButton();
     if (panel && view === "main" && main) paintMain();
   }
@@ -1632,6 +1662,7 @@
     { id: "drivers", show: () => !portable() },
     { id: "dev", show: () => !portable() },
     { id: "tools", show: () => !portable() || has("tools") },   // Portable on Windows: winget (oros-portable tools.go)
+    { id: "languages", show: () => has("dicts") },   // LANG-DL Λ5: orOS's languages, kept on this disk
   ];
   const centerShelves = () => SHELVES.filter((s) => s.show());
   const textOf = (o) => (o && (o[lang()] || o.en)) || "";
@@ -1751,8 +1782,36 @@
     if (id === "drivers") showGPUBox(box());
     if (id === "dev") showDev(box());
     if (id === "tools") showToolsBox(box());
+    if (id === "languages") showLangsBox(box());
     area.append(...parts);
   }
+  // Languages (orOS LANG-DL Λ5): what orOS adds for a language (spell
+  // checking, keyboard, reading voice, text recognition, translation) is
+  // chosen in orOS's Settings › Language & search and kept on this disk,
+  // so it works without internet. Here: the way there, and the browser
+  // dictionaries this disk holds for those languages.
+  async function showLangsBox(box) {
+    const canOpen = document.documentElement.getAttribute("data-oros-app-open") === "1";
+    const row = el("div", { class: "row", style: "margin-top:6px" });
+    if (canOpen) {
+      row.append(el("button", { type: "button", class: "primary", onclick: () => {
+        close();
+        const at = document.documentElement.getAttribute("data-oros-app-open-at") === "1";
+        document.dispatchEvent(new CustomEvent("oros-app-open", { detail: at ? "settings/language" : "settings" }));
+      } }, t("langsOpen")));
+    }
+    const list = el("div", { class: "muted", style: "margin-top:8px" });
+    box.append(el("h3", {}, t("langsTitle")), el("div", { class: "muted" }, t("langsHint")), row, list);
+    const r = await call({ cmd: "dicts.list" });
+    if (!box.isConnected || !r || !r.ok) return;
+    let names = r.have || [];
+    try {
+      const dn = new Intl.DisplayNames([lang()], { type: "language" });
+      names = names.map((c) => dn.of(c) || c);
+    } catch (err) { /* codes as they are */ }
+    list.textContent = names.length ? t("langsHave", { a: names.join(", ") }) : t("langsNone");
+  }
+
   // Tools (SC-4, Chris 2026-12-21, study proposal 10 «Ναι, με κλειστή
   // λίστα»; oros-system tools.go): programs orOS's apps call through orOS
   // Bridge. Each says which apps use it, its licence, and opens its guide
