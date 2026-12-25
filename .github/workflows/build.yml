@@ -79,6 +79,8 @@ jobs:
 
   image:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
     container:
       image: debian:trixie
       options: --privileged
@@ -404,9 +406,32 @@ jobs:
           (cd out && sha256sum "orOS-USB-$VERSION.iso" "orOS-USB-$VERSION-nvidia.raw" "orOS-USB-$VERSION-sources.txt" "orOS-USB-$VERSION-packages.txt" \
             && cd update && sha256sum update.json filesystem.squashfs vmlinuz initrd.img) > out/SHA256SUMS.txt
           cat out/SHA256SUMS.txt
-          gh release create "$TAG" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
+          # A draft: job "publish" makes it public after Chris's Approve.
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
             "out/orOS-USB-$VERSION.iso" out/update/update.json out/update/filesystem.squashfs out/update/vmlinuz out/update/initrd.img \
             "out/orOS-USB-$VERSION-nvidia.raw" \
             "out/orOS-USB-$VERSION-sources.txt" "out/orOS-USB-$VERSION-packages.txt" \
             "out/orOS-USB-$VERSION.iso.sha256" "out/orOS-USB-$VERSION-nvidia.raw.sha256" out/SHA256SUMS.txt \
             --title "$TITLE" --notes "$NOTES"
+
+  publish:
+    # NO-SILENT-RELEASE (Chris 2026-12-25: «η τελική απόφαση είναι μόνο με
+    # δικό μου approve στο GitHub»): every release (a tag, a manual run
+    # with a tag, the monthly build and security.yml's security releases)
+    # stays a draft until Chris's Approve in the environment "release"
+    # (required reviewer koulaxizis). System update finds only published
+    # releases (releases/latest). The orOS release train approves it with
+    # Chris's token after his Approve of the train.
+    needs: image
+    if: needs.image.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.image.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
