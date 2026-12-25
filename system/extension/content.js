@@ -103,6 +103,15 @@
       fwYes: "Yes, update", fwNo: "Not now", fwBusy: "Updating {d}…", fwDone: "Updated.", fwDoneReboot: "Updated. It takes effect when the computer starts again.",
       fwWait: "Install orOS on the computer first: the stick cannot update this firmware.", fwReboot: "at the next start", fwHint: "Firmware comes signed by the device makers through the LVFS (fwupd.org).",
       dev: "Developer mode", devHint: "A terminal and Linux boxes for writing code. The system itself stays as it is: programs go into a box (Debian, Ubuntu, Fedora or Arch), where you are the administrator and install with apt, dnf or pacman. Boxes share your home folder and stay with your files.", devTerm: "Terminal", devBoxes: "Linux boxes", devNoBoxes: "No box yet.", devNew: "New box", devName: "Name", devMake: "Make", devOpen: "Open", devRemove: "Remove", devRemoveAsk: "Remove the box \u201c{n}\u201d and everything installed in it? Your home folder stays.", devMaking: "Making \u201c{n}\u201d: the first time it downloads the system, which can take a few minutes\u2026", devMade: "\u201c{n}\u201d is ready. Open starts it (the first start sets it up).", devBadName: "Use small Latin letters, digits and -, starting with a letter.", devExists: "A box with this name exists.", devMissing: "This system has no terminal or boxes yet; a System update brings them.", devOffKeeps: "Turning it off keeps your boxes.",
+      td: "File automations", tdHint: "Small jobs that keep your folders tidy, every 10 minutes while you are signed in. All are off until you turn one on. They never delete or replace a file: a name that is taken becomes \u201cname (2)\u201d. Files still downloading or changed in the last 3 minutes wait, and at most 40 files move each time.",
+      td_downloads: "Sort Downloads", td_downloadsHint: "New files in Downloads go into a folder of their kind inside Downloads (Documents, Pictures, Audio, Video, Archives, Programs, Other).",
+      td_desktop: "Sort the Desktop", td_desktopHint: "The same for files on the Desktop.",
+      td_receipts: "Invoices and receipts", td_receiptsHint: "A PDF in Downloads whose name has one of these words goes to Documents \u203a Invoices \u203a year-month.", tdWords: "Words, separated by commas",
+      td_archive: "Archive old downloads", td_archiveHint: "Files in Downloads' kind folders untouched for this many days go to Downloads \u203a Archive \u203a year.", tdDays: "Days",
+      td_checksum: "Check downloads", td_checksumHint: "A file with a .sha256 file beside it is checked once; the answer is in the list below.",
+      td_screenshots: "Screenshots by month", td_screenshotsHint: "Screenshots go into a folder per month inside Pictures \u203a Screenshots.",
+      td_renders: "Copy new renders", td_rendersHint: "New audio files in the folder you name are copied (not moved) to Music \u203a Renders, so orOS Drive and Studio see them.", tdFrom: "Folder in your home folder, e.g. REAPER Media",
+      tdSave: "Save", tdSaved: "Saved.", tdNow: "Run now", tdNoFolder: "That folder is not in your home folder.", tdLog: "Latest runs", tdNone: "Nothing has been moved yet.",
       bk: "Backup", bkHint: "Copies your home folder (orOS's data, the apps' settings, your folders) onto a disk you plug in. Caches, Steam games and apps from the catalog are left out: they come back by themselves. To make a new stick with everything, use Install with the new stick as the disk and tick \u201cCopy my orOS data from this stick\u201d.",
       bkNoDisk: "Plug in a disk or stick and open it in Files to back up here.", bkTo: "Back up to {d}", bkRunning: "Backing up… {p}%",
       bkDone: "Backup made.", bkNoRoom: "Not enough free space on that disk.", bkRestore: "Put back", bkOld: "Backups found",
@@ -292,6 +301,15 @@
       fwYes: "Ναι, ενημέρωση", fwNo: "Όχι τώρα", fwBusy: "Ενημέρωση του {d}…", fwDone: "Ενημερώθηκε.", fwDoneReboot: "Ενημερώθηκε. Ισχύει από την επόμενη εκκίνηση του υπολογιστή.",
       fwWait: "Εγκατέστησε πρώτα το orOS στον υπολογιστή: από το stick αυτό το υλικολογισμικό δεν ενημερώνεται.", fwReboot: "στην επόμενη εκκίνηση", fwHint: "Το υλικολογισμικό έρχεται υπογεγραμμένο από τους κατασκευαστές μέσω του LVFS (fwupd.org).",
       dev: "Λειτουργία προγραμματιστή", devHint: "Τερματικό και κουτιά Linux για να γράφεις κώδικα. Το ίδιο το σύστημα μένει ως έχει: τα προγράμματα μπαίνουν σε ένα κουτί (Debian, Ubuntu, Fedora ή Arch), όπου είσαι διαχειριστής και εγκαθιστάς με apt, dnf ή pacman. Τα κουτιά μοιράζονται τον προσωπικό σου φάκελο και μένουν μαζί με τα αρχεία σου.", devTerm: "Τερματικό", devBoxes: "Κουτιά Linux", devNoBoxes: "Κανένα κουτί ακόμα.", devNew: "Νέο κουτί", devName: "Όνομα", devMake: "Δημιουργία", devOpen: "Άνοιγμα", devRemove: "Αφαίρεση", devRemoveAsk: "Να αφαιρεθεί το κουτί «{n}» και ό,τι εγκαταστάθηκε μέσα του; Ο προσωπικός σου φάκελος μένει.", devMaking: "Δημιουργία του «{n}»: την πρώτη φορά κατεβαίνει το σύστημα, που μπορεί να πάρει λίγα λεπτά…", devMade: "Το «{n}» είναι έτοιμο. Το Άνοιγμα το ξεκινά (η πρώτη φορά το στήνει).", devBadName: "Μικρά λατινικά γράμματα, ψηφία και -, με γράμμα στην αρχή.", devExists: "Υπάρχει ήδη κουτί με αυτό το όνομα.", devMissing: "Αυτό το σύστημα δεν έχει ακόμα τερματικό και κουτιά· τα φέρνει μια Ενημέρωση συστήματος.", devOffKeeps: "Όταν το κλείνεις, τα κουτιά σου μένουν.",
+      td: "Αυτοματισμοί αρχείων", tdHint: "Μικρές δουλειές που κρατούν τους φακέλους σου τακτοποιημένους, κάθε 10 λεπτά όσο είσαι συνδεδεμένος. Όλες είναι κλειστές μέχρι να ανοίξεις κάποια. Δεν σβήνουν και δεν αντικαθιστούν ποτέ αρχείο: ένα όνομα που υπάρχει γίνεται «όνομα (2)». Αρχεία που ακόμη κατεβαίνουν ή άλλαξαν τα τελευταία 3 λεπτά περιμένουν, και κάθε φορά μετακινούνται έως 40 αρχεία.",
+      td_downloads: "Ταξινόμηση Λήψεων", td_downloadsHint: "Τα νέα αρχεία στις Λήψεις μπαίνουν σε φάκελο του είδους τους μέσα στις Λήψεις (Έγγραφα, Εικόνες, Ήχος, Βίντεο, Συμπιεσμένα, Προγράμματα, Άλλα).",
+      td_desktop: "Ταξινόμηση Επιφάνειας εργασίας", td_desktopHint: "Το ίδιο για τα αρχεία της Επιφάνειας εργασίας.",
+      td_receipts: "Τιμολόγια και αποδείξεις", td_receiptsHint: "Ένα PDF στις Λήψεις που το όνομά του έχει μία από αυτές τις λέξεις πηγαίνει στα Έγγραφα \u203a Τιμολόγια \u203a έτος-μήνας.", tdWords: "Λέξεις, χωρισμένες με κόμμα",
+      td_archive: "Αρχειοθέτηση παλιών λήψεων", td_archiveHint: "Αρχεία στους φακέλους ειδών των Λήψεων που δεν άλλαξαν τόσες μέρες πηγαίνουν στις Λήψεις \u203a Αρχείο \u203a έτος.", tdDays: "Μέρες",
+      td_checksum: "Έλεγχος λήψεων", td_checksumHint: "Ένα αρχείο με αρχείο .sha256 δίπλα του ελέγχεται μία φορά· η απάντηση φαίνεται στη λίστα παρακάτω.",
+      td_screenshots: "Στιγμιότυπα ανά μήνα", td_screenshotsHint: "Τα στιγμιότυπα οθόνης μπαίνουν σε φάκελο ανά μήνα μέσα στις Εικόνες \u203a Screenshots.",
+      td_renders: "Αντιγραφή νέων εξαγωγών", td_rendersHint: "Τα νέα αρχεία ήχου στον φάκελο που ορίζεις αντιγράφονται (δεν μετακινούνται) στη Μουσική \u203a Εξαγωγές, ώστε να τα βλέπουν το orOS Drive και το Studio.", tdFrom: "Φάκελος στον προσωπικό σου φάκελο, π.χ. REAPER Media",
+      tdSave: "Αποθήκευση", tdSaved: "Αποθηκεύτηκε.", tdNow: "Εκτέλεση τώρα", tdNoFolder: "Αυτός ο φάκελος δεν είναι στον προσωπικό σου φάκελο.", tdLog: "Τελευταίες εκτελέσεις", tdNone: "Δεν έχει μετακινηθεί τίποτα ακόμη.",
       bk: "Αντίγραφο ασφαλείας", bkHint: "Αντιγράφει τον προσωπικό σου φάκελο (τα δεδομένα του orOS, τις ρυθμίσεις των εφαρμογών, τους φακέλους σου) σε έναν δίσκο που συνδέεις. Οι προσωρινές μνήμες, τα παιχνίδια του Steam και οι εφαρμογές του καταλόγου δεν αντιγράφονται: επιστρέφουν μόνα τους. Για νέο stick με όλα, κάνε Εγκατάσταση με δίσκο το νέο stick και τσέκαρε «Αντιγραφή των δεδομένων μου του orOS από αυτό το stick».",
       bkNoDisk: "Σύνδεσε έναν δίσκο ή stick και άνοιξέ τον στα Αρχεία για να κρατήσεις αντίγραφο εκεί.", bkTo: "Αντίγραφο στο {d}", bkRunning: "Αντίγραφο ασφαλείας… {p}%",
       bkDone: "Το αντίγραφο ασφαλείας έγινε.", bkNoRoom: "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτόν τον δίσκο.", bkRestore: "Επαναφορά", bkOld: "Αντίγραφα που βρέθηκαν",
@@ -1042,6 +1060,7 @@
     const cardBox = el("div", {});
     const fwBox = el("div", {});
     const bkBox = el("div", {});
+    const tidyBox = el("div", {});
     const install = el("div", { style: "margin-top:14px" }, el("button", { style: "width:100%", onclick: renderInstall }, t("install")));
     const disksBox = el("div", {});
     const updateBox = el("div", { id: "oros-update-section" });
@@ -1074,6 +1093,7 @@
       ...(state.notOwner ? [] : [el("h3", {}, t("update")), updateBox, install]),
       ...(state.notOwner ? [] : [el("h3", {}, t("fw")), fwBox]),
       el("h3", {}, t("bk")), bkBox,
+      el("h3", {}, t("td")), tidyBox,
       driveBox,
       gpuBox,
       // Tor, local AI, Claude, Windows plugins, REAPER, the programs and
@@ -1094,6 +1114,7 @@
     showCards(cardBox);
     if (!state.notOwner) showFirmware(fwBox);
     showBackup(bkBox);
+    showTidy(tidyBox);
     showUpdate(updateBox);
     showDisks(disksBox);
     showDesk(deskBox);
@@ -2799,6 +2820,75 @@
   // at a time after a yes; signed LVFS firmware only.
   // Home backup (backup.go, K6): to a mounted disk, and back through a
   // restart (the files move into place before orOS starts).
+  // File automations (TIDY-1, oros-system tidy.go): every job off until
+  // turned on here; the run itself is oros-tidy.timer's.
+  async function showTidy(box) {
+    const msg = el("div", {});
+    const paint = async (note) => {
+      const r = await call({ cmd: "tidy.get" });
+      if (!box.isConnected) return;
+      if (!r.ok) { box.replaceChildren(el("div", { class: "msg err" }, t("error", { e: r.error }))); return; }
+      const jobs = r.jobs || {};
+      const rows = [];
+      const read = {};
+      for (const id of r.order || []) {
+        const j = jobs[id] || {};
+        const on = { v: !!j.on };
+        const sw = el("button", { type: "button", class: "switch" + (on.v ? " on" : ""), "aria-label": t("td_" + id), "aria-pressed": on.v ? "true" : "false",
+          onclick: () => { on.v = !on.v; sw.classList.toggle("on", on.v); sw.setAttribute("aria-pressed", on.v ? "true" : "false"); } });
+        const extra = [];
+        let get = () => ({ on: on.v });
+        if (id === "receipts") {
+          const inp = el("input", { type: "text", "aria-label": t("tdWords"), placeholder: t("tdWords"), style: "width:100%" });
+          inp.value = (j.words || []).join(", ");
+          extra.push(inp);
+          get = () => ({ on: on.v, words: inp.value.split(",").map((w) => w.trim()).filter(Boolean) });
+        }
+        if (id === "archive") {
+          const inp = el("input", { type: "number", min: "7", max: "3650", "aria-label": t("tdDays"), style: "width:90px" });
+          inp.value = String(j.days || 90);
+          extra.push(el("label", { class: "muted", style: "font-size:12px" }, t("tdDays") + " "), inp);
+          get = () => ({ on: on.v, days: Number(inp.value) || 90 });
+        }
+        if (id === "renders") {
+          const inp = el("input", { type: "text", "aria-label": t("tdFrom"), placeholder: t("tdFrom"), style: "width:100%" });
+          inp.value = j.from || "";
+          extra.push(inp);
+          get = () => ({ on: on.v, from: inp.value.trim() });
+        }
+        read[id] = () => get();
+        rows.push(el("div", { style: "margin:8px 0" },
+          el("div", { class: "row" }, el("span", { class: "grow" }, t("td_" + id)), sw),
+          el("div", { class: "muted", style: "font-size:12px" }, t("td_" + id + "Hint")),
+          ...(extra.length ? [el("div", { class: "row", style: "margin-top:4px" }, ...extra)] : [])));
+      }
+      const save = el("button", { type: "button", class: "primary", onclick: async () => {
+        const tidy = {};
+        for (const id in read) tidy[id] = read[id]();
+        save.disabled = true;
+        const s = await call({ cmd: "tidy.set", tidy, lang: lang() });
+        save.disabled = false;
+        if (!s.ok) { msg.replaceChildren(el("div", { class: "msg err" }, s.error === "no-folder" ? t("tdNoFolder") : t("error", { e: s.error }))); return; }
+        paint(t("tdSaved"));
+      } }, t("tdSave"));
+      const now = el("button", { type: "button", onclick: async () => {
+        now.disabled = true;
+        await call({ cmd: "tidy.now" });
+        paint();
+      } }, t("tdNow"));
+      const log = (r.log || []).slice().reverse();
+      box.replaceChildren(
+        el("div", { class: "muted", style: "font-size:12px" }, t("tdHint")),
+        ...rows,
+        el("div", { class: "row", style: "margin-top:6px" }, save, now),
+        msg,
+        el("div", { class: "muted", style: "margin-top:6px" }, t("tdLog")),
+        log.length ? el("div", { style: "font-size:12px;white-space:pre-wrap;max-height:120px;overflow:auto" }, log.join("\n"))
+          : el("div", { class: "muted", style: "font-size:12px" }, t("tdNone")));
+      msg.replaceChildren(...(note ? [el("div", { class: "msg" }, note)] : []));
+    };
+    paint();
+  }
   async function showBackup(box) {
     const msg = el("div", {});
     const err = (e) => msg.replaceChildren(el("div", { class: "msg err" }, e === "no-room" ? t("bkNoRoom") : t("error", { e })));

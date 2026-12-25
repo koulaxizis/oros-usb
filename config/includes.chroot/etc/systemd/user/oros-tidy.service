@@ -1,0 +1,11 @@
+# File automations (TIDY-1, system/tidy.go): runs the jobs the person turned
+# on in System › File automations. With every job off (the default) it reads
+# one small file and ends.
+[Unit]
+Description=orOS file automations
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/opt/oros/oros-system tidy

@@ -87,4 +87,7 @@ plymouth-set-default-theme -R oros
 # no login text shows in between. tty2 keeps its autologin to the network
 # screen (Ctrl+Alt+F2).
 systemctl enable oros-session.service
+# File automations (system/tidy.go), a user timer for whoever signs in;
+# every job is off until turned on in System › File automations.
+systemctl --global enable oros-tidy.timer
 systemctl set-default graphical.target

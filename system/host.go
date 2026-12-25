@@ -26,12 +26,14 @@ type request struct {
 	// TrayRev is the tray list the page has (windows.list, tray.go).
 	TrayRev string `json:"trayRev,omitempty"`
 	// Lang is orOS's language (en, el, de) for the programs it starts.
-	Lang     string `json:"lang,omitempty"`
-	SSID     string `json:"ssid,omitempty"`
-	Password string `json:"password,omitempty"`
-	On       bool   `json:"on,omitempty"`
-	Value    int    `json:"value,omitempty"`
-	Disk     string `json:"disk,omitempty"`
+	Lang string `json:"lang,omitempty"`
+	// Tidy is the File automations settings (tidy.go), for tidy.set.
+	Tidy     json.RawMessage `json:"tidy,omitempty"`
+	SSID     string          `json:"ssid,omitempty"`
+	Password string          `json:"password,omitempty"`
+	On       bool            `json:"on,omitempty"`
+	Value    int             `json:"value,omitempty"`
+	Disk     string          `json:"disk,omitempty"`
 	// Dir is a disk to back up to, or a backup to put back (backup.go).
 	Dir      string `json:"dir,omitempty"`
 	KeepData bool   `json:"keepData,omitempty"`
@@ -293,6 +295,12 @@ func handle(req request) reply {
 			return cleanScan(req.Cats)
 		}
 		return cleanRun(req.Cats)
+	case "tidy.get":
+		return tidyGet()
+	case "tidy.set":
+		return tidySet(req.Tidy, req.Lang)
+	case "tidy.now":
+		return tidyNow()
 	case "desk.get":
 		return deskGet()
 	case "desk.set":

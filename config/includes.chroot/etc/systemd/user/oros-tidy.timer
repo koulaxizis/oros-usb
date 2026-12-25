@@ -1,0 +1,12 @@
+# Every 10 minutes while someone is signed in (a user timer: it runs as that
+# person, on their own folders), first 3 minutes after sign-in.
+[Unit]
+Description=orOS file automations
+
+[Timer]
+OnActiveSec=3min
+OnUnitActiveSec=10min
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

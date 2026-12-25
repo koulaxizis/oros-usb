@@ -29,6 +29,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "tidy" {
+		tidyMain()
+		return
+	}
 	if len(os.Args) > 2 && os.Args[1] == "printers" && os.Args[2] == "--restore" {
 		os.Exit(printersRestore())
 	}
