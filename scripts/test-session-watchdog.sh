@@ -43,10 +43,15 @@ while :; do date +%s%N > "$OROS_ALIVE"; sleep 2; done
 FAKE
 chmod +x "$T/bin/labwc"
 
+# The system's load is faked (BUSY-1), so a busy test machine does not
+# change what the watchdog does.
+echo "0.10 0.10 0.10 1/100 1" > "$T/load"
+echo "some avg10=0.00 avg60=0.00 avg300=0.00 total=0" > "$T/pressure"
 run() {
 	rm -rf "$T/home"
 	mkdir -p "$T/home"
 	HOME="$T/home" XDG_RUNTIME_DIR="$T" PATH="$T/bin:$PATH" MODE="$1" OROS_WATCHDOG_HEALTHY="${OROS_WATCHDOG_HEALTHY:-1800}" \
+		OROS_LOADAVG="${OROS_LOADAVG:-$T/load}" OROS_PRESSURE="$T/pressure" OROS_WATCHDOG_BUSY="${OROS_WATCHDOG_BUSY:-180}" \
 		OROS_WATCHDOG_FIRST=10 OROS_WATCHDOG_QUIET=10 timeout "$2" sh "$SESSION" || true
 	cat "$T/home/oros/data/session.log"
 }
@@ -78,5 +83,13 @@ echo "$LOG" | grep -q "no sign of life" && { echo "FAIL: a closed browser waited
 LOG="$(OROS_WATCHDOG_HEALTHY=10 run crash 60)"
 echo "$LOG"
 echo "$LOG" | grep -qF "restart counts start over" || { echo "FAIL: counts never started over" >&2; FAIL=1; }
+# A busy system (BUSY-1): the silence limit grows to BUSYMAX before the
+# orOS window starts again.
+echo "64.00 50.00 20.00 9/900 1" > "$T/busy"
+LOG="$(OROS_LOADAVG="$T/busy" OROS_WATCHDOG_BUSY=30 run crash 55)"
+echo "$LOG"
+echo "$LOG" | grep -qF "while the system is busy" || { echo "FAIL: a busy system was not waited for" >&2; FAIL=1; }
+echo "$LOG" | grep -qF "no sign of life for 30 s, orOS window only, 1 of 3" || { echo "FAIL: no reload after the busy limit" >&2; FAIL=1; }
+echo "$LOG" | grep -qF "no sign of life for 10 s, orOS window only" && { echo "FAIL: reloaded at the normal limit while busy" >&2; FAIL=1; }
 [ "$FAIL" = 0 ] && echo "PASS: session watchdog"
 exit "$FAIL"

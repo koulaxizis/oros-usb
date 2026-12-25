@@ -158,6 +158,8 @@
       softAsk: "{n} is downloaded from Flathub (about {s} GB with what it needs) and installed onto this stick. Continue?",
       softRemoveAsk: "Remove {n}? Its settings and saved games in the home folder stay.",
       softError: "That did not work: {e}", softNoSpace: "Not enough free space: about {s} GB is needed.",
+      softFree: "{f} GB is free.", softSizing: "Checking the real size…",
+      scEnOnly: "English only", scEnOnlyAsk: "Its own menus are in English only: no Greek translation exists yet.",
       softNoPersist: "Programs need a stick with a persistence partition (or orOS installed on the computer): without one they would be gone at shutdown.",
       softOwner: "Only the stick's owner adds or removes programs and add-ons.",
       softAddonOn: "On", softAddonHint: "The add-on installs in the Internet window in a few seconds and updates by itself; turn it off to remove it.", softAddonWaiting: "Not in the Internet window yet. If it is still missing after a restart of orOS, send a problem report.",
@@ -344,6 +346,8 @@
       softAsk: "Το {n} κατεβαίνει από το Flathub (περίπου {s} GB μαζί με ό,τι χρειάζεται) και εγκαθίσταται σε αυτό το stick. Συνέχεια;",
       softRemoveAsk: "Να αφαιρεθεί το {n}; Οι ρυθμίσεις του και τα αποθηκευμένα παιχνίδια στον φάκελο χρήστη μένουν.",
       softError: "Δεν έγινε: {e}", softNoSpace: "Δεν φτάνει ο ελεύθερος χώρος: χρειάζονται περίπου {s} GB.",
+      softFree: "Ελεύθερα είναι {f} GB.", softSizing: "Έλεγχος του πραγματικού μεγέθους…",
+      scEnOnly: "Μόνο στα αγγλικά", scEnOnlyAsk: "Τα μενού του είναι μόνο στα αγγλικά: δεν υπάρχει ακόμη ελληνική μετάφραση.",
       softNoPersist: "Τα προγράμματα χρειάζονται stick με persistence (ή orOS εγκατεστημένο στον υπολογιστή): χωρίς αυτό θα χάνονταν στο κλείσιμο.",
       softOwner: "Μόνο ο κάτοχος του stick προσθέτει ή αφαιρεί προγράμματα και πρόσθετα.",
       softAddonOn: "Ενεργό", softAddonHint: "Το πρόσθετο εγκαθίσταται στο παράθυρο Internet σε λίγα δευτερόλεπτα και ενημερώνεται μόνο του· απενεργοποίησέ το για να αφαιρεθεί.", softAddonWaiting: "Δεν είναι ακόμα στο παράθυρο Διαδικτύου. Αν λείπει και μετά από επανεκκίνηση του orOS, στείλε αναφορά προβλήματος.",
@@ -1490,6 +1494,27 @@
   // and the add-ons).
   let softTimer = null, softBoxEl = null, softSubs = {}, softOnly = "";
   const nameOf = (it) => (it.name && (it.name[lang()] || it.name.en)) || it.id;
+  // EN-ONLY (beta.20 laptop test): a program without Greek menus says so.
+  const enOnly = (it) => Array.isArray(it.langs) && it.langs.length > 0 && !it.langs.includes(lang()) && lang() !== "en";
+  const enOnlyTag = (it) => el("span", { class: "c-tag" }, t("scEnOnly"));
+  const softFailText = (r) => r.error === "no persistence" ? t("softNoPersist") : r.error === "owner only" ? t("softOwner")
+    : r.error === "no space" ? t("softNoSpace", { s: gb(r.needMB || 0) }) + (r.freeMB > 0 ? " " + t("softFree", { f: gb(r.freeMB) }) : "")
+    : t("softError", { e: r.error });
+  // SIZE-1: before the question, oros-system asks Flathub for the real size
+  // (with the runtimes it brings); a program that would fill the disk is
+  // refused with the numbers. Offline, the catalog's size is shown.
+  async function softAskInstall(it, key, fail, btn) {
+    const old = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = t("softSizing"); }
+    const n = await call({ cmd: "soft.need", id: it.id });
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+    if (n && n.ok && n.fits === false) {
+      fail({ error: "no space", needMB: (n.needMB || 0) + (n.reserveMB || 0), freeMB: n.freeMB });
+      return false;
+    }
+    const mb = n && n.ok && n.needMB > 0 ? n.needMB : (it.mb || 0);
+    return confirm(t(key, { n: nameOf(it), s: gb(mb) }) + (enOnly(it) ? "\n\n" + t("scEnOnlyAsk") : ""));
+  }
   async function showSoftBox(box, only) {
     softBoxEl = box;
     softOnly = only || "";
@@ -1520,13 +1545,9 @@
         if (softBoxEl && softBoxEl.isConnected) showSoftBox(softBoxEl, softOnly);
       }, 1500);
     } else if (p.done && p.error) {
-      msg.replaceChildren(el("div", { class: "msg err" }, t("softError", { e: p.error })));
+      msg.replaceChildren(el("div", { class: "msg err" }, softFailText(p)));
     }
-    const fail = (r) => {
-      const e = r.error === "no persistence" ? t("softNoPersist") : r.error === "owner only" ? t("softOwner")
-        : r.error === "no space" ? t("softNoSpace", { s: gb(r.needMB || 0) }) : t("softError", { e: r.error });
-      msg.replaceChildren(el("div", { class: "msg err" }, e));
-    };
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, softFailText(r)));
     const progressLine = () => {
       const n = busyItem ? nameOf(busyItem) : "";
       const k = p.action === "remove" ? "softRemoving" : p.action === "update" ? "softUpdating" : "softGetting";
@@ -1554,7 +1575,7 @@
           } }, t("softOpen"));
         } else if (owner && st.persistent) {
           action = el("button", { disabled: !!st.running, onclick: async () => {
-            if (!confirm(t("softAsk", { n: nameOf(it), s: gb(it.mb || 0) }))) return;
+            if (!(await softAskInstall(it, "softAsk", fail, action))) return;
             action.disabled = true;
             const r = await call({ cmd: "soft.install", id: it.id });
             if (!r.ok) { action.disabled = false; fail(r); return; }
@@ -1706,6 +1727,7 @@
     const tags = el("div", { class: "c-tags" });
     if (it.installed) tags.append(el("span", { class: "c-tag on" }, t("scInstalledTag")));
     else if (it.mb) tags.append(el("span", { class: "c-tag" }, t("scSize", { s: gb(it.mb) })));
+    if (enOnly(it)) tags.append(enOnlyTag(it));
     // Short licences only on the card; the long ones (Wine + yabridge)
     // would fill it.
     if (it.licence && String(it.licence).length <= 20) tags.append(el("span", { class: "c-tag" }, String(it.licence)));
@@ -1827,18 +1849,14 @@
     const owner = st.owner !== false && !state.notOwner;
     const p = st.progress || {};
     const msg = el("div", {});
-    const fail = (r) => {
-      const e = r.error === "no persistence" ? t("softNoPersist") : r.error === "owner only" ? t("softOwner")
-        : r.error === "no space" ? t("softNoSpace", { s: gb(r.needMB || 0) }) : t("softError", { e: r.error });
-      msg.replaceChildren(el("div", { class: "msg err" }, e));
-    };
+    const fail = (r) => msg.replaceChildren(el("div", { class: "msg err" }, softFailText(r)));
     if (st.running) setTimeout(again, 1500);
     else if (p.done && p.error && (st.items || []).some((i) => i.kind === "tool" && i.id === p.id)) {
-      msg.replaceChildren(el("div", { class: "msg err" }, t("softError", { e: p.error })));
+      msg.replaceChildren(el("div", { class: "msg err" }, softFailText(p)));
     }
     const go = (cmd, it) => async (ev) => {
       const b = ev.currentTarget;
-      if (cmd === "soft.install" && !it.installed && !confirm(t("toolAsk", { n: nameOf(it), s: gb(it.mb || 0) }))) return;
+      if (cmd === "soft.install" && !it.installed && !(await softAskInstall(it, "toolAsk", fail, b))) return;
       if (cmd === "soft.remove" && !confirm(t("toolRemoveAsk", { n: nameOf(it) }))) return;
       b.disabled = true;
       const r = await call({ cmd, id: it.id });
@@ -1860,6 +1878,7 @@
       if (it.via === "image") tags.append(el("span", { class: "c-tag on" }, t("toolBuiltIn")));
       else if (it.installed) tags.append(el("span", { class: "c-tag on" }, t("scInstalledTag") + (it.version ? " " + it.version : "")));
       else if (it.mb) tags.append(el("span", { class: "c-tag" }, t("scSize", { s: gb(it.mb) })));
+      if (enOnly(it)) tags.append(enOnlyTag(it));
       if (it.licence) tags.append(el("span", { class: "c-tag" }, String(it.licence)));
       info.append(tags);
       if (it.outdated) info.append(el("div", { class: "muted" }, t("toolOutdated")));

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=orOS Internet
+Name[el]=Διαδίκτυο orOS
+Comment=Opens web links in orOS's browser, with the orOS add-on (LINK-1)
+Comment[el]=Ανοίγει συνδέσμους στον browser του orOS, με το πρόσθετο του orOS
+Exec=/opt/oros/oros-system web %U
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+NoDisplay=true
+Terminal=false
