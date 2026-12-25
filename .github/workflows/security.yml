@@ -77,6 +77,9 @@ jobs:
           go=no
           if [ -s newer.txt ] && { [ "$urgent" = yes ] || [ "$age" -ge 7 ]; }; then go=yes; fi
           if gh api "repos/$R/git/ref/tags/$new" >/dev/null 2>&1; then echo "$new exists already"; go=no; fi
+          # A draft still waiting for Chris's Approve has no tag yet
+          # (NO-SILENT-RELEASE): never build it a second time.
+          if gh release view "$new" --repo "$R" >/dev/null 2>&1; then echo "$new waits as a release already"; go=no; fi
           busy=$(gh api "repos/$R/actions/workflows/build.yml/runs?status=in_progress&per_page=1" --jq .total_count)
           queued=$(gh api "repos/$R/actions/workflows/build.yml/runs?status=queued&per_page=1" --jq .total_count)
           if [ "$go" = yes ] && [ $((busy + queued)) -gt 0 ]; then echo "a build is running; tomorrow's check tries again"; go=no; fi
