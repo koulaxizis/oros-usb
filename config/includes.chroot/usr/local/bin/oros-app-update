@@ -1,0 +1,70 @@
+#!/bin/sh
+# APP-FIRST (orOS improvement study, wave A, Chris 2026-12-26): orOS USB
+# opens the newest orOS when a session starts and never swaps orOS in the
+# middle of one.
+#   oros-app-update boot ROOT   before the first orOS window of a boot
+#   oros-app-update hold ROOT   before a window starts again in a session
+# On 2026-12-25 a laptop's orOS changed from 10.89.01 to 10.94.01 while it
+# was in use (a restart in the session applied what the launcher had
+# downloaded in the background, oros-portable autoupdate.go): the new page
+# came up with a disk that had not caught up with the cloud yet and looked
+# empty for 40 minutes. Now:
+#   boot  puts back a copy held earlier, then, with automatic updates on
+#         (a persistence partition, OROS_APP_AUTO_UPDATE=1, no
+#         ~/oros/data/no-auto-update) and a network within NET seconds,
+#         asks the launcher for the newest orOS ("update-stage") for at
+#         most WAIT seconds. The launcher swaps it in at its start, so the
+#         first window already shows it. Offline or slow, the stick starts
+#         with what it has, as before.
+#   hold  a copy the launcher downloaded in the background during the
+#         session (app.next) waits in app.hold for the next boot. A copy
+#         the person asked for (System › Update orOS, or orOS asked
+#         through the Gate) is newer than its update-progress.json and
+#         goes in at the restart they asked for.
+# Never fails: a start must not stop over an update.
+set -u
+CMD="${1:-}"
+ROOT="${2:-$HOME/oros}"
+LOG="$ROOT/data/session.log"
+LAUNCHER="${OROS_LAUNCHER:-/opt/oros/oros-portable}"
+NET="${OROS_UPDATE_NET:-10}"
+WAIT="${OROS_UPDATE_WAIT:-90}"
+NEXT="$ROOT/app.next"
+HELD="$ROOT/app.hold"
+note() { mkdir -p "$ROOT/data" 2>/dev/null; echo "== $(date -Is) $*" >> "$LOG"; }
+
+case "$CMD" in
+boot)
+	if [ -f "$HELD/index.html" ] && [ ! -e "$NEXT" ]; then
+		mv "$HELD" "$NEXT" && note "app-first: the orOS held during the last session goes in now"
+	fi
+	rm -rf "$HELD"
+	[ "${OROS_APP_AUTO_UPDATE:-}" = 1 ] || exit 0
+	[ -z "${OROS_NO_AUTO_UPDATE:-}" ] || exit 0
+	[ ! -e "$ROOT/data/no-auto-update" ] || exit 0
+	[ -x "$LAUNCHER" ] || exit 0
+	if command -v nm-online >/dev/null 2>&1 && ! nm-online -q -t "$NET" >/dev/null 2>&1; then
+		note "app-first: no network within $NET s, orOS starts as it is"
+		exit 0
+	fi
+	echo "orOS: looking for a newer orOS (at most $WAIT s)..."
+	note "app-first: looking for a newer orOS before the first window"
+	if timeout "$WAIT" "$LAUNCHER" update-stage < /dev/null >> "$LOG" 2>&1; then
+		if [ -f "$NEXT/index.html" ]; then note "app-first: a newer orOS opens now"; else note "app-first: orOS is up to date"; fi
+	else
+		note "app-first: no newer orOS within $WAIT s (exit $?), orOS starts as it is"
+	fi
+	;;
+hold)
+	[ -f "$NEXT/index.html" ] || exit 0
+	if [ -f "$ROOT/data/update-progress.json" ] && [ "$ROOT/data/update-progress.json" -nt "$NEXT" ]; then
+		exit 0                                  # asked for: it goes in at this restart
+	fi
+	rm -rf "$HELD"
+	mv "$NEXT" "$HELD" && note "app-first: the orOS downloaded during this session waits for the next start"
+	;;
+*)
+	echo "usage: oros-app-update boot|hold ROOT" >&2
+	;;
+esac
+exit 0

@@ -303,6 +303,10 @@ sudo -n /opt/oros/oros-system addons --apply < /dev/null > /dev/null 2>&1
 sudo -n /opt/oros/oros-system mount --games-boot < /dev/null > /dev/null 2>&1
 /opt/oros/oros-system soft --auto < /dev/null > /dev/null 2>&1 &
 
+# APP-FIRST (oros-app-update): the newest orOS before the first window of
+# the boot; a restart later in the session keeps the orOS it had.
+/usr/local/bin/oros-app-update boot "$ROOT"
+
 starts=0
 while true; do
 	# Console mode, when asked for or (first start of the boot only) when
@@ -338,6 +342,7 @@ while true; do
 	pkill -KILL -u "$(id -u)" -x orca 2>/dev/null
 	BLOG="$ROOT/data/bridge.log"
 	[ "$(stat -c %s "$BLOG" 2>/dev/null || echo 0)" -lt 262144 ] || rm -f "$BLOG"
+	[ "$starts" -ge 1 ] && /usr/local/bin/oros-app-update hold "$ROOT"
 	starts=$((starts + 1))
 	A="$ARGS"
 	[ "$OROS_GPU_OFF" = 1 ] && A="$A --disable-gpu"

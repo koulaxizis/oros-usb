@@ -35,7 +35,7 @@ printf '%s\n' 'en_US.UTF-8 UTF-8' 'el_GR.UTF-8 UTF-8' > /etc/locale.gen
 locale-gen
 # The launcher and the system bridge must be executable even if they were
 # copied without the bit; sudo ignores rule files with loose permissions.
-chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/sbin/oros-nouveau
+chmod 0755 /opt/oros/oros-portable /opt/oros/oros-system /opt/oros/oros-bridge /usr/local/bin/oros-kiosk /usr/local/bin/oros-app-link /usr/local/bin/oros-app-update /usr/local/sbin/oros-nouveau
 chmod 0440 /etc/sudoers.d/oros-install
 systemctl enable oros-nvidia.service oros-selftest-nvidia.service oros-selftest.service oros-selftest-files.service oros-selftest-vault.service oros-journal.service oros-time.service oros-bluetooth.service oros-rfkill.service oros-esp.service oros-update-auto.timer
 # Firmware updates (oros-system firmware.go): fwupd never uploads a report
