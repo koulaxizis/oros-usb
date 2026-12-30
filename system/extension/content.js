@@ -669,6 +669,10 @@
     // this is set and asks with "oros-audio" (see "Low latency from Studio").
     if (has("audio")) document.documentElement.setAttribute("data-oros-audio", "1");
     else document.documentElement.removeAttribute("data-oros-audio");
+    // orOS's QR app shows "Connect" on a scanned Wi-Fi code while this is
+    // set and asks with "oros-wifi-join" (see "Wi-Fi from a QR code").
+    if (has("wifi")) document.documentElement.setAttribute("data-oros-wifi", "1");
+    else document.documentElement.removeAttribute("data-oros-wifi");
     // orOS's "Check for updates" opens our System update while this is
     // set: orOS itself comes with the system here, not from the web (see
     // "Updates from orOS" below).
@@ -785,6 +789,29 @@
     if (a.kernelError || a.quantumError) out.error = siText(a.kernelError || a.quantumError);
     return out;
   };
+  // Wi-Fi from a QR code (orOS monthly idea 12-27, QR-WIFI): orOS's QR
+  // app fires "oros-wifi-join" with a JSON string { ssid, pass } when the
+  // person presses Connect on a scanned WIFI: code, and hears
+  // "oros-wifi-join-done" with { ok, error? }. Only a network name of
+  // 1-32 bytes and a password of at most 64 characters, both without
+  // control characters, go to nmcli; one join at a time.
+  const wfOk = (s, max, min) => typeof s === "string" && !/[\u0000-\u001f\u007f]/.test(s) &&
+    new TextEncoder().encode(s).length >= min && new TextEncoder().encode(s).length <= max;
+  let wfBusy = false;
+  document.addEventListener("oros-wifi-join", async (e) => {
+    if (!has("wifi") || typeof e.detail !== "string" || e.detail.length > 400) return;
+    let q;
+    try { q = JSON.parse(e.detail); } catch (err) { return; }
+    const done = (o) => document.dispatchEvent(new CustomEvent("oros-wifi-join-done", { detail: JSON.stringify(o) }));
+    if (!q || !wfOk(q.ssid, 32, 1) || !wfOk(q.pass || "", 64, 0)) { done({ ok: false, error: "bad" }); return; }
+    if (wfBusy) { done({ ok: false, error: "busy" }); return; }
+    wfBusy = true;
+    let r;
+    try { r = await call({ cmd: "wifi.connect", ssid: q.ssid, password: q.pass || "" }); } finally { wfBusy = false; }
+    done(r && r.ok ? { ok: true } : { ok: false, error: siText(r && r.error) || "failed" });
+    refresh();
+  });
+
   document.addEventListener("oros-audio", async (e) => {
     if (!has("audio") || typeof e.detail !== "string" || e.detail.length > 200) return;
     let q;
