@@ -236,6 +236,8 @@ jobs:
         run: scripts/test-session-watchdog.sh
       - name: orOS app link test (which orOS a start serves, no VM)
         run: scripts/test-app-link.sh
+      - name: orOS app update test (newest orOS before the first window, none mid-session, no VM)
+        run: scripts/test-app-update.sh
       - name: Build image
         env:
           GITHUB_TOKEN: ${{ github.token }}
